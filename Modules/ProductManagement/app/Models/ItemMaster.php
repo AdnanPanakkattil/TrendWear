@@ -6,6 +6,8 @@ use App\Models\MediaFile;
 use App\Traits\HasMedia;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -57,6 +59,18 @@ class ItemMaster extends Model
         'featured_product',
         'offer_start_date',
         'offer_end_date',
+        'weight',
+        'length',
+        'width',
+        'height',
+        'is_return_eligible',
+        'return_period_days',
+        'is_exchange_available',
+        'is_free_shipping',
+        'seo_title',
+        'meta_description',
+        'slug',
+        'search_keywords',
     ];
 
     /**
@@ -76,6 +90,14 @@ class ItemMaster extends Model
         'offer_price' => 'decimal:2',
         'size' => 'array',
         'colors' => 'array',
+        'weight' => 'decimal:2',
+        'length' => 'decimal:2',
+        'width' => 'decimal:2',
+        'height' => 'decimal:2',
+        'is_return_eligible' => 'boolean',
+        'return_period_days' => 'integer',
+        'is_exchange_available' => 'boolean',
+        'is_free_shipping' => 'boolean',
     ];
 
     /**
@@ -100,6 +122,38 @@ class ItemMaster extends Model
     public function brand(): BelongsTo
     {
         return $this->belongsTo(Brand::class);
+    }
+
+    /**
+     * Get the variants for the item master.
+     */
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ItemVariant::class, 'item_master_id');
+    }
+
+    /**
+     * Get color-specific gallery images for the item master.
+     */
+    public function colorImages(): HasMany
+    {
+        return $this->hasMany(ItemColorImage::class, 'item_master_id')->orderBy('sort_order');
+    }
+
+    /**
+     * Get dynamic attribute values for the item master.
+     */
+    public function attributeValues(): HasMany
+    {
+        return $this->hasMany(ItemAttributeValue::class, 'item_master_id');
+    }
+
+    /**
+     * Get inventory stock record for the item master.
+     */
+    public function inventoryStock(): HasOne
+    {
+        return $this->hasOne(InventoryStock::class, 'item_master_id');
     }
 
     /**

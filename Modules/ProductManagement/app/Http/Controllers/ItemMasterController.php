@@ -6,11 +6,13 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Modules\ProductManagement\Http\Requests\ItemMasterRequest;
 use Modules\ProductManagement\Models\Brand;
 use Modules\ProductManagement\Models\Category;
 use Modules\ProductManagement\Models\ColorManagement;
 use Modules\ProductManagement\Models\ItemMaster;
+use Modules\ProductManagement\Models\ProductAttribute;
 use Modules\ProductManagement\Models\Size;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -131,7 +133,10 @@ class ItemMasterController extends Controller
             ->orderBy('name_en')
             ->get();
 
-        return view('productmanagement::add_item_master', compact('categories', 'brands', 'nextItemCode', 'colors'));
+        $attributes = ProductAttribute::where('status', 1)->orderBy('sort_order')->get();
+        $existingColorImages = [];
+
+        return view('productmanagement::add_item_master', compact('categories', 'brands', 'nextItemCode', 'colors', 'attributes', 'existingColorImages'));
     }
 
     /**
@@ -149,6 +154,10 @@ class ItemMasterController extends Controller
         }
 
         $itemMaster = ItemMaster::create($payload);
+
+        $this->syncVariants($itemMaster, $request);
+        $this->syncColorImages($itemMaster, $request);
+        $this->syncAttributes($itemMaster, $request);
 
         if ($request->hasFile('master_image')) {
             $itemMaster->syncMediaFile($request->file('master_image'), 'item_masters', 'master_image');
@@ -189,6 +198,10 @@ class ItemMasterController extends Controller
             'brand',
             'masterImage',
             'subImages',
+            'variants.size',
+            'variants.color',
+            'colorImages.color',
+            'attributeValues.attribute',
         ])->findOrFail($id);
 
         $categories = Category::with(['subCategories' => function ($query) {
@@ -219,7 +232,19 @@ class ItemMasterController extends Controller
             ->orderBy('name_en')
             ->get();
 
-        return view('productmanagement::add_item_master', compact('itemMaster', 'categories', 'brands', 'availableSizes', 'colors'));
+        $attributes = ProductAttribute::where('status', 1)->orderBy('sort_order')->get();
+        $existingColorImages = $itemMaster->colorImages->map(function ($img) {
+            return [
+                'id' => $img->id,
+                'color_id' => $img->color_id,
+                'url' => $img->url,
+                'file_name' => $img->file_name,
+                'is_primary' => (bool) $img->is_primary,
+                'sort_order' => $img->sort_order,
+            ];
+        });
+
+        return view('productmanagement::add_item_master', compact('itemMaster', 'categories', 'brands', 'availableSizes', 'colors', 'attributes', 'existingColorImages'));
     }
 
     /**
@@ -233,6 +258,10 @@ class ItemMasterController extends Controller
         $payload['item_code'] = $itemMaster->item_code ?? ItemMaster::generateNextItemCode();
 
         $itemMaster->update($payload);
+
+        $this->syncVariants($itemMaster, $request);
+        $this->syncColorImages($itemMaster, $request);
+        $this->syncAttributes($itemMaster, $request);
 
         if ($request->hasFile('master_image')) {
             $itemMaster->syncMediaFile($request->file('master_image'), 'item_masters', 'master_image');
@@ -368,6 +397,20 @@ class ItemMasterController extends Controller
             'featured_product' => $request->boolean('featured_product'),
             'offer_start_date' => $offerEnabled && $request->filled('value_from_start_date') ? $request->input('value_from_start_date') : ($offerEnabled && $request->filled('offer_start_date') ? $request->input('offer_start_date') : null),
             'offer_end_date' => $offerEnabled && $request->filled('value_from_end_date') ? $request->input('value_from_end_date') : ($offerEnabled && $request->filled('offer_end_date') ? $request->input('offer_end_date') : null),
+            'weight' => $request->filled('weight') ? $request->input('weight') : null,
+            'length' => $request->filled('length') ? $request->input('length') : null,
+            'width' => $request->filled('width') ? $request->input('width') : null,
+            'height' => $request->filled('height') ? $request->input('height') : null,
+            'is_return_eligible' => $request->boolean('is_return_eligible'),
+            'return_period_days' => $request->filled('return_period_days') ? (int) $request->input('return_period_days') : null,
+            'is_exchange_available' => $request->boolean('is_exchange_available'),
+            'is_free_shipping' => $request->boolean('is_free_shipping'),
+            'seo_title' => $request->input('seo_title'),
+            'meta_description' => $request->input('meta_description'),
+            'slug' => $request->filled('slug')
+                ? Str::slug($request->input('slug'))
+                : ($request->filled('itemName_en') || $request->filled('name_en') ? Str::slug($request->input('itemName_en', $request->input('name_en'))) : null),
+            'search_keywords' => $request->input('search_keywords'),
         ];
     }
 
@@ -408,5 +451,238 @@ class ItemMasterController extends Controller
                 </div>
             </div>
         ';
+    }
+
+    /**
+     * Synchronize item variants from request input.
+     */
+    private function syncVariants(ItemMaster $itemMaster, Request $request): void
+    {
+        $variantsInput = $request->input('variants');
+        if (is_string($variantsInput)) {
+            $variantsInput = json_decode($variantsInput, true) ?: [];
+        }
+
+        $itemMaster->variants()->delete();
+
+        if (is_array($variantsInput) && ! empty($variantsInput)) {
+            foreach ($variantsInput as $v) {
+                if (! is_array($v)) {
+                    continue;
+                }
+
+                $sizeId = ! empty($v['size_id']) ? (int) $v['size_id'] : null;
+                $colorId = ! empty($v['color_id']) ? (int) $v['color_id'] : null;
+                $sku = ! empty($v['sku']) ? trim((string) $v['sku']) : null;
+
+                if (! $sizeId && ! $colorId && ! $sku) {
+                    continue;
+                }
+
+                $costPrice = isset($v['cost_price']) && $v['cost_price'] !== '' && is_numeric($v['cost_price'])
+                    ? (float) $v['cost_price']
+                    : $itemMaster->cost_price;
+
+                $sellingPrice = isset($v['selling_price']) && $v['selling_price'] !== '' && is_numeric($v['selling_price'])
+                    ? (float) $v['selling_price']
+                    : $itemMaster->selling_price;
+
+                $minRetailPrice = isset($v['min_retail_price']) && $v['min_retail_price'] !== '' && is_numeric($v['min_retail_price'])
+                    ? (float) $v['min_retail_price']
+                    : null;
+
+                $offerPrice = isset($v['offer_price']) && $v['offer_price'] !== '' && is_numeric($v['offer_price'])
+                    ? (float) $v['offer_price']
+                    : null;
+
+                $barcode = ! empty($v['barcode']) ? trim((string) $v['barcode']) : null;
+                $status = isset($v['status']) && ($v['status'] === '0' || $v['status'] === 0 || $v['status'] === false) ? 0 : 1;
+
+                $itemMaster->variants()->create([
+                    'size_id' => $sizeId,
+                    'color_id' => $colorId,
+                    'sku' => $sku,
+                    'cost_price' => $costPrice,
+                    'selling_price' => $sellingPrice,
+                    'min_retail_price' => $minRetailPrice,
+                    'offer_price' => $offerPrice,
+                    'barcode' => $barcode,
+                    'status' => $status,
+                ]);
+            }
+        }
+    }
+
+    /**
+     * Synchronize color-wise product images.
+     */
+    private function syncColorImages(ItemMaster $itemMaster, Request $request): void
+    {
+        $colorImages = $request->file('color_images');
+        $primaryColors = $request->input('color_primary', []);
+
+        if (is_array($colorImages)) {
+            foreach ($colorImages as $colorId => $files) {
+                if (! is_array($files)) {
+                    $files = [$files];
+                }
+
+                $existingPrimaryCount = $itemMaster->colorImages()
+                    ->where('color_id', $colorId)
+                    ->where('is_primary', true)
+                    ->count();
+
+                $sortOrder = (int) $itemMaster->colorImages()
+                    ->where('color_id', $colorId)
+                    ->max('sort_order') + 1;
+
+                foreach ($files as $index => $file) {
+                    if (! $file) {
+                        continue;
+                    }
+
+                    $path = $file->store('item_masters/colors/'.$colorId, 'public');
+                    $isPrimary = ($existingPrimaryCount === 0 && $index === 0);
+
+                    $itemMaster->colorImages()->create([
+                        'color_id' => (int) $colorId,
+                        'image_path' => $path,
+                        'file_name' => $file->getClientOriginalName(),
+                        'is_primary' => $isPrimary,
+                        'sort_order' => $sortOrder++,
+                    ]);
+
+                    if ($isPrimary) {
+                        $existingPrimaryCount++;
+                    }
+                }
+            }
+        }
+
+        if (! empty($primaryColors) && is_array($primaryColors)) {
+            foreach ($primaryColors as $colorId => $imageId) {
+                if ($imageId) {
+                    $itemMaster->colorImages()->where('color_id', $colorId)->update(['is_primary' => false]);
+                    $itemMaster->colorImages()->where('id', $imageId)->update(['is_primary' => true]);
+                }
+            }
+        }
+    }
+
+    /**
+     * Synchronize dynamic product attributes.
+     */
+    private function syncAttributes(ItemMaster $itemMaster, Request $request): void
+    {
+        $attributes = $request->input('attributes');
+        if (! is_array($attributes)) {
+            return;
+        }
+
+        $itemMaster->attributeValues()->delete();
+
+        foreach ($attributes as $attributeId => $value) {
+            if ($value === null || $value === '') {
+                continue;
+            }
+
+            if (is_array($value)) {
+                $value = implode(', ', array_filter($value));
+            }
+
+            $itemMaster->attributeValues()->create([
+                'attribute_id' => (int) $attributeId,
+                'attribute_value' => (string) $value,
+            ]);
+        }
+    }
+
+    /**
+     * Delete a color-wise product image.
+     */
+    public function deleteColorImage($id, $imageId): JsonResponse
+    {
+        $itemMaster = ItemMaster::findOrFail($id);
+        $image = $itemMaster->colorImages()->where('id', $imageId)->firstOrFail();
+
+        if ($image->image_path && Storage::disk('public')->exists($image->image_path)) {
+            Storage::disk('public')->delete($image->image_path);
+        }
+
+        $colorId = $image->color_id;
+        $wasPrimary = $image->is_primary;
+        $image->delete();
+
+        if ($wasPrimary) {
+            $next = $itemMaster->colorImages()->where('color_id', $colorId)->first();
+            if ($next) {
+                $next->is_primary = true;
+                $next->save();
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Color image removed successfully.',
+        ]);
+    }
+
+    /**
+     * Set an image as primary for a color.
+     */
+    public function setPrimaryColorImage($id, $imageId): JsonResponse
+    {
+        $itemMaster = ItemMaster::findOrFail($id);
+        $image = $itemMaster->colorImages()->where('id', $imageId)->firstOrFail();
+
+        $itemMaster->colorImages()
+            ->where('color_id', $image->color_id)
+            ->update(['is_primary' => false]);
+
+        $image->is_primary = true;
+        $image->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Primary image updated successfully.',
+        ]);
+    }
+
+    /**
+     * Get dynamic attributes for a category.
+     */
+    public function getAttributesByCategory($categoryId): JsonResponse
+    {
+        $category = Category::find($categoryId);
+        $categoryName = strtolower($category?->name_en ?? '');
+
+        $categoryType = 'all';
+        if (str_contains($categoryName, 'shoe') || str_contains($categoryName, 'footwear')) {
+            $categoryType = 'footwear';
+        } elseif (str_contains($categoryName, 'accessor')) {
+            $categoryType = 'accessories';
+        } elseif (
+            str_contains($categoryName, 'men') ||
+            str_contains($categoryName, 'women') ||
+            str_contains($categoryName, 'kid') ||
+            str_contains($categoryName, 'cloth')
+        ) {
+            $categoryType = 'clothing';
+        }
+
+        $attributes = ProductAttribute::query()
+            ->where('status', 1)
+            ->where(function ($query) use ($categoryType) {
+                $query->where('category_type', $categoryType)
+                    ->orWhere('category_type', 'all');
+            })
+            ->orderBy('sort_order')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'category_type' => $categoryType,
+            'data' => $attributes,
+        ]);
     }
 }

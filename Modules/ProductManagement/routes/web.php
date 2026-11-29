@@ -29,6 +29,12 @@ Route::middleware('auth')->group(function () {
         ->name('productmanagement.item_master.toggle_featured');
     Route::post('/item_master/{id}/media/delete/{mediaId}', [ItemMasterController::class, 'deleteMedia'])
         ->name('productmanagement.item_master.media.delete');
+    Route::post('/item_master/{id}/color-image/delete/{imageId}', [ItemMasterController::class, 'deleteColorImage'])
+        ->name('productmanagement.item_master.color_image.delete');
+    Route::post('/item_master/{id}/color-image/set-primary/{imageId}', [ItemMasterController::class, 'setPrimaryColorImage'])
+        ->name('productmanagement.item_master.color_image.set_primary');
+    Route::get('/product_attributes/by-category/{categoryId}', [ItemMasterController::class, 'getAttributesByCategory'])
+        ->name('productmanagement.attributes.by_category');
 
     // =====================================================================================================
 

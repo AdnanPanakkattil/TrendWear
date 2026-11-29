@@ -140,20 +140,23 @@ $(document).ready(function () {
                         const codeDisplay = $('<div>').text(size.code || size.name).html();
 
                         html += `
-                            <label class="size-pill-option${activeClass}" data-size-id="${size.id}"${titleAttr}>
+                            <label class="size-pill-option${activeClass}" data-size-id="${size.id}" data-size-code="${size.code || size.name || ''}" data-size-name="${size.name || ''}"${titleAttr}>
                                 <input type="checkbox" name="size[]" value="${size.id}" class="size-checkbox d-none"${checkedAttr}>
                                 <span class="size-code-text">${codeDisplay}</span>
                             </label>
                         `;
                     });
                     $container.html(html);
+                    renderVariantsMatrix();
                 } else {
                     $container.html('<div class="text-muted fst-italic no-sizes-msg">No sizes found for this category.</div>');
+                    renderVariantsMatrix();
                 }
             },
             error: function () {
                 $loader.addClass('d-none');
                 $container.html('<div class="text-danger fst-italic no-sizes-msg">Failed to load sizes for this category.</div>');
+                renderVariantsMatrix();
             }
         });
     }
@@ -166,6 +169,7 @@ $(document).ready(function () {
         } else {
             $pill.removeClass('active');
         }
+        renderVariantsMatrix();
     });
 
     // Toggle active class on color checkbox change
@@ -176,18 +180,681 @@ $(document).ready(function () {
         } else {
             $item.removeClass('active');
         }
+        renderVariantsMatrix();
+        renderColorImagesSection();
     });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Color-wise Product Images Management
+    |--------------------------------------------------------------------------
+    */
+    const stagedColorFiles = {}; // colorId -> array of { file, previewUrl, is_primary }
+    let existingColorImages = Array.isArray(config.existingColorImages) ? [...config.existingColorImages] : [];
+
+    function renderColorImagesSection() {
+        const selectedColors = [];
+        $('#colors_container .color-checkbox:checked').each(function () {
+            const $item = $(this).closest('.color-swatch-item');
+            selectedColors.push({
+                id: String($(this).val()),
+                name: $item.attr('data-color-name') || $item.find('.color-swatch-name').text().trim(),
+                colorCode: $item.attr('data-color-code') || $item.find('.color-swatch-circle').css('background-color') || '#000000'
+            });
+        });
+
+        const $empty = $('#color_images_empty');
+        const $tabsWrap = $('#color_images_tabs_container');
+        const $nav = $('#color_images_nav');
+        const $content = $('#color_images_tab_content');
+        const $badge = $('#color_images_count_badge');
+
+        $badge.text(selectedColors.length + (selectedColors.length === 1 ? ' Color' : ' Colors'));
+
+        if (selectedColors.length === 0) {
+            $empty.show();
+            $tabsWrap.hide();
+            $nav.empty();
+            $content.empty();
+            return;
+        }
+
+        $empty.hide();
+        $tabsWrap.show();
+
+        const activeTabId = $nav.find('.color-tab-pill.active').attr('data-color-id') || selectedColors[0].id;
+
+        let navHtml = '';
+        let contentHtml = '';
+
+        selectedColors.forEach(function (color, idx) {
+            const isActive = String(color.id) === String(activeTabId) || (idx === 0 && !selectedColors.some(c => String(c.id) === String(activeTabId)));
+            const activeClass = isActive ? ' active' : '';
+
+            const dbImages = existingColorImages.filter(img => String(img.color_id) === String(color.id));
+            const staged = stagedColorFiles[color.id] || [];
+            const totalCount = dbImages.length + staged.length;
+
+            navHtml += `
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link color-tab-pill${activeClass}" id="color-tab-${color.id}" data-bs-toggle="pill" data-bs-target="#color-pane-${color.id}" type="button" role="tab" data-color-id="${color.id}">
+                        <span class="color-tab-dot" style="background-color: ${color.colorCode};"></span>
+                        <span>${$('<div>').text(color.name).html()}</span>
+                        <span class="color-tab-count">${totalCount}</span>
+                    </button>
+                </li>
+            `;
+
+            contentHtml += `
+                <div class="tab-pane fade${isActive ? ' show active' : ''}" id="color-pane-${color.id}" role="tabpanel" data-color-id="${color.id}">
+                    <div class="color-upload-zone mb-3" data-color-id="${color.id}">
+                        <input type="file" class="d-none color-file-input" data-color-id="${color.id}" multiple accept="image/jpeg,image/png,image/webp">
+                        <i class="ti ti-photo-plus fs-2 text-primary mb-1 d-block"></i>
+                        <h6 class="mb-1 text-heading">Upload ${$('<div>').text(color.name).html()} Images</h6>
+                        <p class="text-muted small mb-0">Drag & drop or <span class="text-primary fw-medium">click to browse</span> (JPG, PNG, WEBP)</p>
+                    </div>
+
+                    <div class="color-image-grid" id="color_grid_${color.id}">
+                        <!-- Images rendered dynamically -->
+                    </div>
+                </div>
+            `;
+        });
+
+        $nav.html(navHtml);
+        $content.html(contentHtml);
+
+        selectedColors.forEach(function (color) {
+            renderColorGrid(color.id);
+        });
+    }
+
+    function renderColorGrid(colorId) {
+        const $grid = $(`#color_grid_${colorId}`);
+        const dbImages = existingColorImages.filter(img => String(img.color_id) === String(colorId));
+        const staged = stagedColorFiles[colorId] || [];
+
+        let gridHtml = '';
+
+        dbImages.forEach(function (img) {
+            const primaryBadge = img.is_primary
+                ? '<span class="color-image-card__badge">Primary</span>'
+                : '';
+            const primaryBtn = !img.is_primary
+                ? `<button type="button" class="color-image-card__btn btn-set-primary-color-img" data-image-id="${img.id}" data-color-id="${colorId}" title="Set as Primary">
+                    <i class="ti ti-star"></i> Primary
+                   </button>`
+                : '';
+
+            gridHtml += `
+                <div class="color-image-card ${img.is_primary ? 'is-primary' : ''}" data-image-id="${img.id}">
+                    ${primaryBadge}
+                    <img src="${img.url}" alt="${img.file_name || 'Color image'}">
+                    <div class="color-image-card__actions">
+                        ${primaryBtn}
+                        <button type="button" class="color-image-card__btn text-danger btn-delete-db-color-img" data-image-id="${img.id}" data-color-id="${colorId}" title="Delete image">
+                            <i class="ti ti-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+
+        staged.forEach(function (item, idx) {
+            const primaryBadge = item.is_primary
+                ? '<span class="color-image-card__badge bg-warning">New Primary</span>'
+                : '<span class="color-image-card__badge bg-secondary">New</span>';
+
+            const primaryBtn = !item.is_primary
+                ? `<button type="button" class="color-image-card__btn btn-set-staged-primary" data-index="${idx}" data-color-id="${colorId}" title="Set as Primary">
+                    <i class="ti ti-star"></i> Primary
+                   </button>`
+                : '';
+
+            gridHtml += `
+                <div class="color-image-card ${item.is_primary ? 'is-primary' : ''}" data-staged-index="${idx}">
+                    ${primaryBadge}
+                    <img src="${item.previewUrl}" alt="Staged image">
+                    <div class="color-image-card__actions">
+                        ${primaryBtn}
+                        <button type="button" class="color-image-card__btn text-danger btn-remove-staged-color-img" data-index="${idx}" data-color-id="${colorId}" title="Remove image">
+                            <i class="ti ti-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+
+        if (dbImages.length === 0 && staged.length === 0) {
+            gridHtml = '<div class="text-muted small fst-italic py-3 text-center w-100 col-span-full">No images uploaded for this color yet.</div>';
+        }
+
+        $grid.html(gridHtml);
+
+        const totalCount = dbImages.length + staged.length;
+        $(`#color-tab-${colorId} .color-tab-count`).text(totalCount);
+    }
+
+    $(document).on('click', '.color-upload-zone', function (e) {
+        if ($(e.target).is('.color-file-input')) return;
+        $(this).find('.color-file-input').trigger('click');
+    });
+
+    $(document).on('change', '.color-file-input', function () {
+        const colorId = $(this).attr('data-color-id');
+        const files = Array.from(this.files || []);
+        if (files.length === 0) return;
+
+        if (!stagedColorFiles[colorId]) {
+            stagedColorFiles[colorId] = [];
+        }
+
+        const hasAnyPrimary = existingColorImages.some(img => String(img.color_id) === String(colorId) && img.is_primary)
+            || stagedColorFiles[colorId].some(f => f.is_primary);
+
+        let filesRead = 0;
+        files.forEach(function (file, fIdx) {
+            const reader = new FileReader();
+            reader.onload = function (event) {
+                const isPrimary = !hasAnyPrimary && fIdx === 0 && stagedColorFiles[colorId].length === 0;
+                stagedColorFiles[colorId].push({
+                    file: file,
+                    previewUrl: event.target.result,
+                    is_primary: isPrimary
+                });
+
+                filesRead++;
+                if (filesRead === files.length) {
+                    renderColorGrid(colorId);
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+
+        $(this).val('');
+    });
+
+    $(document).on('click', '.btn-delete-db-color-img', function (e) {
+        e.stopPropagation();
+        const imageId = $(this).attr('data-image-id');
+        const colorId = $(this).attr('data-color-id');
+        const itemId = config.itemId || $('#item_master_id').val();
+
+        if (!itemId || !imageId) return;
+
+        Swal.fire({
+            title: 'Delete Image?',
+            text: 'Are you sure you want to remove this color image?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, delete it!',
+            customClass: {
+                confirmButton: 'btn btn-danger me-2',
+                cancelButton: 'btn btn-label-secondary'
+            },
+            buttonsStyling: false
+        }).then(function (result) {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: `/item_master/${itemId}/color-image/delete/${imageId}`,
+                    type: 'POST',
+                    dataType: 'json',
+                    success: function (res) {
+                        if (res.success) {
+                            existingColorImages = existingColorImages.filter(img => String(img.id) !== String(imageId));
+                            renderColorGrid(colorId);
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Deleted',
+                                text: res.message || 'Image removed.',
+                                timer: 1500,
+                                showConfirmButton: false
+                            });
+                        }
+                    },
+                    error: function () {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'Failed to delete color image.'
+                        });
+                    }
+                });
+            }
+        });
+    });
+
+    $(document).on('click', '.btn-set-primary-color-img', function (e) {
+        e.stopPropagation();
+        const imageId = $(this).attr('data-image-id');
+        const colorId = $(this).attr('data-color-id');
+        const itemId = config.itemId || $('#item_master_id').val();
+
+        if (!itemId || !imageId) return;
+
+        $.ajax({
+            url: `/item_master/${itemId}/color-image/set-primary/${imageId}`,
+            type: 'POST',
+            dataType: 'json',
+            success: function (res) {
+                if (res.success) {
+                    existingColorImages.forEach(img => {
+                        if (String(img.color_id) === String(colorId)) {
+                            img.is_primary = (String(img.id) === String(imageId));
+                        }
+                    });
+                    if (stagedColorFiles[colorId]) {
+                        stagedColorFiles[colorId].forEach(s => s.is_primary = false);
+                    }
+                    renderColorGrid(colorId);
+                }
+            }
+        });
+    });
+
+    $(document).on('click', '.btn-remove-staged-color-img', function (e) {
+        e.stopPropagation();
+        const colorId = $(this).attr('data-color-id');
+        const idx = parseInt($(this).attr('data-index'), 10);
+        if (stagedColorFiles[colorId] && stagedColorFiles[colorId][idx]) {
+            const wasPrimary = stagedColorFiles[colorId][idx].is_primary;
+            stagedColorFiles[colorId].splice(idx, 1);
+            if (wasPrimary && stagedColorFiles[colorId].length > 0) {
+                stagedColorFiles[colorId][0].is_primary = true;
+            }
+            renderColorGrid(colorId);
+        }
+    });
+
+    $(document).on('click', '.btn-set-staged-primary', function (e) {
+        e.stopPropagation();
+        const colorId = $(this).attr('data-color-id');
+        const idx = parseInt($(this).attr('data-index'), 10);
+
+        existingColorImages.forEach(img => {
+            if (String(img.color_id) === String(colorId)) {
+                img.is_primary = false;
+            }
+        });
+        if (stagedColorFiles[colorId]) {
+            stagedColorFiles[colorId].forEach((item, i) => {
+                item.is_primary = (i === idx);
+            });
+        }
+        renderColorGrid(colorId);
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Variant Pricing & SKU Matrix Logic
+    |--------------------------------------------------------------------------
+    */
+    function getColorShortCode(colorName) {
+        if (!colorName) return 'CLR';
+        const name = colorName.trim().toLowerCase();
+        const map = {
+            'black': 'BK',
+            'white': 'WH',
+            'red': 'RD',
+            'blue': 'BL',
+            'green': 'GR',
+            'grey': 'GY',
+            'gray': 'GY',
+            'yellow': 'YL',
+            'navy': 'NV',
+            'navy blue': 'NV',
+            'pink': 'PK',
+            'orange': 'OR',
+            'brown': 'BR',
+            'beige': 'BG',
+            'purple': 'PR',
+            'maroon': 'MR',
+            'olive': 'OL',
+            'cyan': 'CY',
+            'teal': 'TL',
+            'gold': 'GLD',
+            'silver': 'SLV'
+        };
+        if (map[name]) {
+            return map[name];
+        }
+        const clean = colorName.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+        return clean.substring(0, 2) || 'CL';
+    }
+
+    function getBaseItemCode() {
+        const rawCode = ($('#itemcodeId').val() || $('#sku').val() || '1').trim();
+        if (!isNaN(rawCode) && rawCode !== '') {
+            return 'TW' + String(rawCode).padStart(3, '0');
+        }
+        return rawCode.toUpperCase() || 'TW001';
+    }
+
+    function renderVariantsMatrix() {
+        const $table = $('#variants_matrix_table');
+        const $tbody = $('#variants_matrix_tbody');
+        const $empty = $('#variants_empty_state');
+
+        // Capture existing input values in DOM before rerender
+        const existingValues = {};
+        $tbody.find('tr').each(function () {
+            const key = $(this).attr('data-combo-key');
+            if (key) {
+                existingValues[key] = {
+                    sku: $(this).find('.variant-sku-input').val(),
+                    cost_price: $(this).find('.variant-cost-input').val(),
+                    selling_price: $(this).find('.variant-selling-input').val(),
+                    min_retail_price: $(this).find('.variant-minretail-input').val(),
+                    offer_price: $(this).find('.variant-offer-input').val(),
+                    barcode: $(this).find('.variant-barcode-input').val(),
+                    status: $(this).find('.variant-status-toggle').is(':checked') ? 1 : 0
+                };
+            }
+        });
+
+        // Also check initial saved variants from window.ItemMasterConfig.initialVariants
+        if (config.initialVariants && Array.isArray(config.initialVariants)) {
+            config.initialVariants.forEach(function (iv) {
+                const key = `s_${iv.size_id || 0}_c_${iv.color_id || 0}`;
+                if (!existingValues[key]) {
+                    existingValues[key] = {
+                        sku: iv.sku,
+                        cost_price: iv.cost_price,
+                        selling_price: iv.selling_price,
+                        min_retail_price: iv.min_retail_price,
+                        offer_price: iv.offer_price,
+                        barcode: iv.barcode,
+                        status: iv.status !== undefined ? iv.status : 1
+                    };
+                }
+            });
+        }
+
+        const selectedSizes = [];
+        $('#sizes_container .size-checkbox:checked').each(function () {
+            const $pill = $(this).closest('.size-pill-option');
+            selectedSizes.push({
+                id: $(this).val(),
+                code: $pill.attr('data-size-code') || $pill.find('.size-code-text').text().trim(),
+                name: $pill.attr('data-size-name') || $pill.find('.size-code-text').text().trim()
+            });
+        });
+
+        const selectedColors = [];
+        $('#colors_container .color-checkbox:checked').each(function () {
+            const $item = $(this).closest('.color-swatch-item');
+            selectedColors.push({
+                id: $(this).val(),
+                name: $item.attr('data-color-name') || $item.find('.color-swatch-name').text().trim(),
+                colorCode: $item.attr('data-color-code') || $item.find('.color-swatch-circle').css('background-color') || '#000000'
+            });
+        });
+
+        const combinations = [];
+        if (selectedSizes.length > 0 && selectedColors.length > 0) {
+            selectedSizes.forEach(function (s) {
+                selectedColors.forEach(function (c) {
+                    combinations.push({ size: s, color: c });
+                });
+            });
+        } else if (selectedSizes.length > 0) {
+            selectedSizes.forEach(function (s) {
+                combinations.push({ size: s, color: null });
+            });
+        } else if (selectedColors.length > 0) {
+            selectedColors.forEach(function (c) {
+                combinations.push({ size: null, color: c });
+            });
+        }
+
+        if (combinations.length === 0) {
+            $table.hide();
+            $tbody.empty();
+            $empty.show();
+            $('#variant_count_badge').hide();
+            return;
+        }
+
+        $('#variant_count_badge').text(combinations.length + (combinations.length === 1 ? ' Variant' : ' Variants')).show();
+
+        const defaultCost = $('#cost_price').val() ? $('#cost_price').val().trim() : '';
+        const defaultSelling = $('#selling_price').val() ? $('#selling_price').val().trim() : '';
+        const defaultMinRetail = $('#itemMinRetailPrice').val() ? $('#itemMinRetailPrice').val().trim() : '';
+        const defaultOffer = $('#offer_price').val() ? $('#offer_price').val().trim() : '';
+        const baseCode = getBaseItemCode();
+
+        let html = '';
+        combinations.forEach(function (combo, idx) {
+            const sizeId = combo.size ? combo.size.id : '';
+            const colorId = combo.color ? combo.color.id : '';
+            const key = `s_${sizeId || 0}_c_${colorId || 0}`;
+
+            const existing = existingValues[key] || {};
+
+            let autoSku = '';
+            const parts = [baseCode];
+            if (combo.size && combo.size.code) {
+                parts.push(combo.size.code);
+            }
+            if (combo.color && combo.color.name) {
+                parts.push(getColorShortCode(combo.color.name));
+            }
+            autoSku = parts.join('-');
+
+            const skuVal = existing.sku !== undefined ? existing.sku : autoSku;
+            const costVal = existing.cost_price !== undefined ? existing.cost_price : defaultCost;
+            const sellVal = existing.selling_price !== undefined ? existing.selling_price : defaultSelling;
+            const minRetailVal = existing.min_retail_price !== undefined ? existing.min_retail_price : defaultMinRetail;
+            const offerVal = existing.offer_price !== undefined ? existing.offer_price : defaultOffer;
+            const barcodeVal = existing.barcode !== undefined ? existing.barcode : '';
+            const statusVal = existing.status !== undefined ? (existing.status == 1 || existing.status === true) : true;
+
+            const sizeDisplay = combo.size
+                ? `<span class="badge bg-label-dark font-monospace fw-bold px-2 py-1 border shadow-xs">${$('<div>').text(combo.size.code).html()}</span>`
+                : '<span class="text-muted small">-</span>';
+
+            const colorDisplay = combo.color
+                ? `<div class="d-flex align-items-center gap-1">
+                    <span class="rounded-circle border shadow-xs d-inline-block" style="width: 14px; height: 14px; background-color: ${combo.color.colorCode}; flex-shrink: 0;"></span>
+                    <span class="fw-semibold text-heading small text-truncate" style="max-width: 80px;" title="${$('<div>').text(combo.color.name).html()}">${$('<div>').text(combo.color.name).html()}</span>
+                   </div>`
+                : '<span class="text-muted small">-</span>';
+
+            html += `
+                <tr data-combo-key="${key}">
+                    <td>
+                        ${sizeDisplay}
+                        <input type="hidden" name="variants[${idx}][size_id]" value="${sizeId}">
+                    </td>
+                    <td>
+                        ${colorDisplay}
+                        <input type="hidden" name="variants[${idx}][color_id]" value="${colorId}">
+                    </td>
+                    <td>
+                        <input type="text" name="variants[${idx}][sku]" class="form-control form-control-sm variant-sku-input" value="${$('<div>').text(skuVal).html()}" placeholder="SKU">
+                    </td>
+                    <td>
+                        <input type="number" step="0.01" min="0" name="variants[${idx}][cost_price]" class="form-control form-control-sm variant-cost-input text-end" value="${costVal}" placeholder="0.00">
+                    </td>
+                    <td>
+                        <input type="number" step="0.01" min="0" name="variants[${idx}][selling_price]" class="form-control form-control-sm variant-selling-input text-end text-primary fw-semibold" value="${sellVal}" placeholder="0.00">
+                        <small class="text-danger variant-price-error d-none" style="font-size: 10px;">Selling &lt; Cost</small>
+                    </td>
+                    <td>
+                        <input type="number" step="0.01" min="0" name="variants[${idx}][min_retail_price]" class="form-control form-control-sm variant-minretail-input text-end" value="${minRetailVal}" placeholder="0.00">
+                    </td>
+                    <td>
+                        <input type="number" step="0.01" min="0" name="variants[${idx}][offer_price]" class="form-control form-control-sm variant-offer-input text-end" value="${offerVal}" placeholder="0.00">
+                    </td>
+                    <td class="text-center">
+                        <span class="badge bg-label-secondary variant-margin-badge">-</span>
+                    </td>
+                    <td>
+                        <input type="text" name="variants[${idx}][barcode]" class="form-control form-control-sm variant-barcode-input" value="${$('<div>').text(barcodeVal).html()}" placeholder="Barcode">
+                    </td>
+                    <td class="text-center">
+                        <div class="form-check form-switch d-inline-block m-0">
+                            <input class="form-check-input variant-status-toggle" type="checkbox" name="variants[${idx}][status]" value="1" ${statusVal ? 'checked' : ''}>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+
+        $tbody.html(html);
+        $empty.hide();
+        $table.show();
+
+        validateVariantPrices();
+    }
+
+    function validateVariantPrices() {
+        let hasError = false;
+        $('#variants_matrix_tbody tr').each(function () {
+            const cost = parseFloat($(this).find('.variant-cost-input').val());
+            const sell = parseFloat($(this).find('.variant-selling-input').val());
+            const $sellInput = $(this).find('.variant-selling-input');
+            const $err = $(this).find('.variant-price-error');
+            const $marginBadge = $(this).find('.variant-margin-badge');
+
+            if (!isNaN(cost) && !isNaN(sell)) {
+                const diff = sell - cost;
+                const pct = cost > 0 ? ((diff / cost) * 100).toFixed(0) : 0;
+
+                if (diff < 0) {
+                    $sellInput.addClass('is-invalid');
+                    $err.removeClass('d-none');
+                    $marginBadge.removeClass('bg-label-success bg-label-secondary').addClass('bg-label-danger').text(diff.toFixed(2));
+                    hasError = true;
+                } else {
+                    $sellInput.removeClass('is-invalid');
+                    $err.addClass('d-none');
+                    $marginBadge.removeClass('bg-label-danger bg-label-secondary').addClass('bg-label-success').text('+' + diff.toFixed(2) + ' (' + pct + '%)');
+                }
+            } else {
+                $sellInput.removeClass('is-invalid');
+                $err.addClass('d-none');
+                $marginBadge.removeClass('bg-label-danger bg-label-success').addClass('bg-label-secondary').text('-');
+            }
+        });
+        return !hasError;
+    }
+
+    $(document).on('input change blur', '.variant-cost-input, .variant-selling-input', function () {
+        validateVariantPrices();
+    });
+
+    $('#btn_sync_base_prices').on('click', function () {
+        const baseCost = $('#cost_price').val();
+        const baseSell = $('#selling_price').val();
+        const baseMinRetail = $('#itemMinRetailPrice').val();
+        const baseOffer = $('#offer_price').val();
+
+        if (baseCost !== undefined && baseCost !== '') {
+            $('.variant-cost-input').val(baseCost);
+        }
+        if (baseSell !== undefined && baseSell !== '') {
+            $('.variant-selling-input').val(baseSell);
+        }
+        if (baseMinRetail !== undefined && baseMinRetail !== '') {
+            $('.variant-minretail-input').val(baseMinRetail);
+        }
+        if (baseOffer !== undefined && baseOffer !== '') {
+            $('.variant-offer-input').val(baseOffer);
+        }
+        validateVariantPrices();
+    });
+
+    $('#btn_generate_skus').on('click', function () {
+        const baseCode = getBaseItemCode();
+        $('#variants_matrix_tbody tr').each(function () {
+            const sizeText = $(this).find('td:nth-child(1) .badge').text().trim();
+            const colorText = $(this).find('td:nth-child(2) .text-heading').text().trim();
+
+            const parts = [baseCode];
+            if (sizeText && sizeText !== '-') {
+                parts.push(sizeText);
+            }
+            if (colorText && colorText !== '-') {
+                parts.push(getColorShortCode(colorText));
+            }
+            $(this).find('.variant-sku-input').val(parts.join('-'));
+        });
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Dynamic Product Attributes Logic
+    |--------------------------------------------------------------------------
+    */
+    function updateDynamicAttributes(categoryId) {
+        let categoryType = 'all';
+        let categoryName = '';
+
+        if (categoryId) {
+            const category = categoriesData.find(c => String(c.id) === String(categoryId));
+            categoryName = category ? (category.name_en || '') : ($('#category_id option:selected').text() || '');
+            const lower = categoryName.toLowerCase();
+
+            if (lower.includes('shoe') || lower.includes('footwear')) {
+                categoryType = 'footwear';
+            } else if (lower.includes('accessor')) {
+                categoryType = 'accessories';
+            } else if (
+                lower.includes('men') ||
+                lower.includes('women') ||
+                lower.includes('kid') ||
+                lower.includes('cloth') ||
+                lower.includes('apparel')
+            ) {
+                categoryType = 'clothing';
+            }
+        }
+
+        const labelMap = {
+            'clothing': 'Clothing',
+            'footwear': 'Footwear & Shoes',
+            'accessories': 'Accessories',
+            'all': 'All Categories'
+        };
+        $('#attr_category_label').text(labelMap[categoryType] || categoryName || 'All Categories');
+
+        let visibleCount = 0;
+        $('#product_attributes_container .attribute-field-wrap').each(function () {
+            const attrType = $(this).attr('data-category-type') || 'all';
+            if (attrType === categoryType || attrType === 'all') {
+                $(this).show();
+                visibleCount++;
+            } else {
+                $(this).hide();
+            }
+        });
+
+        if (visibleCount === 0) {
+            $('#no_attributes_msg').removeClass('d-none');
+        } else {
+            $('#no_attributes_msg').addClass('d-none');
+        }
+    }
 
     if (initialCatId) {
         updateSubCategories(initialCatId, initialSubCatId);
+        updateDynamicAttributes(initialCatId);
         if ($('#sizes_container .size-pill-option').length === 0) {
             updateCategorySizes(initialCatId, initialSizeIds);
+        } else {
+            renderVariantsMatrix();
         }
+    } else {
+        renderVariantsMatrix();
+        updateDynamicAttributes('');
     }
+    renderColorImagesSection();
 
     $('#category_id').on('change', function () {
         const catId = $(this).val();
         updateSubCategories(catId);
+        updateDynamicAttributes(catId);
         const preSelect = (String(catId) === String(initialCatId)) ? initialSizeIds : [];
         updateCategorySizes(catId, preSelect);
     });
@@ -541,6 +1208,84 @@ $(document).ready(function () {
 
     /*
     |--------------------------------------------------------------------------
+    | Shipping & Return Logic
+    |--------------------------------------------------------------------------
+    */
+    $('#is_return_eligible').on('change', function () {
+        if ($(this).is(':checked')) {
+            $('#return_period_wrap').slideDown();
+        } else {
+            $('#return_period_wrap').slideUp();
+        }
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | SEO & URL Slug Auto Generation
+    |--------------------------------------------------------------------------
+    */
+    function slugify(text) {
+        return text
+            .toString()
+            .toLowerCase()
+            .trim()
+            .replace(/\s+/g, '-')
+            .replace(/[^\w\-]+/g, '')
+            .replace(/\-\-+/g, '-')
+            .replace(/^-+/, '')
+            .replace(/-+$/, '');
+    }
+
+    let slugManuallyEdited = Boolean($('#slug').val());
+
+    $('#itemName_en').on('input', function () {
+        const title = $(this).val();
+        if (!slugManuallyEdited || !$('#slug').val()) {
+            const generated = slugify(title);
+            $('#slug').val(generated);
+            $('#slug_preview').text(generated || 'product-slug');
+        }
+        if (!$('#seo_title').val()) {
+            $('#seo_title').val(title).trigger('input');
+        }
+    });
+
+    $('#btn_generate_slug').on('click', function () {
+        const title = $('#itemName_en').val() || '';
+        const generated = slugify(title);
+        $('#slug').val(generated);
+        $('#slug_preview').text(generated || 'product-slug');
+        slugManuallyEdited = true;
+    });
+
+    $('#slug').on('input', function () {
+        slugManuallyEdited = true;
+        const val = slugify($(this).val());
+        $('#slug_preview').text(val || 'product-slug');
+    });
+
+    function updateCharCount($input, $countDisplay, max) {
+        const len = ($input.val() || '').length;
+        $countDisplay.text(len + '/' + max);
+        if (len > max) {
+            $countDisplay.addClass('text-danger');
+        } else {
+            $countDisplay.removeClass('text-danger');
+        }
+    }
+
+    $('#seo_title').on('input', function () {
+        updateCharCount($(this), $('#seo_title_count'), 255);
+    });
+    $('#meta_description').on('input', function () {
+        updateCharCount($(this), $('#meta_desc_count'), 500);
+    });
+
+    updateCharCount($('#seo_title'), $('#seo_title_count'), 255);
+    updateCharCount($('#meta_description'), $('#meta_desc_count'), 500);
+
+    /*
+    |--------------------------------------------------------------------------
     | Main Form Submit (Create & Update)
     |--------------------------------------------------------------------------
     */
@@ -596,7 +1341,30 @@ $(document).ready(function () {
             }
         }
 
+        if (!validateVariantPrices()) {
+            $btn.prop('disabled', false).html(originalHtml);
+            Swal.fire({
+                icon: 'warning',
+                title: 'Invalid Variant Pricing',
+                text: 'One or more variants have a selling price lower than their cost price. Please fix them before saving.',
+                customClass: { confirmButton: 'btn btn-primary' },
+                buttonsStyling: false,
+            });
+            return;
+        }
+
         const formData = new FormData(this);
+
+        // Append staged color-wise images
+        for (const [colorId, fileList] of Object.entries(stagedColorFiles)) {
+            if (Array.isArray(fileList)) {
+                fileList.forEach(function (item) {
+                    if (item.file) {
+                        formData.append(`color_images[${colorId}][]`, item.file);
+                    }
+                });
+            }
+        }
 
         $.ajax({
             url: submitUrl,
@@ -640,6 +1408,7 @@ $(document).ready(function () {
                         'size': '#sizes_container',
                         'colors': '#colors_container',
                         'color': '#colors_container',
+                        'variants': '#variants_matrix_table',
                         'itemMinRetailPrice': '#itemMinRetailPrice',
                         'min_retail_price': '#itemMinRetailPrice',
                         'itemProfitLevel': '#itemProfitLevel',
@@ -671,6 +1440,15 @@ $(document).ready(function () {
                         'offer_start_date': '#value_from_start_date',
                         'value_from_end_date': '#value_from_end_date',
                         'offer_end_date': '#value_from_end_date',
+                        'weight': '#weight',
+                        'length': '#length',
+                        'width': '#width',
+                        'height': '#height',
+                        'return_period_days': '#return_period_days',
+                        'seo_title': '#seo_title',
+                        'meta_description': '#meta_description',
+                        'slug': '#slug',
+                        'search_keywords': '#search_keywords'
                     };
 
                     for (const [key, msg] of Object.entries(errors)) {

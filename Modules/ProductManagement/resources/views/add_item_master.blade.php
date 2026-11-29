@@ -388,7 +388,7 @@
                                                         @php
                                                             $isColorChecked = in_array((int)$color->id, $selectedColorIds, true);
                                                         @endphp
-                                                        <label class="color-swatch-item {{ $isColorChecked ? 'active' : '' }}" data-color-id="{{ $color->id }}" title="{{ $color->name_en }} ({{ $color->color_code }})">
+                                                        <label class="color-swatch-item {{ $isColorChecked ? 'active' : '' }}" data-color-id="{{ $color->id }}" data-color-name="{{ $color->name_en }}" data-color-code="{{ $color->color_code }}" title="{{ $color->name_en }} ({{ $color->color_code }})">
                                                             <input type="checkbox" name="colors[]" value="{{ $color->id }}" class="color-checkbox d-none" {{ $isColorChecked ? 'checked' : '' }}>
                                                             <span class="color-swatch-circle" style="background-color: {{ $color->color_code }};"></span>
                                                             <span class="color-swatch-name">{{ $color->name_en }}</span>
@@ -401,6 +401,40 @@
                                                 @endif
                                             </div>
                                             <span class="text-danger colors_error error-text mt-1 d-block"></span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Color-wise Product Images Management -->
+                                    <div class="row mb-5" id="color_images_section">
+                                        <div class="col-12">
+                                            <div class="card border shadow-none bg-light-subtle">
+                                                <div class="card-header bg-transparent py-3 px-4 d-flex align-items-center justify-content-between border-bottom">
+                                                    <div class="d-flex align-items-center">
+                                                        <span class="avatar avatar-sm bg-label-info rounded p-1 me-3 d-flex align-items-center justify-content-center">
+                                                            <i class="ti ti-photo-heart fs-4"></i>
+                                                        </span>
+                                                        <div>
+                                                            <h6 class="mb-0 primarycol labez">Color-wise Product Images</h6>
+                                                            <small class="text-muted">Upload unique gallery photos for each selected color (e.g. Black, White)</small>
+                                                        </div>
+                                                    </div>
+                                                    <span class="badge bg-label-info rounded-pill" id="color_images_count_badge">0 Colors</span>
+                                                </div>
+                                                <div class="card-body p-4">
+                                                    <div id="color_images_empty" class="text-center py-4">
+                                                        <i class="ti ti-palette fs-1 text-muted mb-2 d-block"></i>
+                                                        <p class="text-muted small mb-0">Select one or more colors from <strong>Color Theme</strong> above to manage color-specific image galleries.</p>
+                                                    </div>
+                                                    <div id="color_images_tabs_container" style="display: none;">
+                                                        <ul class="nav nav-pills color-tabs-nav mb-3 gap-2 flex-wrap" id="color_images_nav" role="tablist">
+                                                            <!-- Dynamic Color Tabs -->
+                                                        </ul>
+                                                        <div class="tab-content p-0" id="color_images_tab_content">
+                                                            <!-- Dynamic Color Image Panels -->
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
 
@@ -426,7 +460,7 @@
                                                         @php
                                                             $isChecked = in_array((int)$size->id, $selectedSizeIds, true);
                                                         @endphp
-                                                        <label class="size-pill-option {{ $isChecked ? 'active' : '' }}" data-size-id="{{ $size->id }}" title="{{ $size->name }} ({{ $size->code }})">
+                                                        <label class="size-pill-option {{ $isChecked ? 'active' : '' }}" data-size-id="{{ $size->id }}" data-size-code="{{ $size->code }}" data-size-name="{{ $size->name }}" title="{{ $size->name }} ({{ $size->code }})">
                                                             <input type="checkbox" name="size[]" value="{{ $size->id }}" class="size-checkbox d-none" {{ $isChecked ? 'checked' : '' }}>
                                                             <span class="size-code-text">{{ $size->code }}</span>
                                                         </label>
@@ -438,6 +472,120 @@
                                                 @endif
                                             </div>
                                             <span class="text-danger size_error error-text mt-1 d-block"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-5" id="variants_matrix_section">
+                                        <div class="col-12">
+                                            <div class="variant-matrix-card">
+                                                <div class="variant-matrix-card__header">
+                                                    <div class="d-flex align-items-center">
+                                                        <span class="avatar avatar-sm bg-label-primary rounded p-1 me-3 d-flex align-items-center justify-content-center">
+                                                            <i class="ti ti-layers-intersect fs-4"></i>
+                                                        </span>
+                                                        <div>
+                                                            <div class="d-flex align-items-center gap-2">
+                                                                <h6 class="mb-0 primarycol labez">Variant Pricing & SKU Matrix</h6>
+                                                                <span class="badge bg-label-primary rounded-pill px-2 py-0" id="variant_count_badge" style="display: none; font-size: 11px;">0 Variants</span>
+                                                            </div>
+                                                            <small class="text-muted">Custom cost, selling price, min retail, offer price, and SKU per variant</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                                        <button type="button" class="btn btn-sm btn-label-secondary waves-effect" id="btn_generate_skus" title="Auto-generate SKU codes for all variants">
+                                                            <i class="ti ti-barcode me-1"></i> Auto SKUs
+                                                        </button>
+                                                        <button type="button" class="btn btn-sm btn-label-primary waves-effect" id="btn_sync_base_prices" title="Apply main Cost & Selling Price to all variants">
+                                                            <i class="ti ti-replace me-1"></i> Apply Base Prices
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="card-body p-0">
+                                                    <div class="table-responsive">
+                                                        <table class="table align-middle mb-0" id="variants_matrix_table" style="display: none;">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th style="width: 8%;">Size</th>
+                                                                    <th style="width: 12%;">Color</th>
+                                                                    <th style="width: 17%;">SKU Code</th>
+                                                                    <th style="width: 11%;">Cost</th>
+                                                                    <th style="width: 12%;">Selling</th>
+                                                                    <th style="width: 11%;">Min Retail</th>
+                                                                    <th style="width: 11%;">Offer Price</th>
+                                                                    <th style="width: 6%; text-align: center;">Margin</th>
+                                                                    <th style="width: 11%;">Barcode</th>
+                                                                    <th style="width: 7%; text-align: center;">Status</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody id="variants_matrix_tbody">
+                                                                <!-- Dynamic Matrix Rows -->
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                    <div id="variants_empty_state" class="p-5 text-center">
+                                                        <div class="avatar avatar-lg mx-auto mb-3 bg-label-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                                                            <i class="ti ti-layers-intersect fs-2"></i>
+                                                        </div>
+                                                        <h6 class="mb-1 fw-semibold text-heading">No Variants Generated Yet</h6>
+                                                        <p class="text-muted small mb-0" style="max-width: 380px; margin: 0 auto;">Select sizes and colors from the sections above to automatically generate your size and color pricing matrix.</p>
+                                                    </div>
+                                                    <span class="text-danger variants_error error-text px-3 py-2 d-block"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Dynamic Product Attributes Section -->
+                                    <div class="row mb-5" id="product_attributes_section">
+                                        <div class="col-12">
+                                            <div class="card border shadow-none bg-light-subtle">
+                                                <div class="card-header bg-transparent py-3 px-4 d-flex align-items-center justify-content-between border-bottom">
+                                                    <div class="d-flex align-items-center">
+                                                        <span class="avatar avatar-sm bg-label-warning rounded p-1 me-3 d-flex align-items-center justify-content-center">
+                                                            <i class="ti ti-tags fs-4"></i>
+                                                        </span>
+                                                        <div>
+                                                            <h6 class="mb-0 primarycol labez">Product Attributes & Specifications</h6>
+                                                            <small class="text-muted">Dynamic specifications tailored to the selected category (<span id="attr_category_label" class="fw-medium text-primary">All Categories</span>)</small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="card-body p-4">
+                                                    <div class="row g-3" id="product_attributes_container">
+                                                        @php
+                                                            $existingValues = isset($itemMaster) && $itemMaster->attributeValues
+                                                                ? $itemMaster->attributeValues->pluck('attribute_value', 'attribute_id')->toArray()
+                                                                : [];
+                                                        @endphp
+                                                        @foreach($attributes ?? [] as $attr)
+                                                            @php
+                                                                $val = $existingValues[$attr->id] ?? '';
+                                                            @endphp
+                                                            <div class="col-md-6 attribute-field-wrap" data-category-type="{{ $attr->category_type }}">
+                                                                <label class="form-label labez" for="attr_{{ $attr->id }}">
+                                                                    {{ $attr->name }}
+                                                                    @if($attr->is_required) <span class="text-danger">*</span> @endif
+                                                                </label>
+                                                                @if($attr->input_type === 'select' && !empty($attr->options))
+                                                                    <select class="form-select tw-select" id="attr_{{ $attr->id }}" name="attributes[{{ $attr->id }}]">
+                                                                        <option value="">Select {{ $attr->name }}</option>
+                                                                        @foreach($attr->options as $opt)
+                                                                            <option value="{{ $opt }}" {{ (string)$val === (string)$opt ? 'selected' : '' }}>{{ $opt }}</option>
+                                                                        @endforeach
+                                                                    </select>
+                                                                @elseif($attr->input_type === 'number')
+                                                                    <input type="number" step="any" class="form-control" id="attr_{{ $attr->id }}" name="attributes[{{ $attr->id }}]" value="{{ $val }}" placeholder="{{ $attr->name }}">
+                                                                @else
+                                                                    <input type="text" class="form-control" id="attr_{{ $attr->id }}" name="attributes[{{ $attr->id }}]" value="{{ $val }}" placeholder="{{ $attr->name }}">
+                                                                @endif
+                                                            </div>
+                                                        @endforeach
+                                                    </div>
+                                                    <div id="no_attributes_msg" class="text-muted small fst-italic py-2 d-none">
+                                                        No dynamic attributes available for this category.
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
 
@@ -542,6 +690,147 @@
                                                 </div>
                                             @endforeach
                                         @endif
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Shipping & Returns Card -->
+                            <div class="card item-image-card mb-6">
+                                <div class="card-body">
+                                    <div class="item-image-card__header mb-3">
+                                        <div class="item-image-card__title-wrap">
+                                            <span class="item-image-card__icon bg-label-info text-info">
+                                                <i class="ti ti-truck-delivery"></i>
+                                            </span>
+                                            <div>
+                                                <h5 class="mb-0 card-title primarycol labez">Shipping & Delivery</h5>
+                                                <p class="item-image-card__subtitle">Weight, parcel size, and return policies</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <label class="form-label labez" for="weight">Product Weight</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="number" step="0.01" min="0" class="form-control" id="weight" name="weight" value="{{ old('weight', $itemMaster->weight ?? '') }}" placeholder="0.00">
+                                                <span class="input-group-text">kg</span>
+                                            </div>
+                                            <span class="text-danger weight_error error-text"></span>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <label class="form-label labez mb-1">Package Dimensions (cm)</label>
+                                            <div class="row g-2">
+                                                <div class="col-4">
+                                                    <input type="number" step="0.1" min="0" class="form-control form-control-sm" id="length" name="length" value="{{ old('length', $itemMaster->length ?? '') }}" placeholder="L (cm)" title="Length (cm)">
+                                                </div>
+                                                <div class="col-4">
+                                                    <input type="number" step="0.1" min="0" class="form-control form-control-sm" id="width" name="width" value="{{ old('width', $itemMaster->width ?? '') }}" placeholder="W (cm)" title="Width (cm)">
+                                                </div>
+                                                <div class="col-4">
+                                                    <input type="number" step="0.1" min="0" class="form-control form-control-sm" id="height" name="height" value="{{ old('height', $itemMaster->height ?? '') }}" placeholder="H (cm)" title="Height (cm)">
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 pt-2 border-top">
+                                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                                <div>
+                                                    <label class="form-check-label labez mb-0" for="is_free_shipping">Free Shipping</label>
+                                                    <div class="text-muted small" style="font-size: 11px;">Customer pays no shipping fee</div>
+                                                </div>
+                                                <div class="form-check form-switch m-0">
+                                                    <input class="form-check-input" type="checkbox" id="is_free_shipping" name="is_free_shipping" value="1" {{ old('is_free_shipping', $itemMaster->is_free_shipping ?? false) ? 'checked' : '' }}>
+                                                </div>
+                                            </div>
+
+                                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                                <div>
+                                                    <label class="form-check-label labez mb-0" for="is_return_eligible">Return Eligible</label>
+                                                    <div class="text-muted small" style="font-size: 11px;">Allows customer return requests</div>
+                                                </div>
+                                                <div class="form-check form-switch m-0">
+                                                    <input class="form-check-input" type="checkbox" id="is_return_eligible" name="is_return_eligible" value="1" {{ old('is_return_eligible', $itemMaster->is_return_eligible ?? false) ? 'checked' : '' }}>
+                                                </div>
+                                            </div>
+
+                                            <div class="mb-3" id="return_period_wrap" style="{{ old('is_return_eligible', $itemMaster->is_return_eligible ?? false) ? '' : 'display: none;' }}">
+                                                <label class="form-label labez" for="return_period_days">Return Period</label>
+                                                <div class="input-group input-group-sm">
+                                                    <input type="number" min="0" max="365" class="form-control" id="return_period_days" name="return_period_days" value="{{ old('return_period_days', $itemMaster->return_period_days ?? '7') }}" placeholder="7">
+                                                    <span class="input-group-text">days</span>
+                                                </div>
+                                            </div>
+
+                                            <div class="d-flex align-items-center justify-content-between">
+                                                <div>
+                                                    <label class="form-check-label labez mb-0" for="is_exchange_available">Exchange Available</label>
+                                                    <div class="text-muted small" style="font-size: 11px;">Supports size/color exchanges</div>
+                                                </div>
+                                                <div class="form-check form-switch m-0">
+                                                    <input class="form-check-input" type="checkbox" id="is_exchange_available" name="is_exchange_available" value="1" {{ old('is_exchange_available', $itemMaster->is_exchange_available ?? false) ? 'checked' : '' }}>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- SEO & Meta Card -->
+                            <div class="card item-image-card mb-6">
+                                <div class="card-body">
+                                    <div class="item-image-card__header mb-3">
+                                        <div class="item-image-card__title-wrap">
+                                            <span class="item-image-card__icon bg-label-success text-success">
+                                                <i class="ti ti-brand-google"></i>
+                                            </span>
+                                            <div>
+                                                <h5 class="mb-0 card-title primarycol labez">SEO & Optimization</h5>
+                                                <p class="item-image-card__subtitle">Search ranking and metadata</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <label class="form-label labez" for="seo_title">SEO Title</label>
+                                            <input type="text" class="form-control form-control-sm" id="seo_title" name="seo_title" value="{{ old('seo_title', $itemMaster->seo_title ?? '') }}" placeholder="Meta Title for search engines" maxlength="255">
+                                            <div class="d-flex justify-content-between text-muted mt-1" style="font-size: 11px;">
+                                                <span>Recommended: 50-60 chars</span>
+                                                <span id="seo_title_count">0/255</span>
+                                            </div>
+                                            <span class="text-danger seo_title_error error-text"></span>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <label class="form-label labez" for="slug">URL Slug</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control" id="slug" name="slug" value="{{ old('slug', $itemMaster->slug ?? '') }}" placeholder="product-slug" maxlength="191">
+                                                <button type="button" class="btn btn-outline-secondary" id="btn_generate_slug" title="Generate slug from title">
+                                                    <i class="ti ti-refresh ti-xs"></i>
+                                                </button>
+                                            </div>
+                                            <small class="text-muted d-block mt-1" style="font-size: 11px;">https://trendwear.com/product/<span id="slug_preview" class="text-primary font-monospace">{{ old('slug', $itemMaster->slug ?? 'product-slug') }}</span></small>
+                                            <span class="text-danger slug_error error-text"></span>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <label class="form-label labez" for="meta_description">Meta Description</label>
+                                            <textarea class="form-control form-control-sm" id="meta_description" name="meta_description" rows="2" placeholder="Brief summary of product for search results..." maxlength="500">{{ old('meta_description', $itemMaster->meta_description ?? '') }}</textarea>
+                                            <div class="d-flex justify-content-between text-muted mt-1" style="font-size: 11px;">
+                                                <span>Recommended: 150-160 chars</span>
+                                                <span id="meta_desc_count">0/500</span>
+                                            </div>
+                                            <span class="text-danger meta_description_error error-text"></span>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <label class="form-label labez" for="search_keywords">Search Keywords</label>
+                                            <input type="text" class="form-control form-control-sm" id="search_keywords" name="search_keywords" value="{{ old('search_keywords', $itemMaster->search_keywords ?? '') }}" placeholder="e.g. t-shirt, casual, cotton, slim fit">
+                                            <small class="text-muted d-block mt-1" style="font-size: 11px;">Comma-separated keywords for internal site search</small>
+                                            <span class="text-danger search_keywords_error error-text"></span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -778,17 +1067,25 @@
 @push('scripts')
 <script>
     window.ItemMasterConfig = {
+        itemId: @json($itemMaster->id ?? null),
         categories: @json($categories ?? []),
         initialCategoryId: @json(old('category_id', $itemMaster->category_id ?? '')),
         initialSubCategoryId: @json(old('sub_category_id', $itemMaster->sub_category_id ?? '')),
         initialSizeIds: @json($selectedSizeIds ?? []),
         initialColorIds: @json($selectedColorIds ?? []),
+        colors: @json($colors ?? []),
+        attributes: @json($attributes ?? []),
+        initialVariants: @json(isset($itemMaster) && $itemMaster->variants ? $itemMaster->variants : []),
+        existingColorImages: @json($existingColorImages ?? []),
         routes: {
             categoriesStore: @json(route('productmanagement.categories.store')),
             subCategoriesStore: @json(route('productmanagement.sub_categories.store')),
             sizesByCategory: "{{ url('/sizes/by-category') }}",
+            attributesByCategory: "{{ url('/product_attributes/by-category') }}",
             itemMasterStore: @json(route('productmanagement.item_master.store')),
             itemMasterIndex: @json(route('productmanagement.item_master')),
+            deleteColorImageBase: "{{ url('/item_master') }}/" + @json($itemMaster->id ?? 0) + "/color-image/delete",
+            setPrimaryColorImageBase: "{{ url('/item_master') }}/" + @json($itemMaster->id ?? 0) + "/color-image/set-primary",
         }
     };
 </script>

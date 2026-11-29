@@ -458,4 +458,285 @@
     font-weight: 600;
 }
 
+/* ==========================================================
+   Variant Matrix Table & Card Styling
+   ========================================================== */
+.variant-matrix-card {
+    border: 1px solid #e7e7e8;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+    background: #ffffff;
+    transition: box-shadow 0.2s ease;
+}
+
+.variant-matrix-card:hover {
+    box-shadow: 0 6px 22px rgba(15, 23, 42, 0.07);
+}
+
+.variant-matrix-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: #fafbfe;
+    border-bottom: 1px solid #ebecef;
+}
+
+#variants_matrix_table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+}
+
+#variants_matrix_table thead th {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    padding: 12px 16px;
+    color: #697a8d;
+    background-color: #f5f6fa;
+    border-bottom: 1px solid #e7e7e8;
+    white-space: nowrap;
+}
+
+#variants_matrix_table tbody td {
+    padding: 12px 16px;
+    vertical-align: middle;
+    border-bottom: 1px solid #f2f3f6;
+    transition: background-color 0.15s ease;
+}
+
+#variants_matrix_table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+#variants_matrix_table tbody tr:hover td {
+    background-color: #f8faff;
+}
+
+.variant-sku-input {
+    font-family: var(--bs-font-monospace, monospace);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    background-color: #fafbfc;
+    border: 1px solid #d9dee3;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.variant-sku-input:focus {
+    background-color: #ffffff;
+    border-color: var(--bs-primary, #696cff);
+    box-shadow: 0 0 0 3px rgba(105, 108, 255, 0.15);
+}
+
+.variant-cost-input,
+.variant-selling-input {
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.variant-cost-input:focus,
+.variant-selling-input:focus {
+    border-color: var(--bs-primary, #696cff);
+    box-shadow: 0 0 0 3px rgba(105, 108, 255, 0.15);
+}
+
+.variant-margin-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11.5px;
+    font-weight: 600;
+    font-family: var(--bs-font-monospace, monospace);
+    padding: 5px 9px;
+    border-radius: 6px;
+    letter-spacing: 0.2px;
+}
+
+.btn-remove-variant {
+    color: #a1acb8;
+    background: transparent;
+    border: none;
+    padding: 4px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-remove-variant:hover {
+    color: #ff3e1d;
+    background: rgba(255, 62, 29, 0.08);
+}
+
+/* Color-wise Images Management */
+.color-tabs-nav {
+    border-bottom: 1px solid #e7e7e8;
+    padding-bottom: 8px;
+}
+
+.color-tab-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: #f8f9fa;
+    border: 1px solid #d9dee3;
+    font-size: 13px;
+    font-weight: 500;
+    color: #566a7f;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.color-tab-pill:hover {
+    background: #f0f2f5;
+    border-color: #c4c9d0;
+}
+
+.color-tab-pill.active {
+    background: #696cff;
+    color: #ffffff;
+    border-color: #696cff;
+    box-shadow: 0 2px 6px rgba(105, 108, 255, 0.35);
+}
+
+.color-tab-pill.active .color-tab-count {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+}
+
+.color-tab-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(0, 0, 0, 0.15);
+    flex-shrink: 0;
+}
+
+.color-tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: #e7e7e8;
+    color: #566a7f;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.color-upload-zone {
+    border: 2px dashed #d9dee3;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    background: #fafbfc;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.color-upload-zone:hover {
+    border-color: #696cff;
+    background: #f8faff;
+}
+
+.color-image-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.color-image-card {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid #e7e7e8;
+    background: #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+}
+
+.color-image-card.is-primary {
+    border-color: #696cff;
+    box-shadow: 0 2px 8px rgba(105, 108, 255, 0.25);
+}
+
+.color-image-card img {
+    width: 100%;
+    height: 115px;
+    object-fit: cover;
+    display: block;
+}
+
+.color-image-card__badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    background: #696cff;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.color-image-card__actions {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 4px;
+    background: rgba(15, 23, 42, 0.75);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.color-image-card:hover .color-image-card__actions {
+    opacity: 1;
+}
+
+.color-image-card__btn {
+    color: #ffffff;
+    background: transparent;
+    border: none;
+    padding: 2px 6px;
+    font-size: 11px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background 0.15s ease;
+}
+
+.color-image-card__btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.color-image-card__btn.text-danger:hover {
+    background: rgba(255, 62, 29, 0.3);
+}
+
+/* Variant Matrix Barcode & Status */
+.variant-barcode-input {
+    font-family: var(--bs-font-monospace, monospace);
+    font-size: 11.5px;
+    background-color: #fafbfc;
+}
+
+
+
 

@@ -4,9 +4,14 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Modules\ProductManagement\Models\Category;
 use Modules\ProductManagement\Models\ColorManagement;
 use Modules\ProductManagement\Models\ItemMaster;
+use Modules\ProductManagement\Models\ItemVariant;
+use Modules\ProductManagement\Models\ProductAttribute;
+use Modules\ProductManagement\Models\Size;
 use Modules\ProductManagement\Models\SubCategory;
 use Tests\TestCase;
 
@@ -298,5 +303,327 @@ class ItemMasterTest extends TestCase
             'cost_price' => 100.00,
             'selling_price' => 150.00,
         ]);
+    }
+
+    public function test_item_master_can_store_variants_with_custom_pricing_and_sku(): void
+    {
+        $category = Category::create([
+            'name_en' => 'Fashion',
+            'name_ar' => 'أزياء',
+        ]);
+
+        $sizeS = Size::create([
+            'category_id' => $category->id,
+            'name' => 'Small',
+            'code' => 'S',
+            'status' => 1,
+            'is_delete' => 0,
+        ]);
+
+        $sizeM = Size::create([
+            'category_id' => $category->id,
+            'name' => 'Medium',
+            'code' => 'M',
+            'status' => 1,
+            'is_delete' => 0,
+        ]);
+
+        $colorBlack = ColorManagement::create([
+            'name_en' => 'Black',
+            'name_ar' => 'أسود',
+            'color_code' => '#000000',
+            'status' => 1,
+            'is_delete' => 0,
+        ]);
+
+        $response = $this->postJson('/item_master/store', [
+            'itemName_en' => 'Crewneck Tee',
+            'category_id' => $category->id,
+            'cost_price' => 200.00,
+            'selling_price' => 500.00,
+            'size' => [$sizeS->id, $sizeM->id],
+            'colors' => [$colorBlack->id],
+            'variants' => [
+                [
+                    'size_id' => $sizeS->id,
+                    'color_id' => $colorBlack->id,
+                    'sku' => 'TW001-S-BK',
+                    'cost_price' => 250.00,
+                    'selling_price' => 599.00,
+                ],
+                [
+                    'size_id' => $sizeM->id,
+                    'color_id' => $colorBlack->id,
+                    'sku' => 'TW001-M-BK',
+                    'cost_price' => 250.00,
+                    'selling_price' => 599.00,
+                ],
+            ],
+        ]);
+
+        $response->assertCreated()
+            ->assertJson(['success' => true]);
+
+        $item = ItemMaster::where('name_en', 'Crewneck Tee')->firstOrFail();
+        $this->assertCount(2, $item->variants);
+
+        $this->assertDatabaseHas('item_variants', [
+            'item_master_id' => $item->id,
+            'size_id' => $sizeS->id,
+            'color_id' => $colorBlack->id,
+            'sku' => 'TW001-S-BK',
+            'cost_price' => 250.00,
+            'selling_price' => 599.00,
+        ]);
+
+        $this->assertDatabaseHas('item_variants', [
+            'item_master_id' => $item->id,
+            'size_id' => $sizeM->id,
+            'color_id' => $colorBlack->id,
+            'sku' => 'TW001-M-BK',
+            'cost_price' => 250.00,
+            'selling_price' => 599.00,
+        ]);
+    }
+
+    public function test_item_master_variants_fail_validation_if_selling_price_less_than_cost_price(): void
+    {
+        $response = $this->postJson('/item_master/store', [
+            'itemName_en' => 'Variant Error Test',
+            'cost_price' => 100.00,
+            'selling_price' => 200.00,
+            'variants' => [
+                [
+                    'sku' => 'TW001-S-BK',
+                    'cost_price' => 300.00,
+                    'selling_price' => 250.00,
+                ],
+            ],
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['variants.0.selling_price']);
+    }
+
+    public function test_item_master_variants_are_synchronized_on_update(): void
+    {
+        $item = ItemMaster::create([
+            'name_en' => 'Sync Test Item',
+            'cost_price' => 100.00,
+            'selling_price' => 200.00,
+        ]);
+
+        $variant1 = ItemVariant::create([
+            'item_master_id' => $item->id,
+            'sku' => 'OLD-SKU',
+            'cost_price' => 100.00,
+            'selling_price' => 200.00,
+        ]);
+
+        $response = $this->postJson('/item_master/update/'.$item->id, [
+            'itemName_en' => 'Sync Test Item Updated',
+            'cost_price' => 100.00,
+            'selling_price' => 200.00,
+            'variants' => [
+                [
+                    'sku' => 'NEW-SKU-1',
+                    'cost_price' => 120.00,
+                    'selling_price' => 250.00,
+                ],
+            ],
+        ]);
+
+        $response->assertOk()
+            ->assertJson(['success' => true]);
+
+        $this->assertDatabaseMissing('item_variants', [
+            'id' => $variant1->id,
+            'sku' => 'OLD-SKU',
+        ]);
+
+        $this->assertDatabaseHas('item_variants', [
+            'item_master_id' => $item->id,
+            'sku' => 'NEW-SKU-1',
+            'cost_price' => 120.00,
+            'selling_price' => 250.00,
+        ]);
+    }
+
+    public function test_item_master_saves_shipping_and_seo_fields(): void
+    {
+        $response = $this->postJson('/item_master/store', [
+            'itemName_en' => 'E-Commerce Polo Shirt',
+            'cost_price' => 20.00,
+            'selling_price' => 45.00,
+            'weight' => 0.35,
+            'length' => 30.0,
+            'width' => 20.0,
+            'height' => 3.0,
+            'is_return_eligible' => 1,
+            'return_period_days' => 14,
+            'is_exchange_available' => 1,
+            'is_free_shipping' => 1,
+            'seo_title' => 'Buy Men E-Commerce Polo Shirt Online | TrendWear',
+            'meta_description' => 'Premium cotton polo shirt with perfect fit and durable quality.',
+            'slug' => 'e-commerce-polo-shirt',
+            'search_keywords' => 'polo, shirt, men fashion, cotton',
+        ]);
+
+        $response->assertCreated()
+            ->assertJson(['success' => true]);
+
+        $this->assertDatabaseHas('item_masters', [
+            'name_en' => 'E-Commerce Polo Shirt',
+            'weight' => 0.35,
+            'length' => 30.0,
+            'width' => 20.0,
+            'height' => 3.0,
+            'is_return_eligible' => 1,
+            'return_period_days' => 14,
+            'is_exchange_available' => 1,
+            'is_free_shipping' => 1,
+            'seo_title' => 'Buy Men E-Commerce Polo Shirt Online | TrendWear',
+            'slug' => 'e-commerce-polo-shirt',
+            'search_keywords' => 'polo, shirt, men fashion, cotton',
+        ]);
+    }
+
+    public function test_item_master_saves_enhanced_variant_pricing_fields(): void
+    {
+        $color = ColorManagement::create([
+            'name_en' => 'Black',
+            'name_ar' => 'أسود',
+            'color_code' => '#000000',
+            'status' => 1,
+        ]);
+
+        $size = Size::create([
+            'name' => 'Large',
+            'code' => 'L',
+            'status' => 1,
+        ]);
+
+        $response = $this->postJson('/item_master/store', [
+            'itemName_en' => 'Enhanced Variant Shirt',
+            'cost_price' => 100.00,
+            'selling_price' => 200.00,
+            'variants' => [
+                [
+                    'size_id' => $size->id,
+                    'color_id' => $color->id,
+                    'sku' => 'EV-SHIRT-L-BK',
+                    'cost_price' => 100.00,
+                    'selling_price' => 200.00,
+                    'min_retail_price' => 180.00,
+                    'offer_price' => 150.00,
+                    'barcode' => '8901234567890',
+                    'status' => 1,
+                ],
+            ],
+        ]);
+
+        $response->assertCreated()
+            ->assertJson(['success' => true]);
+
+        $this->assertDatabaseHas('item_variants', [
+            'sku' => 'EV-SHIRT-L-BK',
+            'cost_price' => 100.00,
+            'selling_price' => 200.00,
+            'min_retail_price' => 180.00,
+            'offer_price' => 150.00,
+            'barcode' => '8901234567890',
+            'status' => 1,
+        ]);
+    }
+
+    public function test_item_master_saves_color_wise_images_and_manages_them(): void
+    {
+        Storage::fake('public');
+
+        $color = ColorManagement::create([
+            'name_en' => 'Navy Blue',
+            'name_ar' => 'أزرق كحلي',
+            'color_code' => '#000080',
+            'status' => 1,
+        ]);
+
+        $file1 = UploadedFile::fake()->image('navy_front.jpg');
+        $file2 = UploadedFile::fake()->image('navy_back.jpg');
+
+        $response = $this->postJson('/item_master/store', [
+            'itemName_en' => 'Color Image Test Polo',
+            'cost_price' => 50.00,
+            'selling_price' => 100.00,
+            'colors' => [$color->id],
+            'color_images' => [
+                $color->id => [$file1, $file2],
+            ],
+        ]);
+
+        $response->assertCreated()
+            ->assertJson(['success' => true]);
+
+        $item = ItemMaster::where('name_en', 'Color Image Test Polo')->firstOrFail();
+        $this->assertCount(2, $item->colorImages);
+
+        $primaryImg = $item->colorImages()->where('is_primary', true)->firstOrFail();
+        $secondaryImg = $item->colorImages()->where('is_primary', false)->firstOrFail();
+
+        // Test set primary image
+        $setPrimaryResp = $this->postJson("/item_master/{$item->id}/color-image/set-primary/{$secondaryImg->id}");
+        $setPrimaryResp->assertOk()->assertJson(['success' => true]);
+
+        $this->assertTrue($secondaryImg->fresh()->is_primary);
+        $this->assertFalse($primaryImg->fresh()->is_primary);
+
+        // Test delete color image
+        $delResp = $this->postJson("/item_master/{$item->id}/color-image/delete/{$secondaryImg->id}");
+        $delResp->assertOk()->assertJson(['success' => true]);
+
+        $this->assertDatabaseMissing('item_color_images', [
+            'id' => $secondaryImg->id,
+        ]);
+    }
+
+    public function test_item_master_saves_dynamic_attributes_and_retrieves_by_category(): void
+    {
+        $fabricAttr = ProductAttribute::create([
+            'name' => 'Fabric',
+            'code' => 'fabric',
+            'category_type' => 'clothing',
+            'input_type' => 'text',
+            'status' => 1,
+        ]);
+
+        $category = Category::create([
+            'name_en' => 'Men Clothing',
+            'name_ar' => 'ملابس رجالية',
+        ]);
+
+        $response = $this->postJson('/item_master/store', [
+            'itemName_en' => 'Attribute Test Item',
+            'category_id' => $category->id,
+            'cost_price' => 30.00,
+            'selling_price' => 60.00,
+            'attributes' => [
+                $fabricAttr->id => '100% Pima Cotton',
+            ],
+        ]);
+
+        $response->assertCreated()
+            ->assertJson(['success' => true]);
+
+        $item = ItemMaster::where('name_en', 'Attribute Test Item')->firstOrFail();
+
+        $this->assertDatabaseHas('item_attribute_values', [
+            'item_master_id' => $item->id,
+            'attribute_id' => $fabricAttr->id,
+            'attribute_value' => '100% Pima Cotton',
+        ]);
+
+        // Test attributes by category endpoint
+        $catResp = $this->getJson("/product_attributes/by-category/{$category->id}");
+        $catResp->assertOk()
+            ->assertJson(['success' => true, 'category_type' => 'clothing']);
     }
 }

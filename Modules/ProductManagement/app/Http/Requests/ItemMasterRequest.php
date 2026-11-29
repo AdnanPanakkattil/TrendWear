@@ -33,6 +33,17 @@ class ItemMasterRequest extends FormRequest
             'colors.*' => 'nullable',
             'color' => 'nullable',
             'color.*' => 'nullable',
+            'variants' => 'nullable',
+            'variants.*' => 'nullable',
+            'variants.*.size_id' => 'nullable|integer',
+            'variants.*.color_id' => 'nullable|integer',
+            'variants.*.sku' => 'nullable|string|max:100',
+            'variants.*.cost_price' => 'nullable|numeric|min:0',
+            'variants.*.selling_price' => 'nullable|numeric|min:0',
+            'variants.*.min_retail_price' => 'nullable|numeric|min:0',
+            'variants.*.offer_price' => 'nullable|numeric|min:0',
+            'variants.*.barcode' => 'nullable|string|max:100',
+            'variants.*.status' => 'nullable',
             'cost_price' => 'nullable|numeric|min:0',
             'selling_price' => 'nullable|numeric|min:0',
             'offer_price' => 'nullable|numeric|min:0',
@@ -69,6 +80,24 @@ class ItemMasterRequest extends FormRequest
             'master_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'sub_images' => 'nullable|array',
             'sub_images.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'color_images' => 'nullable|array',
+            'color_images.*' => 'nullable|array',
+            'color_images.*.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'color_primary' => 'nullable|array',
+            'weight' => 'nullable|numeric|min:0',
+            'length' => 'nullable|numeric|min:0',
+            'width' => 'nullable|numeric|min:0',
+            'height' => 'nullable|numeric|min:0',
+            'is_return_eligible' => 'nullable',
+            'return_period_days' => 'nullable|integer|min:0|max:365',
+            'is_exchange_available' => 'nullable',
+            'is_free_shipping' => 'nullable',
+            'seo_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string|max:500',
+            'slug' => 'nullable|string|max:191',
+            'search_keywords' => 'nullable|string|max:500',
+            'attributes' => 'nullable|array',
+            'attributes.*' => 'nullable',
         ];
     }
 
@@ -107,6 +136,25 @@ class ItemMasterRequest extends FormRequest
             } elseif ($sellingPrice !== null && $sellingPrice !== '' && is_numeric($sellingPrice) && $costPrice !== null && $costPrice !== '' && is_numeric($costPrice)) {
                 if ((float) $sellingPrice < (float) $costPrice) {
                     $validator->errors()->add('selling_price', 'Selling price cannot be less than cost price ('.number_format((float) $costPrice, 2).').');
+                }
+            }
+
+            $variants = $this->input('variants');
+            if (is_string($variants)) {
+                $variants = json_decode($variants, true) ?: [];
+            }
+            if (is_array($variants)) {
+                foreach ($variants as $idx => $v) {
+                    if (! is_array($v)) {
+                        continue;
+                    }
+                    $vCost = isset($v['cost_price']) && $v['cost_price'] !== '' && is_numeric($v['cost_price']) ? (float) $v['cost_price'] : null;
+                    $vSell = isset($v['selling_price']) && $v['selling_price'] !== '' && is_numeric($v['selling_price']) ? (float) $v['selling_price'] : null;
+
+                    if ($vCost !== null && $vSell !== null && $vSell < $vCost) {
+                        $skuText = ! empty($v['sku']) ? " ({$v['sku']})" : '';
+                        $validator->errors()->add("variants.{$idx}.selling_price", "Variant{$skuText} selling price cannot be less than cost price (".number_format($vCost, 2).').');
+                    }
                 }
             }
         });
