@@ -470,6 +470,9 @@ class ItemMasterController extends Controller
 
         $itemMaster->variants()->delete();
 
+        $offerEnabled = $request->boolean('offer_product_status');
+        $minVariantOfferPrice = null;
+
         if (is_array($variantsInput) && ! empty($variantsInput)) {
             foreach ($variantsInput as $v) {
                 if (! is_array($v)) {
@@ -496,9 +499,13 @@ class ItemMasterController extends Controller
                     ? (float) $v['min_retail_price']
                     : null;
 
-                $offerPrice = isset($v['offer_price']) && $v['offer_price'] !== '' && is_numeric($v['offer_price'])
+                $offerPrice = ($offerEnabled && isset($v['offer_price']) && $v['offer_price'] !== '' && is_numeric($v['offer_price']))
                     ? (float) $v['offer_price']
                     : null;
+
+                if ($offerPrice !== null && ($minVariantOfferPrice === null || $offerPrice < $minVariantOfferPrice)) {
+                    $minVariantOfferPrice = $offerPrice;
+                }
 
                 $barcode = ! empty($v['barcode']) ? trim((string) $v['barcode']) : null;
                 $status = isset($v['status']) && ($v['status'] === '0' || $v['status'] === 0 || $v['status'] === false) ? 0 : 1;
@@ -515,6 +522,12 @@ class ItemMasterController extends Controller
                     'status' => $status,
                 ]);
             }
+        }
+
+        if (! $request->filled('offer_price')) {
+            $itemMaster->update([
+                'offer_price' => $offerEnabled ? $minVariantOfferPrice : null,
+            ]);
         }
     }
 

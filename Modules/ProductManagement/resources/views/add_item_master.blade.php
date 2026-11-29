@@ -268,56 +268,37 @@
 
                                     </div>
 
-                                    <div class="row mb-5" id="offer_date_range_box" style="{{ old('offer_product_status', $itemMaster->offer_product_status ?? false) ? '' : 'display: none;' }}">
-                                        <div class="col-md-12">
-                                            <div class="card p-3 border shadow-none bg-light-subtle">
-                                                <div class="row g-3">
-                                                    <div class="col-md-4">
-                                                        <label class="form-label labez" for="offer_price">Offer Price</label>
-                                                        <input
-                                                            type="number"
-                                                            step="0.01"
-                                                            class="form-control"
-                                                            id="offer_price"
-                                                            name="offer_price"
-                                                            value="{{ old('offer_price', $itemMaster->offer_price ?? '') }}"
-                                                            placeholder="0.00" />
-                                                        <span class="text-danger offer_price_error error-text"></span>
-                                                    </div>
-
-                                                    <div class="col-md-4">
-                                                        <label class="form-label labez" for="value_from_start_date">Offer Start Date</label>
-                                                        <div class="input-group">
-                                                            <input
-                                                                type="text"
-                                                                class="form-control start_date"
-                                                                id="value_from_start_date"
-                                                                name="value_from_start_date"
-                                                                value="{{ old('value_from_start_date', isset($itemMaster) && $itemMaster->offer_start_date ? $itemMaster->offer_start_date->format('Y-m-d') : '') }}"
-                                                                placeholder="YYYY-MM-DD"
-                                                                autocomplete="off" />
-                                                            <span class="input-group-text cursor-pointer"><i class="ti ti-calendar"></i></span>
-                                                        </div>
-                                                        <span class="text-danger value_from_start_date_error error-text"></span>
-                                                    </div>
-
-                                                    <div class="col-md-4">
-                                                        <label class="form-label labez" for="value_from_end_date">Offer End Date</label>
-                                                        <div class="input-group">
-                                                            <input
-                                                                type="text"
-                                                                class="form-control end_date"
-                                                                id="value_from_end_date"
-                                                                name="value_from_end_date"
-                                                                value="{{ old('value_from_end_date', isset($itemMaster) && $itemMaster->offer_end_date ? $itemMaster->offer_end_date->format('Y-m-d') : '') }}"
-                                                                placeholder="YYYY-MM-DD"
-                                                                autocomplete="off" />
-                                                            <span class="input-group-text cursor-pointer"><i class="ti ti-calendar"></i></span>
-                                                        </div>
-                                                        <span class="text-danger value_from_end_date_error error-text"></span>
-                                                    </div>
-                                                </div>
+                                    <div class="row mb-6" id="offer_date_range_box" style="{{ old('offer_product_status', $itemMaster->offer_product_status ?? false) ? '' : 'display: none;' }}">
+                                        <div class="col-md-6">
+                                            <label class="form-label labez" for="value_from_start_date">Offer Start Date</label>
+                                            <div class="input-group">
+                                                <input
+                                                    type="text"
+                                                    class="form-control start_date"
+                                                    id="value_from_start_date"
+                                                    name="value_from_start_date"
+                                                    value="{{ old('value_from_start_date', isset($itemMaster) && $itemMaster->offer_start_date ? $itemMaster->offer_start_date->format('Y-m-d') : '') }}"
+                                                    placeholder="YYYY-MM-DD"
+                                                    autocomplete="off" />
+                                                <span class="input-group-text cursor-pointer"><i class="ti ti-calendar"></i></span>
                                             </div>
+                                            <span class="text-danger value_from_start_date_error error-text"></span>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label labez" for="value_from_end_date">Offer End Date</label>
+                                            <div class="input-group">
+                                                <input
+                                                    type="text"
+                                                    class="form-control end_date"
+                                                    id="value_from_end_date"
+                                                    name="value_from_end_date"
+                                                    value="{{ old('value_from_end_date', isset($itemMaster) && $itemMaster->offer_end_date ? $itemMaster->offer_end_date->format('Y-m-d') : '') }}"
+                                                    placeholder="YYYY-MM-DD"
+                                                    autocomplete="off" />
+                                                <span class="input-group-text cursor-pointer"><i class="ti ti-calendar"></i></span>
+                                            </div>
+                                            <span class="text-danger value_from_end_date_error error-text"></span>
                                         </div>
                                     </div>
 
@@ -359,8 +340,8 @@
                                     <!-- Color-wise Product Images Management -->
                                     <div class="row mb-5" id="color_images_section">
                                         <div class="col-12">
-                                            <div class="card border shadow-none bg-light-subtle">
-                                                <div class="card-header bg-transparent py-3 px-4 d-flex align-items-center justify-content-between border-bottom">
+                                            <div class="variant-matrix-card">
+                                                <div class="variant-matrix-card__header">
                                                     <div class="d-flex align-items-center">
                                                         <span class="avatar avatar-sm bg-label-info rounded p-1 me-3 d-flex align-items-center justify-content-center">
                                                             <i class="ti ti-photo-heart fs-4"></i>
@@ -463,7 +444,7 @@
                                                                     <th style="width: 11%;">Cost</th>
                                                                     <th style="width: 12%;">Selling</th>
                                                                     <th style="width: 11%;">Min Retail</th>
-                                                                    <th style="width: 11%;">Offer Price</th>
+                                                                    <th class="variant-offer-col" style="width: 11%; {{ old('offer_product_status', $itemMaster->offer_product_status ?? false) ? '' : 'display: none;' }}">Offer Price</th>
                                                                     <th style="width: 6%; text-align: center;">Margin</th>
                                                                     <th style="width: 11%;">Barcode</th>
                                                                     <th style="width: 7%; text-align: center;">Status</th>
@@ -490,8 +471,8 @@
                                     <!-- Dynamic Product Attributes Section -->
                                     <div class="row mb-5" id="product_attributes_section">
                                         <div class="col-12">
-                                            <div class="card border shadow-none bg-light-subtle">
-                                                <div class="card-header bg-transparent py-3 px-4 d-flex align-items-center justify-content-between border-bottom">
+                                            <div class="variant-matrix-card">
+                                                <div class="variant-matrix-card__header">
                                                     <div class="d-flex align-items-center">
                                                         <span class="avatar avatar-sm bg-label-warning rounded p-1 me-3 d-flex align-items-center justify-content-center">
                                                             <i class="ti ti-tags fs-4"></i>

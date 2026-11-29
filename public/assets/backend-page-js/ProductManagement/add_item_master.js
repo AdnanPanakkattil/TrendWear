@@ -838,10 +838,13 @@ $(document).ready(function () {
 
         $('#variant_count_badge').text(combinations.length + (combinations.length === 1 ? ' Variant' : ' Variants')).show();
 
+        const isOfferActive = $('#offer_product_status').is(':checked');
+        $table.find('thead .variant-offer-col').toggle(isOfferActive);
+
         const defaultCost = $('#cost_price').val() ? $('#cost_price').val().trim() : '';
         const defaultSelling = $('#selling_price').val() ? $('#selling_price').val().trim() : '';
         const defaultMinRetail = $('#itemMinRetailPrice').val() ? $('#itemMinRetailPrice').val().trim() : '';
-        const defaultOffer = $('#offer_price').val() ? $('#offer_price').val().trim() : '';
+        const defaultOffer = '';
         const baseCode = getBaseItemCode();
 
         let html = '';
@@ -904,8 +907,8 @@ $(document).ready(function () {
                     <td>
                         <input type="number" step="0.01" min="0" name="variants[${idx}][min_retail_price]" class="form-control form-control-sm variant-minretail-input text-end" value="${minRetailVal}" placeholder="0.00">
                     </td>
-                    <td>
-                        <input type="number" step="0.01" min="0" name="variants[${idx}][offer_price]" class="form-control form-control-sm variant-offer-input text-end" value="${offerVal}" placeholder="0.00">
+                    <td class="variant-offer-col" style="${isOfferActive ? '' : 'display: none;'}">
+                        <input type="number" step="0.01" min="0" name="variants[${idx}][offer_price]" class="form-control form-control-sm variant-offer-input text-end" value="${offerVal ?? ''}" placeholder="0.00">
                     </td>
                     <td class="text-center">
                         <span class="badge bg-label-secondary variant-margin-badge">-</span>
@@ -1140,10 +1143,13 @@ $(document).ready(function () {
     |--------------------------------------------------------------------------
     */
     $('#offer_product_status').on('change', function () {
-        if ($(this).is(':checked')) {
+        const isChecked = $(this).is(':checked');
+        if (isChecked) {
             $('#offer_date_range_box').slideDown();
+            $('#variants_matrix_table .variant-offer-col').show();
         } else {
             $('#offer_date_range_box').slideUp();
+            $('#variants_matrix_table .variant-offer-col').hide();
         }
     });
 

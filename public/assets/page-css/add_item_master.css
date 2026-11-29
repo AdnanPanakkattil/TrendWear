@@ -465,7 +465,7 @@
     border: 1px solid #e7e7e8;
     border-radius: 14px;
     box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
-    overflow: hidden;
+    overflow: visible;
     background: #ffffff;
     transition: box-shadow 0.2s ease;
 }
@@ -479,8 +479,10 @@
     align-items: center;
     justify-content: space-between;
     padding: 16px 20px;
-    background: #fafbfe;
+    background: #ffffff;
     border-bottom: 1px solid #ebecef;
+    border-top-left-radius: 14px;
+    border-top-right-radius: 14px;
 }
 
 .variant-matrix-scroll {
@@ -489,6 +491,8 @@
     overflow-x: auto;
     scrollbar-width: thin;
     scrollbar-color: #c4c9d0 #f5f6fa;
+    border-bottom-left-radius: 14px;
+    border-bottom-right-radius: 14px;
 }
 
 .variant-matrix-scroll::-webkit-scrollbar {
@@ -668,21 +672,21 @@
     border-radius: 10px;
     padding: 20px;
     text-align: center;
-    background: #fafbfc;
+    background: #ffffff;
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
 .color-upload-zone:hover {
     border-color: #696cff;
-    background: #f8faff;
+    background: #ffffff;
 }
 
 .color-upload-zone.is-locked,
 .color-upload-zone.is-limit-reached {
     border-style: dashed;
     border-color: #e2e5ec;
-    background: #f4f5f8;
+    background: #ffffff;
     cursor: not-allowed;
     opacity: 0.78;
 }
@@ -690,7 +694,7 @@
 .color-upload-zone.is-locked:hover,
 .color-upload-zone.is-limit-reached:hover {
     border-color: #e2e5ec;
-    background: #f4f5f8;
+    background: #ffffff;
 }
 
 .color-image-section-box {
