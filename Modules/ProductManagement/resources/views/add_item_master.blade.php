@@ -268,53 +268,8 @@
 
                                     </div>
 
-                                    <div class="row mb-5">
-                                        <div class="col-md-4 mb-5">
-                                            <label class="form-label labez">Offer Product</label>
-                                            <div class="form-check form-switch">
-                                                <input class="form-check-input"
-                                                    type="checkbox"
-                                                    id="offer_product_status"
-                                                    name="offer_product_status"
-                                                    value="1"
-                                                    {{ old('offer_product_status', $itemMaster->offer_product_status ?? false) ? 'checked' : '' }}>
-                                                <label class="form-check-label" for="offer_product_status">
-                                                    Active / Inactive
-                                                </label>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-4 mb-5">
-                                            <label class="form-label labez">Best Selling Status</label>
-                                            <div class="form-check form-switch">
-                                                <input class="form-check-input"
-                                                    type="checkbox"
-                                                    id="best_selling_status"
-                                                    name="best_selling_status"
-                                                    value="1"
-                                                    {{ old('best_selling_status', $itemMaster->best_selling_status ?? false) ? 'checked' : '' }}>
-                                                <label class="form-check-label" for="best_selling_status">
-                                                    Active / Inactive
-                                                </label>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-4 mb-5">
-                                            <label class="form-label labez">Featured Product</label>
-                                            <div class="form-check form-switch">
-                                                <input class="form-check-input"
-                                                    type="checkbox"
-                                                    id="featured_product"
-                                                    name="featured_product"
-                                                    value="1"
-                                                    {{ old('featured_product', $itemMaster->featured_product ?? false) ? 'checked' : '' }}>
-                                                <label class="form-check-label" for="featured_product">
-                                                    Active / Inactive
-                                                </label>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-12 mt-3" id="offer_date_range_box" style="{{ old('offer_product_status', $itemMaster->offer_product_status ?? false) ? '' : 'display: none;' }}">
+                                    <div class="row mb-5" id="offer_date_range_box" style="{{ old('offer_product_status', $itemMaster->offer_product_status ?? false) ? '' : 'display: none;' }}">
+                                        <div class="col-md-12">
                                             <div class="card p-3 border shadow-none bg-light-subtle">
                                                 <div class="row g-3">
                                                     <div class="col-md-4">
@@ -364,7 +319,6 @@
                                                 </div>
                                             </div>
                                         </div>
-
                                     </div>
 
                                     <div class="row mb-5" id="color_theme_section">
@@ -661,16 +615,7 @@
                                                     <span class="input-group-text">days</span>
                                                 </div>
                                             </div>
-
-                                            <div class="d-flex align-items-center justify-content-between">
-                                                <div>
-                                                    <label class="form-check-label labez mb-0" for="is_exchange_available">Exchange Available</label>
-                                                    <div class="text-muted small" style="font-size: 11px;">Supports size/color exchanges</div>
-                                                </div>
-                                                <div class="form-check form-switch m-0">
-                                                    <input class="form-check-input" type="checkbox" id="is_exchange_available" name="is_exchange_available" value="1" {{ old('is_exchange_available', $itemMaster->is_exchange_available ?? false) ? 'checked' : '' }}>
-                                                </div>
-                                            </div>
+                                            
                                         </div>
                                     </div>
                                 </div>
@@ -729,6 +674,70 @@
                                             <input type="text" class="form-control form-control-sm" id="search_keywords" name="search_keywords" value="{{ old('search_keywords', $itemMaster->search_keywords ?? '') }}" placeholder="e.g. t-shirt, casual, cotton, slim fit">
                                             <small class="text-muted d-block mt-1" style="font-size: 11px;">Comma-separated keywords for internal site search</small>
                                             <span class="text-danger search_keywords_error error-text"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Product Status & Visibility Card -->
+                            <div class="card item-image-card mb-6">
+                                <div class="card-body">
+                                    <div class="item-image-card__header mb-3">
+                                        <div class="item-image-card__title-wrap">
+                                            <span class="item-image-card__icon bg-label-warning text-warning">
+                                                <i class="ti ti-sparkles"></i>
+                                            </span>
+                                            <div>
+                                                <h5 class="mb-0 card-title primarycol labez">Product Highlights</h5>
+                                                <p class="item-image-card__subtitle">Offer, best selling, and featured visibility</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex flex-column gap-3">
+                                        <div class="d-flex align-items-center justify-content-between pb-2 border-bottom">
+                                            <div>
+                                                <label class="form-check-label labez mb-0" for="offer_product_status">Offer Product</label>
+                                                <div class="text-muted small" style="font-size: 11px;">Active / Inactive</div>
+                                            </div>
+                                            <div class="form-check form-switch m-0">
+                                                <input class="form-check-input"
+                                                    type="checkbox"
+                                                    id="offer_product_status"
+                                                    name="offer_product_status"
+                                                    value="1"
+                                                    {{ old('offer_product_status', $itemMaster->offer_product_status ?? false) ? 'checked' : '' }}>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex align-items-center justify-content-between pb-2 border-bottom">
+                                            <div>
+                                                <label class="form-check-label labez mb-0" for="best_selling_status">Best Selling Status</label>
+                                                <div class="text-muted small" style="font-size: 11px;">Active / Inactive</div>
+                                            </div>
+                                            <div class="form-check form-switch m-0">
+                                                <input class="form-check-input"
+                                                    type="checkbox"
+                                                    id="best_selling_status"
+                                                    name="best_selling_status"
+                                                    value="1"
+                                                    {{ old('best_selling_status', $itemMaster->best_selling_status ?? false) ? 'checked' : '' }}>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <div>
+                                                <label class="form-check-label labez mb-0" for="featured_product">Featured Product</label>
+                                                <div class="text-muted small" style="font-size: 11px;">Active / Inactive</div>
+                                            </div>
+                                            <div class="form-check form-switch m-0">
+                                                <input class="form-check-input"
+                                                    type="checkbox"
+                                                    id="featured_product"
+                                                    name="featured_product"
+                                                    value="1"
+                                                    {{ old('featured_product', $itemMaster->featured_product ?? false) ? 'checked' : '' }}>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
