@@ -88,52 +88,112 @@ $(document).ready(function () {
         });
     });
 
+    function optimizeInputImage(inputEl, callback) {
+        const file = inputEl && inputEl.files && inputEl.files[0];
+        if (!file || !file.type || !file.type.startsWith('image/') || file.size <= 500 * 1024) {
+            callback(null);
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (event) {
+            const img = new Image();
+            img.onload = function () {
+                const maxDim = 1600;
+                let width = img.width;
+                let height = img.height;
+
+                if (width > maxDim || height > maxDim) {
+                    if (width > height) {
+                        height = Math.round((height * maxDim) / width);
+                        width = maxDim;
+                    } else {
+                        width = Math.round((width * maxDim) / height);
+                        height = maxDim;
+                    }
+                }
+
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+
+                const outputType = file.type === 'image/png' ? 'image/webp' : file.type;
+                const ext = outputType === 'image/webp' ? '.webp' : '.jpg';
+                const cleanName = file.name.replace(/\.[^/.]+$/, '') + ext;
+
+                canvas.toBlob(function (blob) {
+                    if (blob && blob.size < file.size) {
+                        callback(new File([blob], cleanName, { type: outputType, lastModified: Date.now() }));
+                    } else {
+                        callback(null);
+                    }
+                }, outputType, 0.82);
+            };
+            img.onerror = function () {
+                callback(null);
+            };
+            img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
     $('#brand_form').on('submit', function (e) {
         e.preventDefault();
         clearErrors();
 
+        const formEl = this;
         const brandId = $('#brand_id').val();
         const url = brandId ? '/brands/update/' + brandId : '/brands/store';
         const button = $('#saveBrandButton');
 
         button.prop('disabled', true);
 
-        $.ajax({
-            url: url,
-            type: 'POST',
-            data: new FormData(this),
-            processData: false,
-            contentType: false,
-            success: function (response) {
-                if (response.success) {
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Success',
-                        text: response.message,
-                        customClass: {
-                            confirmButton: 'btn btn-primary',
-                        },
-                        buttonsStyling: false,
-                    }).then(function () {
-                        modal.hide();
-                        brandsTable.ajax.reload(null, false);
-                    });
-                }
-            },
-            error: function (xhr) {
-                if (xhr.status === 422) {
-                    const errors = xhr.responseJSON.errors;
-                    $.each(errors, function (key, value) {
-                        $('.' + key + '_error').text(value[0]);
-                        $('[name="' + key + '"]').addClass('is-invalid');
-                    });
-                } else {
-                    showError(xhr.responseJSON?.message || 'Something went wrong.');
-                }
-            },
-            complete: function () {
-                button.prop('disabled', false);
-            },
+        const imageInput = formEl.querySelector('input[type="file"][name="image"]');
+        optimizeInputImage(imageInput, function (optimizedFile) {
+            const formData = new FormData(formEl);
+            if (optimizedFile) {
+                formData.set('image', optimizedFile);
+            }
+
+            $.ajax({
+                url: url,
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Success',
+                            text: response.message,
+                            customClass: {
+                                confirmButton: 'btn btn-primary',
+                            },
+                            buttonsStyling: false,
+                        }).then(function () {
+                            modal.hide();
+                            brandsTable.ajax.reload(null, false);
+                        });
+                    }
+                },
+                error: function (xhr) {
+                    if (xhr.status === 422) {
+                        const errors = xhr.responseJSON.errors;
+                        $.each(errors, function (key, value) {
+                            $('.' + key + '_error').text(value[0]);
+                            $('[name="' + key + '"]').addClass('is-invalid');
+                        });
+                    } else {
+                        showError(xhr.responseJSON?.message || 'Something went wrong.');
+                    }
+                },
+                complete: function () {
+                    button.prop('disabled', false);
+                },
+            });
         });
     });
 

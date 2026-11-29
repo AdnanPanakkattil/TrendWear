@@ -1223,78 +1223,84 @@ $(document).ready(function () {
 
     $('#quick_category_form').on('submit', function (e) {
         e.preventDefault();
+        const formEl = this;
         const $btn = $('#saveQuickCategoryBtn');
         const originalHtml = $btn.html();
         $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
         $('#quick_category_form .error-text').text('');
         $('#quick_category_form .form-control').removeClass('is-invalid');
 
-        const formData = new FormData(this);
         const url = routes.categoriesStore || '/categories/store';
+        const fileInput = document.getElementById('quick_cat_image');
+        const rawFile = fileInput && fileInput.files && fileInput.files[0];
 
-        $.ajax({
-            url: url,
-            type: 'POST',
-            data: formData,
-            processData: false,
-            contentType: false,
-            success: function (response) {
-                $btn.prop('disabled', false).html(originalHtml);
-                if (response.success) {
-                    const newCatId = response.id || response.data?.id;
-                    const newCategory = {
-                        id: newCatId,
-                        name_en: response.data?.name_en || $('#quick_cat_name_en').val(),
-                        name_ar: response.data?.name_ar || $('#quick_cat_name_ar').val(),
-                        sub_categories: []
-                    };
-                    categoriesData.push(newCategory);
-                    renderCategoryOptions(newCategory.id);
-                    $('#category_id').val(newCategory.id).trigger('change');
-
-                    const modalEl = document.getElementById('quickCategoryModal');
-                    const modal = bootstrap.Modal.getInstance(modalEl);
-                    if (modal) {
-                        modal.hide();
-                    }
-
-                    if (typeof Swal !== 'undefined') {
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Success',
-                            text: response.message || 'Category created successfully.',
-                            timer: 2000,
-                            showConfirmButton: false,
-                        });
-                    }
-                }
-            },
-            error: function (xhr) {
-                $btn.prop('disabled', false).html(originalHtml);
-                if (xhr.status === 422) {
-                    const errors = xhr.responseJSON.errors || {};
-                    if (errors.name_en) {
-                        $('#quick_cat_name_en').addClass('is-invalid');
-                        $('.quick_cat_name_en_error').text(errors.name_en[0]);
-                    }
-                    if (errors.name_ar) {
-                        $('#quick_cat_name_ar').addClass('is-invalid');
-                        $('.quick_cat_name_ar_error').text(errors.name_ar[0]);
-                    }
-                    if (errors.image) {
-                        $('#quick_cat_image').addClass('is-invalid');
-                        $('.quick_cat_image_error').text(errors.image[0]);
-                    }
-                } else {
-                    if (typeof Swal !== 'undefined') {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Error',
-                            text: 'Failed to create category. Please try again.',
-                        });
-                    }
-                }
+        optimizeImageFile(rawFile, function (optimizedFile) {
+            const formData = new FormData(formEl);
+            if (optimizedFile) {
+                formData.set('image', optimizedFile);
             }
+
+            $.ajax({
+                url: url,
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    $btn.prop('disabled', false).html(originalHtml);
+                    if (response.success) {
+                        const newCatId = response.id || response.data?.id;
+                        const newCategory = {
+                            id: newCatId,
+                            name_en: response.data?.name_en || $('#quick_cat_name_en').val(),
+                            name_ar: response.data?.name_ar || $('#quick_cat_name_ar').val(),
+                            sub_categories: []
+                        };
+                        categoriesData.push(newCategory);
+                        renderCategoryOptions(newCategory.id);
+                        $('#category_id').val(newCategory.id).trigger('change');
+
+                        const modalEl = document.getElementById('quickCategoryModal');
+                        const modal = bootstrap.Modal.getInstance(modalEl);
+                        if (modal) {
+                            modal.hide();
+                        }
+
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success',
+                                text: response.message || 'Category created successfully.',
+                                timer: 2000,
+                                showConfirmButton: false,
+                            });
+                        }
+                    }
+                },
+                error: function (xhr) {
+                    $btn.prop('disabled', false).html(originalHtml);
+                    if (xhr.status === 422) {
+                        const errors = xhr.responseJSON.errors || {};
+                        if (errors.name_en) {
+                            $('.quick_cat_name_en_error').text(errors.name_en[0]);
+                        }
+                        if (errors.name_ar) {
+                            $('.quick_cat_name_ar_error').text(errors.name_ar[0]);
+                        }
+                        if (errors.image) {
+                            $('.quick_cat_image_error').text(errors.image[0]);
+                        }
+                    } else {
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'Failed to create category. Please try again.',
+                            });
+                        }
+                    }
+                }
+            });
         });
     });
 
@@ -1315,93 +1321,98 @@ $(document).ready(function () {
 
     $('#quick_sub_category_form').on('submit', function (e) {
         e.preventDefault();
+        const formEl = this;
         const $btn = $('#saveQuickSubCategoryBtn');
         const originalHtml = $btn.html();
         $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
         $('#quick_sub_category_form .error-text').text('');
         $('#quick_sub_category_form .form-control, #quick_sub_category_form .form-select').removeClass('is-invalid');
 
-        const formData = new FormData(this);
         const selectedCatId = $('#quick_subcat_category_id').val();
         const subNameEn = $('#quick_subcat_name_en').val();
         const subNameAr = $('#quick_subcat_name_ar').val();
         const url = routes.subCategoriesStore || '/sub_categories/store';
+        const fileInput = document.getElementById('quick_subcat_image');
+        const rawFile = fileInput && fileInput.files && fileInput.files[0];
 
-        $.ajax({
-            url: url,
-            type: 'POST',
-            data: formData,
-            processData: false,
-            contentType: false,
-            success: function (response) {
-                $btn.prop('disabled', false).html(originalHtml);
-                if (response.success) {
-                    const newSubId = response.id || response.data?.id;
-                    const newSub = {
-                        id: newSubId,
-                        category_id: selectedCatId,
-                        name_en: response.data?.name_en || subNameEn,
-                        name_ar: response.data?.name_ar || subNameAr,
-                    };
-
-                    let catObj = categoriesData.find(c => String(c.id) === String(selectedCatId));
-                    if (catObj) {
-                        if (!Array.isArray(catObj.sub_categories)) {
-                            catObj.sub_categories = [];
-                        }
-                        catObj.sub_categories.push(newSub);
-                    }
-
-                    $('#category_id').val(selectedCatId).trigger('change');
-                    updateSubCategories(selectedCatId, newSubId);
-
-                    const modalEl = document.getElementById('quickSubCategoryModal');
-                    const modal = bootstrap.Modal.getInstance(modalEl);
-                    if (modal) {
-                        modal.hide();
-                    }
-
-                    if (typeof Swal !== 'undefined') {
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Success',
-                            text: response.message || 'Sub category created successfully.',
-                            timer: 2000,
-                            showConfirmButton: false,
-                        });
-                    }
-                }
-            },
-            error: function (xhr) {
-                $btn.prop('disabled', false).html(originalHtml);
-                if (xhr.status === 422) {
-                    const errors = xhr.responseJSON.errors || {};
-                    if (errors.category_id) {
-                        $('#quick_subcat_category_id').addClass('is-invalid');
-                        $('.quick_subcat_category_id_error').text(errors.category_id[0]);
-                    }
-                    if (errors.name_en) {
-                        $('#quick_subcat_name_en').addClass('is-invalid');
-                        $('.quick_subcat_name_en_error').text(errors.name_en[0]);
-                    }
-                    if (errors.name_ar) {
-                        $('#quick_subcat_name_ar').addClass('is-invalid');
-                        $('.quick_subcat_name_ar_error').text(errors.name_ar[0]);
-                    }
-                    if (errors.image) {
-                        $('#quick_subcat_image').addClass('is-invalid');
-                        $('.quick_subcat_image_error').text(errors.image[0]);
-                    }
-                } else {
-                    if (typeof Swal !== 'undefined') {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Error',
-                            text: 'Failed to create sub category. Please try again.',
-                        });
-                    }
-                }
+        optimizeImageFile(rawFile, function (optimizedFile) {
+            const formData = new FormData(formEl);
+            if (optimizedFile) {
+                formData.set('image', optimizedFile);
             }
+
+            $.ajax({
+                url: url,
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    $btn.prop('disabled', false).html(originalHtml);
+                    if (response.success) {
+                        const newSubId = response.id || response.data?.id;
+                        const newSub = {
+                            id: newSubId,
+                            category_id: selectedCatId,
+                            name_en: response.data?.name_en || subNameEn,
+                            name_ar: response.data?.name_ar || subNameAr,
+                        };
+
+                        let catObj = categoriesData.find(c => String(c.id) === String(selectedCatId));
+                        if (catObj) {
+                            if (!Array.isArray(catObj.sub_categories)) {
+                                catObj.sub_categories = [];
+                            }
+                            catObj.sub_categories.push(newSub);
+                        }
+
+                        $('#category_id').val(selectedCatId).trigger('change');
+                        updateSubCategories(selectedCatId, newSubId);
+
+                        const modalEl = document.getElementById('quickSubCategoryModal');
+                        const modal = bootstrap.Modal.getInstance(modalEl);
+                        if (modal) {
+                            modal.hide();
+                        }
+
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success',
+                                text: response.message || 'Sub category created successfully.',
+                                timer: 2000,
+                                showConfirmButton: false,
+                            });
+                        }
+                    }
+                },
+                error: function (xhr) {
+                    $btn.prop('disabled', false).html(originalHtml);
+                    if (xhr.status === 422) {
+                        const errors = xhr.responseJSON.errors || {};
+                        if (errors.category_id) {
+                            $('.quick_subcat_category_id_error').text(errors.category_id[0]);
+                        }
+                        if (errors.name_en) {
+                            $('.quick_subcat_name_en_error').text(errors.name_en[0]);
+                        }
+                        if (errors.name_ar) {
+                            $('.quick_subcat_name_ar_error').text(errors.name_ar[0]);
+                        }
+                        if (errors.image) {
+                            $('.quick_subcat_image_error').text(errors.image[0]);
+                        }
+                    } else {
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'Failed to create sub category. Please try again.',
+                            });
+                        }
+                    }
+                }
+            });
         });
     });
 

@@ -84,5 +84,5 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('assets/backend-page-js/ProductManagement/brands.js') }}"></script>
+<script src="{{ asset('assets/backend-page-js/ProductManagement/brands.js') }}?v={{ filemtime(public_path('assets/backend-page-js/ProductManagement/brands.js')) }}"></script>
 @endpush

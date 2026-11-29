@@ -100,5 +100,5 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('assets/backend-page-js/ProductManagement/subcategories.js') }}"></script>
+<script src="{{ asset('assets/backend-page-js/ProductManagement/subcategories.js') }}?v={{ filemtime(public_path('assets/backend-page-js/ProductManagement/subcategories.js')) }}"></script>
 @endpush

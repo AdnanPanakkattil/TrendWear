@@ -84,5 +84,5 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('assets/backend-page-js/ProductManagement/categories.js') }}"></script>
+<script src="{{ asset('assets/backend-page-js/ProductManagement/categories.js') }}?v={{ filemtime(public_path('assets/backend-page-js/ProductManagement/categories.js')) }}"></script>
 @endpush

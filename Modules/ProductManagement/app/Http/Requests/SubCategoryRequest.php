@@ -21,7 +21,7 @@ class SubCategoryRequest extends FormRequest
             ],
             'name_en' => 'required|string|max:100',
             'name_ar' => 'required|string|max:100',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp',
         ];
     }
 
