@@ -29,7 +29,6 @@
                             <th>Selling Price</th>
                             <th>Offer Price</th>
                             <th class="text-center">Featured</th>
-                            <th>Image</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -44,7 +43,6 @@
                             <th>Selling Price</th>
                             <th>Offer Price</th>
                             <th class="text-center">Featured</th>
-                            <th>Image</th>
                             <th>Actions</th>
                         </tr>
                     </tfoot>

@@ -496,6 +496,68 @@ $(document).ready(function () {
         $(`#color_cover_input_${colorId}`).trigger('click');
     });
 
+    // Helper to optimize large image files client-side so PHP's post_max_size/upload_max_filesize is never exceeded
+    function optimizeImageFile(file, callback) {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+            callback(file, '');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (event) {
+            const dataUrl = event.target.result;
+            // If file is already small (< 500 KB), keep original file and dataUrl
+            if (file.size <= 500 * 1024) {
+                callback(file, dataUrl);
+                return;
+            }
+
+            const img = new Image();
+            img.onload = function () {
+                const maxDim = 1600;
+                let width = img.width;
+                let height = img.height;
+
+                if (width > maxDim || height > maxDim) {
+                    if (width > height) {
+                        height = Math.round((height * maxDim) / width);
+                        width = maxDim;
+                    } else {
+                        width = Math.round((width * maxDim) / height);
+                        height = maxDim;
+                    }
+                }
+
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+
+                const outputType = file.type === 'image/png' ? 'image/webp' : file.type;
+                const ext = outputType === 'image/webp' ? '.webp' : '.jpg';
+                const cleanName = file.name.replace(/\.[^/.]+$/, '') + ext;
+
+                canvas.toBlob(function (blob) {
+                    if (blob && blob.size < file.size) {
+                        const optimizedFile = new File([blob], cleanName, {
+                            type: outputType,
+                            lastModified: Date.now(),
+                        });
+                        callback(optimizedFile, dataUrl);
+                    } else {
+                        callback(file, dataUrl);
+                    }
+                }, outputType, 0.82);
+            };
+            img.onerror = function () {
+                callback(file, dataUrl);
+            };
+            img.src = dataUrl;
+        };
+        reader.readAsDataURL(file);
+    }
+
     // Handle Cover Image selection
     $(document).on('change', '.color-cover-file-input', function () {
         const colorId = $(this).attr('data-color-id');
@@ -503,15 +565,13 @@ $(document).ready(function () {
         if (files.length === 0) return;
 
         const file = files[0];
-        const reader = new FileReader();
-        reader.onload = function (event) {
+        optimizeImageFile(file, function (optimizedFile, previewUrl) {
             stagedColorCovers[colorId] = {
-                file: file,
-                previewUrl: event.target.result
+                file: optimizedFile,
+                previewUrl: previewUrl
             };
             renderColorGrid(colorId);
-        };
-        reader.readAsDataURL(file);
+        });
 
         $(this).val('');
     });
@@ -624,19 +684,17 @@ $(document).ready(function () {
 
         let filesRead = 0;
         filesToProcess.forEach(function (file) {
-            const reader = new FileReader();
-            reader.onload = function (event) {
+            optimizeImageFile(file, function (optimizedFile, previewUrl) {
                 stagedColorSubFiles[colorId].push({
-                    file: file,
-                    previewUrl: event.target.result
+                    file: optimizedFile,
+                    previewUrl: previewUrl
                 });
 
                 filesRead++;
                 if (filesRead === filesToProcess.length) {
                     renderColorGrid(colorId);
                 }
-            };
-            reader.readAsDataURL(file);
+            });
         });
 
         $(this).val('');
@@ -1114,7 +1172,6 @@ $(document).ready(function () {
             if (sellingVal !== '' && !isNaN(sellingVal)) {
                 const sellingPrice = parseFloat(sellingVal);
                 if (sellingPrice < costPrice) {
-                    $('#selling_price').addClass('is-invalid');
                     $('.selling_price_error').text('Selling price cannot be less than cost price (' + costPrice.toFixed(2) + ').');
                     return false;
                 } else {
@@ -1125,7 +1182,7 @@ $(document).ready(function () {
             }
         } else {
             $('#selling_price').removeAttr('min');
-            if ($('#selling_price').hasClass('is-invalid') && $('.selling_price_error').text().includes('cost price')) {
+            if ($('.selling_price_error').text().includes('cost price')) {
                 $('#selling_price').removeClass('is-invalid');
                 $('.selling_price_error').text('');
             }
@@ -1455,7 +1512,7 @@ $(document).ready(function () {
             const sellingPrice = parseFloat(sellingVal);
 
             if (costPrice > 0 && (sellingVal === '' || isNaN(sellingPrice))) {
-                $('#selling_price').addClass('is-invalid').focus();
+                $('#selling_price').focus();
                 $('.selling_price_error').text('Selling price is required and must be greater than or equal to cost price (' + costPrice.toFixed(2) + ').');
                 $btn.prop('disabled', false).html(originalHtml);
                 Swal.fire({
@@ -1469,7 +1526,7 @@ $(document).ready(function () {
             }
 
             if (!isNaN(sellingPrice) && sellingPrice < costPrice) {
-                $('#selling_price').addClass('is-invalid').focus();
+                $('#selling_price').focus();
                 $('.selling_price_error').text('Selling price cannot be less than cost price (' + costPrice.toFixed(2) + ').');
                 $btn.prop('disabled', false).html(originalHtml);
                 Swal.fire({
@@ -1585,6 +1642,7 @@ $(document).ready(function () {
                         'selling_price': '#selling_price',
                         'offer_price': '#offer_price',
                         'featured_product': '#featured_product',
+                        'new_arrival_product': '#new_arrival_product',
                         'value_from_start_date': '#value_from_start_date',
                         'offer_start_date': '#value_from_start_date',
                         'value_from_end_date': '#value_from_end_date',
@@ -1603,7 +1661,6 @@ $(document).ready(function () {
                     for (const [key, msg] of Object.entries(errors)) {
                         const selector = fieldMapping[key];
                         if (selector) {
-                            $(selector).addClass('is-invalid');
                             $('.' + key + '_error').text(msg[0]);
                         }
                     }

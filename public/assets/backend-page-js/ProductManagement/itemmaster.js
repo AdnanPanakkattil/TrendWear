@@ -21,7 +21,6 @@ $(document).ready(function () {
             { data: 'selling_price_formatted', name: 'selling_price', defaultContent: '-' },
             { data: 'offer_price_formatted', name: 'offer_price', defaultContent: '-' },
             { data: 'featured_switch', name: 'featured_product', className: 'text-center', orderable: false, searchable: false },
-            { data: 'image_preview', name: 'image_preview', orderable: false, searchable: false, defaultContent: '-' },
             { data: 'actions', name: 'actions', orderable: false, searchable: false },
         ],
     });

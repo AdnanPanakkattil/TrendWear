@@ -148,7 +148,7 @@
                                         </div>
 
                                         <div class="col-md-4">
-                                            <label class="form-label labe" for="brand_id">Brand</label>
+                                            <label class="form-label labez" for="brand_id">Brand</label>
                                             <div class="input-group">
                                                 <select class="form-select tw-select" id="brand_id" name="brand_id" data-search="true" data-placeholder="Select Brand">
                                                     <option value="">Select Brand</option>
@@ -204,65 +204,26 @@
                                     </div>
 
                                     <div class="row mb-6">
-                                        <div class="col-md-4">
-                                            <label class="form-label labez" for="itemProfitLevel">Profit Level</label>
-                                            <input
-                                                type="text"
-                                                id="itemProfitLevel"
-                                                class="form-control"
-                                                name="itemProfitLevel"
-                                                value="{{ old('itemProfitLevel', $itemMaster->profit_level ?? '') }}"
-                                                placeholder="" />
-                                            <span class="text-danger itemProfitLevel_error error-text"></span>
-                                        </div>
-
-                                        <div class="col-md-4">
-                                            <label class="form-label labe" for="itemMinimunQty">Minimum Qty</label>
-                                            <input
-                                                type="number"
-                                                id="itemMinimunQty"
-                                                class="form-control"
-                                                name="itemMinimunQty"
-                                                value="{{ old('itemMinimunQty', $itemMaster->min_qty ?? '') }}"
-                                                placeholder="" />
-                                            <span class="text-danger itemMinimunQty_error error-text"></span>
-                                        </div>
-
-                                        <div class="col-md-4">
-                                            <label class="form-label labe" for="itemReorderQty">Reorder Qty</label>
-                                            <input
-                                                type="number"
-                                                id="itemReorderQty"
-                                                class="form-control"
-                                                name="itemReorderQty"
-                                                value="{{ old('itemReorderQty', $itemMaster->reorder_qty ?? '') }}"
-                                                placeholder="" />
-                                            <span class="text-danger itemReorderQty_error error-text"></span>
-                                        </div>
-                                    </div>
-                                    <div class="row mb-6">
 
                                         <div class="col-md-6">
-                                            <label class="form-label labez ecommerce-required-label" for="itemDescription">Description (English)</label>
-                                            <input
-                                                type="text"
+                                            <label class="form-label labe ecommerce-required-label" for="itemDescription">Description (English)</label>
+                                            <textarea
                                                 id="itemDescription"
                                                 class="form-control"
                                                 name="itemDescription"
-                                                value="{{ old('itemDescription', $itemMaster->description_en ?? '') }}"
-                                                placeholder="" />
+                                                rows="3"
+                                                placeholder="">{{ old('itemDescription', $itemMaster->description_en ?? '') }}</textarea>
                                             <span class="text-danger itemDescription_error error-text"></span>
                                         </div>
 
                                         <div class="col-md-6">
-                                            <label class="form-label labez ecommerce-required-label" for="itemDescriptionAr">Description (Arabic)</label>
-                                            <input
-                                                type="text"
+                                            <label class="form-label labe ecommerce-required-label" for="itemDescriptionAr">Description (Arabic)</label>
+                                            <textarea
                                                 id="itemDescriptionAr"
                                                 class="form-control"
                                                 name="itemDescriptionAr"
-                                                value="{{ old('itemDescriptionAr', $itemMaster->description_ar ?? '') }}"
-                                                placeholder="" />
+                                                rows="3"
+                                                placeholder="">{{ old('itemDescriptionAr', $itemMaster->description_ar ?? '') }}</textarea>
                                             <span class="text-danger itemDescriptionAr_error error-text"></span>
                                         </div>
 
@@ -706,7 +667,7 @@
                                             </div>
                                         </div>
 
-                                        <div class="d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center justify-content-between pb-2 border-bottom">
                                             <div>
                                                 <label class="form-check-label labez mb-0" for="featured_product">Featured Product</label>
                                                 <div class="text-muted small" style="font-size: 11px;">Active / Inactive</div>
@@ -718,6 +679,21 @@
                                                     name="featured_product"
                                                     value="1"
                                                     {{ old('featured_product', $itemMaster->featured_product ?? false) ? 'checked' : '' }}>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <div>
+                                                <label class="form-check-label labez mb-0" for="new_arrival_product">New Arrival Product</label>
+                                                <div class="text-muted small" style="font-size: 11px;">Active / Inactive</div>
+                                            </div>
+                                            <div class="form-check form-switch m-0">
+                                                <input class="form-check-input"
+                                                    type="checkbox"
+                                                    id="new_arrival_product"
+                                                    name="new_arrival_product"
+                                                    value="1"
+                                                    {{ old('new_arrival_product', $itemMaster->new_arrival_product ?? false) ? 'checked' : '' }}>
                                             </div>
                                         </div>
                                     </div>

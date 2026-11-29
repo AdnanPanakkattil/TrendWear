@@ -56,6 +56,7 @@ class ItemMasterController extends Controller
                 'offer_product_status',
                 'best_selling_status',
                 'featured_product',
+                'new_arrival_product',
                 'created_at',
             ]);
 
@@ -400,6 +401,7 @@ class ItemMasterController extends Controller
             'offer_product_status' => $offerEnabled,
             'best_selling_status' => $request->boolean('best_selling_status'),
             'featured_product' => $request->boolean('featured_product'),
+            'new_arrival_product' => $request->boolean('new_arrival_product') ? 1 : 0,
             'offer_start_date' => $offerEnabled && $request->filled('value_from_start_date') ? $request->input('value_from_start_date') : ($offerEnabled && $request->filled('offer_start_date') ? $request->input('offer_start_date') : null),
             'offer_end_date' => $offerEnabled && $request->filled('value_from_end_date') ? $request->input('value_from_end_date') : ($offerEnabled && $request->filled('offer_end_date') ? $request->input('offer_end_date') : null),
             'weight' => $request->filled('weight') ? $request->input('weight') : null,
