@@ -705,6 +705,21 @@ $(document).ready(function () {
         $empty.hide();
         $table.show();
 
+        const $scrollWrap = $table.closest('.variant-matrix-scroll');
+        if ($scrollWrap.length) {
+            const $rows = $tbody.find('tr');
+            if ($rows.length > 5) {
+                const headerHeight = $table.find('thead').outerHeight() || 42;
+                let fiveRowsHeight = 0;
+                $rows.slice(0, 5).each(function () {
+                    fiveRowsHeight += $(this).outerHeight() || 56;
+                });
+                $scrollWrap.css('max-height', (headerHeight + fiveRowsHeight) + 'px');
+            } else {
+                $scrollWrap.css('max-height', 'none');
+            }
+        }
+
         validateVariantPrices();
     }
 

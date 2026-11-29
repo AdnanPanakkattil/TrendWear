@@ -501,7 +501,7 @@
                                                     </div>
                                                 </div>
                                                 <div class="card-body p-0">
-                                                    <div class="table-responsive">
+                                                    <div class="table-responsive variant-matrix-scroll">
                                                         <table class="table align-middle mb-0" id="variants_matrix_table" style="display: none;">
                                                             <thead>
                                                                 <tr>
