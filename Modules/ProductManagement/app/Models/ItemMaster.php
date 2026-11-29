@@ -203,11 +203,14 @@ class ItemMaster extends Model
     }
 
     /**
-     * Get master image URL accessor.
+     * Get master image URL accessor (falls back to primary color cover image).
      */
     public function getMasterImageUrlAttribute(): ?string
     {
-        return $this->masterImage?->url ?? $this->mediaFile?->url;
+        return $this->masterImage?->url
+            ?? $this->mediaFile?->url
+            ?? $this->colorImages()->where('is_primary', true)->first()?->url
+            ?? $this->colorImages()->first()?->url;
     }
 
     /**

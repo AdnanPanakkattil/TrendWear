@@ -37,6 +37,7 @@ class ItemMasterController extends Controller
                 'subCategory:id,name_en',
                 'brand:id,name_en',
                 'masterImage:id,mediable_type,mediable_id,disk,path',
+                'colorImages:id,item_master_id,color_id,image_path,is_primary,sort_order',
             ])
             ->select([
                 'id',
@@ -60,7 +61,11 @@ class ItemMasterController extends Controller
 
         return DataTables::eloquent($query)
             ->addColumn('image_preview', function (ItemMaster $item): string {
-                return $this->imagePreview($item->masterImage?->url, $item->name_en);
+                $coverUrl = $item->masterImage?->url
+                    ?? $item->colorImages->firstWhere('is_primary', true)?->url
+                    ?? $item->colorImages->first()?->url;
+
+                return $this->imagePreview($coverUrl, $item->name_en);
             })
             ->addColumn('category_name', function (ItemMaster $item): string {
                 return e($item->category?->name_en ?? '-');
@@ -514,15 +519,105 @@ class ItemMasterController extends Controller
     }
 
     /**
-     * Synchronize color-wise product images.
+     * Synchronize color-wise product images (1 Cover Image + up to 10 Sub Images per color).
      */
     private function syncColorImages(ItemMaster $itemMaster, Request $request): void
     {
-        $colorImages = $request->file('color_images');
+        $coverImages = $request->file('color_cover_images');
+        $subImages = $request->file('color_sub_images');
+        $legacyColorImages = $request->file('color_images');
         $primaryColors = $request->input('color_primary', []);
 
-        if (is_array($colorImages)) {
-            foreach ($colorImages as $colorId => $files) {
+        // 1. Handle per-color Cover Image (maximum 1 per color)
+        if (is_array($coverImages)) {
+            foreach ($coverImages as $colorId => $file) {
+                if (is_array($file)) {
+                    $file = reset($file);
+                }
+                if (! $file) {
+                    continue;
+                }
+
+                // Remove any existing cover image for this color before saving the new cover
+                $existingCovers = $itemMaster->colorImages()
+                    ->where('color_id', (int) $colorId)
+                    ->where('is_primary', true)
+                    ->get();
+
+                foreach ($existingCovers as $oldCover) {
+                    if ($oldCover->image_path && Storage::disk('public')->exists($oldCover->image_path)) {
+                        Storage::disk('public')->delete($oldCover->image_path);
+                    }
+                    $oldCover->delete();
+                }
+
+                $path = $file->store('item_masters/colors/'.$colorId.'/cover', 'public');
+
+                $itemMaster->colorImages()->create([
+                    'color_id' => (int) $colorId,
+                    'image_path' => $path,
+                    'file_name' => $file->getClientOriginalName(),
+                    'is_primary' => true,
+                    'sort_order' => 0,
+                ]);
+            }
+        }
+
+        // 2. Handle per-color Sub Images (requires cover image, maximum 10 sub images per color)
+        if (is_array($subImages)) {
+            foreach ($subImages as $colorId => $files) {
+                if (! is_array($files)) {
+                    $files = [$files];
+                }
+
+                $hasCover = $itemMaster->colorImages()
+                    ->where('color_id', (int) $colorId)
+                    ->where('is_primary', true)
+                    ->exists();
+
+                if (! $hasCover) {
+                    continue;
+                }
+
+                $existingSubCount = $itemMaster->colorImages()
+                    ->where('color_id', (int) $colorId)
+                    ->where('is_primary', false)
+                    ->count();
+
+                $remainingSlots = max(0, 10 - $existingSubCount);
+                if ($remainingSlots <= 0) {
+                    continue;
+                }
+
+                $sortOrder = (int) $itemMaster->colorImages()
+                    ->where('color_id', (int) $colorId)
+                    ->where('is_primary', false)
+                    ->max('sort_order') + 1;
+
+                $added = 0;
+                foreach ($files as $file) {
+                    if (! $file || $added >= $remainingSlots) {
+                        continue;
+                    }
+
+                    $path = $file->store('item_masters/colors/'.$colorId.'/sub', 'public');
+
+                    $itemMaster->colorImages()->create([
+                        'color_id' => (int) $colorId,
+                        'image_path' => $path,
+                        'file_name' => $file->getClientOriginalName(),
+                        'is_primary' => false,
+                        'sort_order' => $sortOrder++,
+                    ]);
+
+                    $added++;
+                }
+            }
+        }
+
+        // 3. Legacy fallback if color_images[{colorId}][] is used directly
+        if (is_array($legacyColorImages)) {
+            foreach ($legacyColorImages as $colorId => $files) {
                 if (! is_array($files)) {
                     $files = [$files];
                 }
@@ -530,6 +625,11 @@ class ItemMasterController extends Controller
                 $existingPrimaryCount = $itemMaster->colorImages()
                     ->where('color_id', $colorId)
                     ->where('is_primary', true)
+                    ->count();
+
+                $existingSubCount = $itemMaster->colorImages()
+                    ->where('color_id', $colorId)
+                    ->where('is_primary', false)
                     ->count();
 
                 $sortOrder = (int) $itemMaster->colorImages()
@@ -541,19 +641,25 @@ class ItemMasterController extends Controller
                         continue;
                     }
 
-                    $path = $file->store('item_masters/colors/'.$colorId, 'public');
                     $isPrimary = ($existingPrimaryCount === 0 && $index === 0);
+                    if (! $isPrimary && $existingSubCount >= 10) {
+                        continue;
+                    }
+
+                    $path = $file->store('item_masters/colors/'.$colorId, 'public');
 
                     $itemMaster->colorImages()->create([
                         'color_id' => (int) $colorId,
                         'image_path' => $path,
                         'file_name' => $file->getClientOriginalName(),
                         'is_primary' => $isPrimary,
-                        'sort_order' => $sortOrder++,
+                        'sort_order' => $isPrimary ? 0 : $sortOrder++,
                     ]);
 
                     if ($isPrimary) {
                         $existingPrimaryCount++;
+                    } else {
+                        $existingSubCount++;
                     }
                 }
             }
@@ -609,17 +715,7 @@ class ItemMasterController extends Controller
             Storage::disk('public')->delete($image->image_path);
         }
 
-        $colorId = $image->color_id;
-        $wasPrimary = $image->is_primary;
         $image->delete();
-
-        if ($wasPrimary) {
-            $next = $itemMaster->colorImages()->where('color_id', $colorId)->first();
-            if ($next) {
-                $next->is_primary = true;
-                $next->save();
-            }
-        }
 
         return response()->json([
             'success' => true,

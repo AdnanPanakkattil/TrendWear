@@ -186,11 +186,55 @@ $(document).ready(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | Color-wise Product Images Management
+    | Color-wise Product Images Management (1 Cover Image + Max 10 Sub Images)
     |--------------------------------------------------------------------------
     */
-    const stagedColorFiles = {}; // colorId -> array of { file, previewUrl, is_primary }
+    const MAX_COLOR_SUB_IMAGES = 10;
+    const stagedColorCovers = {};   // colorId -> { file, previewUrl }
+    const stagedColorSubFiles = {}; // colorId -> array of { file, previewUrl }
     let existingColorImages = Array.isArray(config.existingColorImages) ? [...config.existingColorImages] : [];
+
+    function getColorNameById(colorId) {
+        const $swatch = $(`#colors_container .color-swatch-item[data-color-id="${colorId}"]`);
+        if ($swatch.length) {
+            return $swatch.attr('data-color-name') || $swatch.find('.color-swatch-name').text().trim() || 'Color';
+        }
+        return 'Color';
+    }
+
+    function getColorCoverData(colorId) {
+        if (stagedColorCovers[colorId] && stagedColorCovers[colorId].file) {
+            return {
+                type: 'staged',
+                previewUrl: stagedColorCovers[colorId].previewUrl,
+                fileName: stagedColorCovers[colorId].file.name
+            };
+        }
+        const dbCover = existingColorImages.find(
+            img => String(img.color_id) === String(colorId) && Boolean(img.is_primary)
+        );
+        if (dbCover) {
+            return {
+                type: 'db',
+                id: dbCover.id,
+                previewUrl: dbCover.url,
+                fileName: dbCover.file_name || 'Cover Image'
+            };
+        }
+        return null;
+    }
+
+    function getColorSubData(colorId) {
+        const dbSubs = existingColorImages.filter(
+            img => String(img.color_id) === String(colorId) && !Boolean(img.is_primary)
+        );
+        const stagedSubs = Array.isArray(stagedColorSubFiles[colorId]) ? stagedColorSubFiles[colorId] : [];
+        return {
+            dbSubs: dbSubs,
+            stagedSubs: stagedSubs,
+            totalCount: dbSubs.length + stagedSubs.length
+        };
+    }
 
     function renderColorImagesSection() {
         const selectedColors = [];
@@ -230,16 +274,17 @@ $(document).ready(function () {
         selectedColors.forEach(function (color, idx) {
             const isActive = String(color.id) === String(activeTabId) || (idx === 0 && !selectedColors.some(c => String(c.id) === String(activeTabId)));
             const activeClass = isActive ? ' active' : '';
+            const safeColorName = $('<div>').text(color.name).html();
 
-            const dbImages = existingColorImages.filter(img => String(img.color_id) === String(color.id));
-            const staged = stagedColorFiles[color.id] || [];
-            const totalCount = dbImages.length + staged.length;
+            const coverData = getColorCoverData(color.id);
+            const subData = getColorSubData(color.id);
+            const totalCount = (coverData ? 1 : 0) + subData.totalCount;
 
             navHtml += `
                 <li class="nav-item" role="presentation">
                     <button class="nav-link color-tab-pill${activeClass}" id="color-tab-${color.id}" data-bs-toggle="pill" data-bs-target="#color-pane-${color.id}" type="button" role="tab" data-color-id="${color.id}">
                         <span class="color-tab-dot" style="background-color: ${color.colorCode};"></span>
-                        <span>${$('<div>').text(color.name).html()}</span>
+                        <span>${safeColorName}</span>
                         <span class="color-tab-count">${totalCount}</span>
                     </button>
                 </li>
@@ -247,15 +292,43 @@ $(document).ready(function () {
 
             contentHtml += `
                 <div class="tab-pane fade${isActive ? ' show active' : ''}" id="color-pane-${color.id}" role="tabpanel" data-color-id="${color.id}">
-                    <div class="color-upload-zone mb-3" data-color-id="${color.id}">
-                        <input type="file" class="d-none color-file-input" data-color-id="${color.id}" multiple accept="image/jpeg,image/png,image/webp">
-                        <i class="ti ti-photo-plus fs-2 text-primary mb-1 d-block"></i>
-                        <h6 class="mb-1 text-heading">Upload ${$('<div>').text(color.name).html()} Images</h6>
-                        <p class="text-muted small mb-0">Drag & drop or <span class="text-primary fw-medium">click to browse</span> (JPG, PNG, WEBP)</p>
-                    </div>
+                    <div class="row g-3">
+                        <!-- Step 1: Cover Image (1 Image per color) -->
+                        <div class="col-12">
+                            <div class="color-image-section-box">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge bg-label-primary rounded-circle p-1 d-inline-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">1</span>
+                                        <div>
+                                            <h6 class="mb-0 text-heading fw-semibold">${safeColorName} Cover Image</h6>
+                                            <small class="text-muted">Upload 1 main cover photo for ${safeColorName}</small>
+                                        </div>
+                                    </div>
+                                    <span class="badge bg-label-warning rounded-pill" id="color_cover_status_badge_${color.id}">0 / 1 Cover</span>
+                                </div>
+                                <input type="file" class="d-none color-cover-file-input" id="color_cover_input_${color.id}" data-color-id="${color.id}" accept="image/jpeg,image/png,image/webp">
+                                <div id="color_cover_container_${color.id}"></div>
+                            </div>
+                        </div>
 
-                    <div class="color-image-grid" id="color_grid_${color.id}">
-                        <!-- Images rendered dynamically -->
+                        <!-- Step 2: Sub Images (Max 10 Images, unlocked after Cover Image) -->
+                        <div class="col-12">
+                            <div class="color-image-section-box">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge bg-label-info rounded-circle p-1 d-inline-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">2</span>
+                                        <div>
+                                            <h6 class="mb-0 text-heading fw-semibold">${safeColorName} Sub Images</h6>
+                                            <small class="text-muted">Based on Cover Image — upload up to ${MAX_COLOR_SUB_IMAGES} additional gallery photos</small>
+                                        </div>
+                                    </div>
+                                    <span class="badge bg-label-secondary rounded-pill" id="color_sub_count_badge_${color.id}">0 / ${MAX_COLOR_SUB_IMAGES} Sub Images</span>
+                                </div>
+                                <input type="file" class="d-none color-sub-file-input" id="color_sub_input_${color.id}" data-color-id="${color.id}" multiple accept="image/jpeg,image/png,image/webp">
+                                <div id="color_sub_zone_container_${color.id}"></div>
+                                <div class="color-image-grid" id="color_grid_${color.id}"></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             `;
@@ -270,101 +343,296 @@ $(document).ready(function () {
     }
 
     function renderColorGrid(colorId) {
+        const colorName = getColorNameById(colorId);
+        const safeColorName = $('<div>').text(colorName).html();
+        const coverData = getColorCoverData(colorId);
+        const subData = getColorSubData(colorId);
+        const hasCover = Boolean(coverData);
+
+        // 1. Render Cover Section
+        const $coverContainer = $(`#color_cover_container_${colorId}`);
+        const $coverBadge = $(`#color_cover_status_badge_${colorId}`);
+
+        if (hasCover) {
+            $coverBadge
+                .removeClass('bg-label-warning')
+                .addClass('bg-label-success')
+                .html('<i class="ti ti-check me-1"></i>1 / 1 Cover');
+
+            const sourceTag = coverData.type === 'staged'
+                ? '<span class="badge bg-warning text-dark">New Cover</span>'
+                : '<span class="badge bg-primary">Saved Cover</span>';
+
+            const removeBtn = coverData.type === 'staged'
+                ? `<button type="button" class="btn btn-sm btn-label-danger btn-remove-staged-cover" data-color-id="${colorId}">
+                        <i class="ti ti-trash ti-xs me-1"></i> Remove Cover
+                   </button>`
+                : `<button type="button" class="btn btn-sm btn-label-danger btn-delete-db-color-img" data-image-id="${coverData.id}" data-color-id="${colorId}" data-is-cover="1">
+                        <i class="ti ti-trash ti-xs me-1"></i> Delete Cover
+                   </button>`;
+
+            $coverContainer.html(`
+                <div class="color-cover-preview-wrap mt-2">
+                    <img src="${coverData.previewUrl}" alt="${safeColorName} Cover" class="color-cover-preview-img">
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            ${sourceTag}
+                            <span class="text-muted small text-truncate d-inline-block" style="max-width: 240px;" title="${$('<div>').text(coverData.fileName).html()}">${$('<div>').text(coverData.fileName).html()}</span>
+                        </div>
+                        <p class="text-muted small mb-2">Sub images are unlocked for ${safeColorName}. You can replace or remove this cover photo anytime.</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-sm btn-label-primary btn-trigger-cover-upload" data-color-id="${colorId}">
+                                <i class="ti ti-replace ti-xs me-1"></i> Change Cover Image
+                            </button>
+                            ${removeBtn}
+                        </div>
+                    </div>
+                </div>
+            `);
+        } else {
+            $coverBadge
+                .removeClass('bg-label-success')
+                .addClass('bg-label-warning')
+                .text('0 / 1 Cover Required');
+
+            $coverContainer.html(`
+                <div class="color-upload-zone color-cover-upload-zone mt-2" data-color-id="${colorId}">
+                    <i class="ti ti-photo-star fs-2 text-primary mb-1 d-block"></i>
+                    <h6 class="mb-1 text-heading">Upload ${safeColorName} Cover Image (1 Image)</h6>
+                    <p class="text-muted small mb-0">Drag & drop or <span class="text-primary fw-medium">click to browse</span> 1 cover photo to unlock sub images (JPG, PNG, WEBP)</p>
+                </div>
+            `);
+        }
+
+        // 2. Render Sub Images Upload Zone (Locked unless Cover Image exists; capped at 10)
+        const $subZoneContainer = $(`#color_sub_zone_container_${colorId}`);
+        const $subBadge = $(`#color_sub_count_badge_${colorId}`);
+        const subCount = subData.totalCount;
+        const remainingSlots = Math.max(0, MAX_COLOR_SUB_IMAGES - subCount);
+
+        $subBadge.text(`${subCount} / ${MAX_COLOR_SUB_IMAGES} Sub Images`);
+        $subBadge.removeClass('bg-label-secondary bg-label-info bg-label-success');
+        if (subCount >= MAX_COLOR_SUB_IMAGES) {
+            $subBadge.addClass('bg-label-success');
+        } else if (subCount > 0) {
+            $subBadge.addClass('bg-label-info');
+        } else {
+            $subBadge.addClass('bg-label-secondary');
+        }
+
+        if (!hasCover) {
+            $subZoneContainer.html(`
+                <div class="color-upload-zone is-locked color-sub-locked-zone mt-2" data-color-id="${colorId}">
+                    <i class="ti ti-lock fs-2 text-muted mb-1 d-block"></i>
+                    <h6 class="mb-1 text-muted">Sub Images Locked</h6>
+                    <p class="text-muted small mb-0">Upload the <strong>${safeColorName} Cover Image</strong> first to enable sub images upload (Max ${MAX_COLOR_SUB_IMAGES})</p>
+                </div>
+            `);
+        } else if (subCount >= MAX_COLOR_SUB_IMAGES) {
+            $subZoneContainer.html(`
+                <div class="color-upload-zone is-limit-reached mt-2" data-color-id="${colorId}">
+                    <i class="ti ti-circle-check fs-2 text-success mb-1 d-block"></i>
+                    <h6 class="mb-1 text-heading">Maximum ${MAX_COLOR_SUB_IMAGES} Sub Images Uploaded (${MAX_COLOR_SUB_IMAGES}/${MAX_COLOR_SUB_IMAGES})</h6>
+                    <p class="text-muted small mb-0">Remove a sub image below if you want to upload another one</p>
+                </div>
+            `);
+        } else {
+            $subZoneContainer.html(`
+                <div class="color-upload-zone color-sub-upload-zone mt-2" data-color-id="${colorId}">
+                    <i class="ti ti-photo-plus fs-2 text-primary mb-1 d-block"></i>
+                    <h6 class="mb-1 text-heading">Upload ${safeColorName} Sub Images (${remainingSlots} of ${MAX_COLOR_SUB_IMAGES} remaining)</h6>
+                    <p class="text-muted small mb-0">Drag & drop or <span class="text-primary fw-medium">click to browse</span> up to ${remainingSlots} image${remainingSlots === 1 ? '' : 's'} (JPG, PNG, WEBP)</p>
+                </div>
+            `);
+        }
+
+        // 3. Render Sub Images Grid
         const $grid = $(`#color_grid_${colorId}`);
-        const dbImages = existingColorImages.filter(img => String(img.color_id) === String(colorId));
-        const staged = stagedColorFiles[colorId] || [];
-
         let gridHtml = '';
+        let displayIndex = 1;
 
-        dbImages.forEach(function (img) {
-            const primaryBadge = img.is_primary
-                ? '<span class="color-image-card__badge">Primary</span>'
-                : '';
-            const primaryBtn = !img.is_primary
-                ? `<button type="button" class="color-image-card__btn btn-set-primary-color-img" data-image-id="${img.id}" data-color-id="${colorId}" title="Set as Primary">
-                    <i class="ti ti-star"></i> Primary
-                   </button>`
-                : '';
-
+        subData.dbSubs.forEach(function (img) {
             gridHtml += `
-                <div class="color-image-card ${img.is_primary ? 'is-primary' : ''}" data-image-id="${img.id}">
-                    ${primaryBadge}
-                    <img src="${img.url}" alt="${img.file_name || 'Color image'}">
+                <div class="color-image-card" data-image-id="${img.id}">
+                    <span class="color-image-card__badge bg-info">Sub #${displayIndex++}</span>
+                    <img src="${img.url}" alt="${img.file_name || 'Sub image'}">
                     <div class="color-image-card__actions">
-                        ${primaryBtn}
-                        <button type="button" class="color-image-card__btn text-danger btn-delete-db-color-img" data-image-id="${img.id}" data-color-id="${colorId}" title="Delete image">
-                            <i class="ti ti-trash"></i>
+                        <button type="button" class="color-image-card__btn text-danger btn-delete-db-color-img" data-image-id="${img.id}" data-color-id="${colorId}" data-is-cover="0" title="Delete sub image">
+                            <i class="ti ti-trash"></i> Remove
                         </button>
                     </div>
                 </div>
             `;
         });
 
-        staged.forEach(function (item, idx) {
-            const primaryBadge = item.is_primary
-                ? '<span class="color-image-card__badge bg-warning">New Primary</span>'
-                : '<span class="color-image-card__badge bg-secondary">New</span>';
-
-            const primaryBtn = !item.is_primary
-                ? `<button type="button" class="color-image-card__btn btn-set-staged-primary" data-index="${idx}" data-color-id="${colorId}" title="Set as Primary">
-                    <i class="ti ti-star"></i> Primary
-                   </button>`
-                : '';
-
+        subData.stagedSubs.forEach(function (item, idx) {
             gridHtml += `
-                <div class="color-image-card ${item.is_primary ? 'is-primary' : ''}" data-staged-index="${idx}">
-                    ${primaryBadge}
-                    <img src="${item.previewUrl}" alt="Staged image">
+                <div class="color-image-card" data-staged-index="${idx}">
+                    <span class="color-image-card__badge bg-secondary">New Sub #${displayIndex++}</span>
+                    <img src="${item.previewUrl}" alt="Staged sub image">
                     <div class="color-image-card__actions">
-                        ${primaryBtn}
-                        <button type="button" class="color-image-card__btn text-danger btn-remove-staged-color-img" data-index="${idx}" data-color-id="${colorId}" title="Remove image">
-                            <i class="ti ti-trash"></i>
+                        <button type="button" class="color-image-card__btn text-danger btn-remove-staged-color-img" data-index="${idx}" data-color-id="${colorId}" title="Remove sub image">
+                            <i class="ti ti-trash"></i> Remove
                         </button>
                     </div>
                 </div>
             `;
         });
 
-        if (dbImages.length === 0 && staged.length === 0) {
-            gridHtml = '<div class="text-muted small fst-italic py-3 text-center w-100 col-span-full">No images uploaded for this color yet.</div>';
+        if (subData.dbSubs.length === 0 && subData.stagedSubs.length === 0) {
+            gridHtml = `<div class="text-muted small fst-italic py-2 text-center w-100">${hasCover ? 'No sub images uploaded yet. You can add up to ' + MAX_COLOR_SUB_IMAGES + ' sub images above.' : 'Upload a cover image above to start adding sub images.'}</div>`;
         }
 
         $grid.html(gridHtml);
 
-        const totalCount = dbImages.length + staged.length;
+        const totalCount = (hasCover ? 1 : 0) + subData.totalCount;
         $(`#color-tab-${colorId} .color-tab-count`).text(totalCount);
     }
 
-    $(document).on('click', '.color-upload-zone', function (e) {
-        if ($(e.target).is('.color-file-input')) return;
-        $(this).find('.color-file-input').trigger('click');
+    // Trigger Cover Image file browse (1 image only)
+    $(document).on('click', '.color-cover-upload-zone, .btn-trigger-cover-upload', function (e) {
+        e.preventDefault();
+        const colorId = $(this).attr('data-color-id');
+        $(`#color_cover_input_${colorId}`).trigger('click');
     });
 
-    $(document).on('change', '.color-file-input', function () {
+    // Handle Cover Image selection
+    $(document).on('change', '.color-cover-file-input', function () {
         const colorId = $(this).attr('data-color-id');
         const files = Array.from(this.files || []);
         if (files.length === 0) return;
 
-        if (!stagedColorFiles[colorId]) {
-            stagedColorFiles[colorId] = [];
+        const file = files[0];
+        const reader = new FileReader();
+        reader.onload = function (event) {
+            stagedColorCovers[colorId] = {
+                file: file,
+                previewUrl: event.target.result
+            };
+            renderColorGrid(colorId);
+        };
+        reader.readAsDataURL(file);
+
+        $(this).val('');
+    });
+
+    // Remove staged cover image
+    $(document).on('click', '.btn-remove-staged-cover', function (e) {
+        e.stopPropagation();
+        const colorId = $(this).attr('data-color-id');
+        const subData = getColorSubData(colorId);
+        const hasDbCover = existingColorImages.some(img => String(img.color_id) === String(colorId) && Boolean(img.is_primary));
+
+        if (!hasDbCover && subData.totalCount > 0) {
+            Swal.fire({
+                title: 'Remove Cover Image?',
+                text: 'Removing the cover image will also clear the staged sub images and lock sub image uploads until a new cover image is selected.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, remove',
+                customClass: {
+                    confirmButton: 'btn btn-danger me-2',
+                    cancelButton: 'btn btn-label-secondary'
+                },
+                buttonsStyling: false
+            }).then(function (result) {
+                if (result.isConfirmed) {
+                    delete stagedColorCovers[colorId];
+                    stagedColorSubFiles[colorId] = [];
+                    renderColorGrid(colorId);
+                }
+            });
+            return;
         }
 
-        const hasAnyPrimary = existingColorImages.some(img => String(img.color_id) === String(colorId) && img.is_primary)
-            || stagedColorFiles[colorId].some(f => f.is_primary);
+        delete stagedColorCovers[colorId];
+        renderColorGrid(colorId);
+    });
+
+    // Clicking locked Sub Images zone warns user to upload Cover Image first
+    $(document).on('click', '.color-sub-locked-zone', function () {
+        const colorId = $(this).attr('data-color-id');
+        const colorName = getColorNameById(colorId);
+        Swal.fire({
+            icon: 'info',
+            title: 'Cover Image Required',
+            text: `Please upload 1 Cover Image for ${colorName} first before uploading sub images.`,
+            customClass: { confirmButton: 'btn btn-primary' },
+            buttonsStyling: false
+        });
+    });
+
+    // Trigger Sub Images file browse
+    $(document).on('click', '.color-sub-upload-zone', function (e) {
+        e.preventDefault();
+        const colorId = $(this).attr('data-color-id');
+        if (!getColorCoverData(colorId)) {
+            return;
+        }
+        $(`#color_sub_input_${colorId}`).trigger('click');
+    });
+
+    // Handle Sub Images selection (requires Cover Image, Max 10 per color)
+    $(document).on('change', '.color-sub-file-input', function () {
+        const colorId = $(this).attr('data-color-id');
+        const colorName = getColorNameById(colorId);
+        const files = Array.from(this.files || []);
+        if (files.length === 0) return;
+
+        if (!getColorCoverData(colorId)) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Cover Image Required',
+                text: `Please upload the Cover Image for ${colorName} first.`,
+                customClass: { confirmButton: 'btn btn-primary' },
+                buttonsStyling: false
+            });
+            $(this).val('');
+            return;
+        }
+
+        if (!stagedColorSubFiles[colorId]) {
+            stagedColorSubFiles[colorId] = [];
+        }
+
+        const subData = getColorSubData(colorId);
+        const remainingSlots = MAX_COLOR_SUB_IMAGES - subData.totalCount;
+
+        if (remainingSlots <= 0) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Maximum Limit Reached',
+                text: `You can upload a maximum of ${MAX_COLOR_SUB_IMAGES} sub images for ${colorName}.`,
+                customClass: { confirmButton: 'btn btn-primary' },
+                buttonsStyling: false
+            });
+            $(this).val('');
+            return;
+        }
+
+        let filesToProcess = files;
+        if (files.length > remainingSlots) {
+            filesToProcess = files.slice(0, remainingSlots);
+            Swal.fire({
+                icon: 'warning',
+                title: `Maximum ${MAX_COLOR_SUB_IMAGES} Sub Images Allowed`,
+                text: `Only ${remainingSlots} more sub image(s) could be added for ${colorName} (limit: ${MAX_COLOR_SUB_IMAGES}).`,
+                customClass: { confirmButton: 'btn btn-primary' },
+                buttonsStyling: false
+            });
+        }
 
         let filesRead = 0;
-        files.forEach(function (file, fIdx) {
+        filesToProcess.forEach(function (file) {
             const reader = new FileReader();
             reader.onload = function (event) {
-                const isPrimary = !hasAnyPrimary && fIdx === 0 && stagedColorFiles[colorId].length === 0;
-                stagedColorFiles[colorId].push({
+                stagedColorSubFiles[colorId].push({
                     file: file,
-                    previewUrl: event.target.result,
-                    is_primary: isPrimary
+                    previewUrl: event.target.result
                 });
 
                 filesRead++;
-                if (filesRead === files.length) {
+                if (filesRead === filesToProcess.length) {
                     renderColorGrid(colorId);
                 }
             };
@@ -378,13 +646,16 @@ $(document).ready(function () {
         e.stopPropagation();
         const imageId = $(this).attr('data-image-id');
         const colorId = $(this).attr('data-color-id');
+        const isCover = $(this).attr('data-is-cover') === '1';
         const itemId = config.itemId || $('#item_master_id').val();
 
         if (!itemId || !imageId) return;
 
         Swal.fire({
-            title: 'Delete Image?',
-            text: 'Are you sure you want to remove this color image?',
+            title: isCover ? 'Delete Cover Image?' : 'Delete Sub Image?',
+            text: isCover
+                ? 'Deleting the cover image will lock additional sub image uploads until a new cover image is uploaded.'
+                : 'Are you sure you want to remove this sub image?',
             icon: 'warning',
             showCancelButton: true,
             confirmButtonText: 'Yes, delete it!',
@@ -424,64 +695,14 @@ $(document).ready(function () {
         });
     });
 
-    $(document).on('click', '.btn-set-primary-color-img', function (e) {
-        e.stopPropagation();
-        const imageId = $(this).attr('data-image-id');
-        const colorId = $(this).attr('data-color-id');
-        const itemId = config.itemId || $('#item_master_id').val();
-
-        if (!itemId || !imageId) return;
-
-        $.ajax({
-            url: `/item_master/${itemId}/color-image/set-primary/${imageId}`,
-            type: 'POST',
-            dataType: 'json',
-            success: function (res) {
-                if (res.success) {
-                    existingColorImages.forEach(img => {
-                        if (String(img.color_id) === String(colorId)) {
-                            img.is_primary = (String(img.id) === String(imageId));
-                        }
-                    });
-                    if (stagedColorFiles[colorId]) {
-                        stagedColorFiles[colorId].forEach(s => s.is_primary = false);
-                    }
-                    renderColorGrid(colorId);
-                }
-            }
-        });
-    });
-
     $(document).on('click', '.btn-remove-staged-color-img', function (e) {
         e.stopPropagation();
         const colorId = $(this).attr('data-color-id');
         const idx = parseInt($(this).attr('data-index'), 10);
-        if (stagedColorFiles[colorId] && stagedColorFiles[colorId][idx]) {
-            const wasPrimary = stagedColorFiles[colorId][idx].is_primary;
-            stagedColorFiles[colorId].splice(idx, 1);
-            if (wasPrimary && stagedColorFiles[colorId].length > 0) {
-                stagedColorFiles[colorId][0].is_primary = true;
-            }
+        if (stagedColorSubFiles[colorId] && stagedColorSubFiles[colorId][idx]) {
+            stagedColorSubFiles[colorId].splice(idx, 1);
             renderColorGrid(colorId);
         }
-    });
-
-    $(document).on('click', '.btn-set-staged-primary', function (e) {
-        e.stopPropagation();
-        const colorId = $(this).attr('data-color-id');
-        const idx = parseInt($(this).attr('data-index'), 10);
-
-        existingColorImages.forEach(img => {
-            if (String(img.color_id) === String(colorId)) {
-                img.is_primary = false;
-            }
-        });
-        if (stagedColorFiles[colorId]) {
-            stagedColorFiles[colorId].forEach((item, i) => {
-                item.is_primary = (i === idx);
-            });
-        }
-        renderColorGrid(colorId);
     });
 
     /*
@@ -928,106 +1149,6 @@ $(document).ready(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | Master Image Upload & Preview
-    |--------------------------------------------------------------------------
-    */
-    $('#btnBrowse, #item_master_image_upload_form').on('click', function (e) {
-        if ($(e.target).is('#master_image')) return;
-        $('#master_image').trigger('click');
-    });
-
-    $('#master_image').on('change', function () {
-        const file = this.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                $('#lab_item_preview_container').html(`
-                    <div class="position-relative d-inline-block">
-                        <img src="${e.target.result}" class="rounded border" style="width: 100px; height: 100px; object-fit: cover;">
-                        <button type="button" class="btn btn-danger btn-xs position-absolute top-0 end-0 p-1 rounded-circle" id="clear_master_image" style="transform: translate(25%, -25%);" title="Clear image">
-                            <i class="ti ti-x ti-xs"></i>
-                        </button>
-                    </div>
-                `);
-                $('#lab_item_preview_wrapper').slideDown();
-            };
-            reader.readAsDataURL(file);
-        }
-    });
-
-    $(document).on('click', '#clear_master_image', function () {
-        $('#master_image').val('');
-        $('#lab_item_preview_container').empty();
-        $('#lab_item_preview_wrapper').slideUp();
-    });
-
-    /*
-    |--------------------------------------------------------------------------
-    | Sub Images Upload & Preview
-    |--------------------------------------------------------------------------
-    */
-    $('#btnBrowseSub, #item_sub_image_upload_form').on('click', function (e) {
-        if ($(e.target).is('#sub_images')) return;
-        $('#sub_images').trigger('click');
-    });
-
-    $('#sub_images').on('change', function () {
-        const files = this.files;
-        if (files && files.length > 0) {
-            $('#sub_item_preview_wrapper').slideDown();
-            Array.from(files).forEach(function (file) {
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    $('#sub_item_preview_container').append(`
-                        <div class="position-relative new-sub-preview">
-                            <img src="${e.target.result}" class="rounded border" style="width: 75px; height: 75px; object-fit: cover;">
-                        </div>
-                    `);
-                };
-                reader.readAsDataURL(file);
-            });
-        }
-    });
-
-    // Delete existing sub media
-    $(document).on('click', '.remove-sub-media-btn', function () {
-        const $card = $(this).closest('.existing-sub-media');
-        const mediaId = $(this).data('media-id');
-        const itemId = $('#item_master_id').val();
-
-        if (!itemId || !mediaId) return;
-
-        Swal.fire({
-            title: 'Delete Image?',
-            text: 'Are you sure you want to remove this gallery image?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonText: 'Yes, delete',
-            customClass: {
-                confirmButton: 'btn btn-primary me-2',
-                cancelButton: 'btn btn-label-secondary',
-            },
-            buttonsStyling: false,
-        }).then(function (result) {
-            if (result.isConfirmed) {
-                $.ajax({
-                    url: `/item_master/${itemId}/media/delete/${mediaId}`,
-                    type: 'POST',
-                    dataType: 'json',
-                    success: function (res) {
-                        if (res.success) {
-                            $card.fadeOut(300, function () {
-                                $(this).remove();
-                            });
-                        }
-                    }
-                });
-            }
-        });
-    });
-
-    /*
-    |--------------------------------------------------------------------------
     | Quick Add Category Modal
     |--------------------------------------------------------------------------
     */
@@ -1370,12 +1491,19 @@ $(document).ready(function () {
 
         const formData = new FormData(this);
 
-        // Append staged color-wise images
-        for (const [colorId, fileList] of Object.entries(stagedColorFiles)) {
-            if (Array.isArray(fileList)) {
-                fileList.forEach(function (item) {
+        // Append staged color-wise Cover Images (1 per color)
+        for (const [colorId, coverObj] of Object.entries(stagedColorCovers)) {
+            if (coverObj && coverObj.file) {
+                formData.append(`color_cover_images[${colorId}]`, coverObj.file);
+            }
+        }
+
+        // Append staged color-wise Sub Images (up to 10 per color, only if cover exists)
+        for (const [colorId, fileList] of Object.entries(stagedColorSubFiles)) {
+            if (Array.isArray(fileList) && getColorCoverData(colorId)) {
+                fileList.slice(0, MAX_COLOR_SUB_IMAGES).forEach(function (item) {
                     if (item.file) {
-                        formData.append(`color_images[${colorId}][]`, item.file);
+                        formData.append(`color_sub_images[${colorId}][]`, item.file);
                     }
                 });
             }

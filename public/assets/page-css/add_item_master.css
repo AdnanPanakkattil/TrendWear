@@ -678,6 +678,48 @@
     background: #f8faff;
 }
 
+.color-upload-zone.is-locked,
+.color-upload-zone.is-limit-reached {
+    border-style: dashed;
+    border-color: #e2e5ec;
+    background: #f4f5f8;
+    cursor: not-allowed;
+    opacity: 0.78;
+}
+
+.color-upload-zone.is-locked:hover,
+.color-upload-zone.is-limit-reached:hover {
+    border-color: #e2e5ec;
+    background: #f4f5f8;
+}
+
+.color-image-section-box {
+    background: #ffffff;
+    border: 1px solid #e7e7e8;
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.color-cover-preview-wrap {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px;
+    border: 1.5px solid #696cff;
+    border-radius: 10px;
+    background: #f8faff;
+}
+
+.color-cover-preview-img {
+    width: 110px;
+    height: 110px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid #e7e7e8;
+    flex-shrink: 0;
+    background: #ffffff;
+}
+
 .color-image-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));

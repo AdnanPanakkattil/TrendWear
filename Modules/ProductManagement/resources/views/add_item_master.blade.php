@@ -21,8 +21,6 @@
 <form id="item_master" enctype="multipart/form-data">
     @csrf
     <input type="hidden" id="item_master_id" name="id" value="{{ $itemMaster->id ?? '' }}">
-    <input type="file" id="master_image" name="master_image" class="d-none" accept="image/*">
-    <input type="file" id="sub_images" name="sub_images[]" class="d-none" accept="image/*" multiple>
 
     <div class="mt-5">
         <div class="">
@@ -415,7 +413,7 @@
                                                         </span>
                                                         <div>
                                                             <h6 class="mb-0 primarycol labez">Color-wise Product Images</h6>
-                                                            <small class="text-muted">Upload unique gallery photos for each selected color (e.g. Black, White)</small>
+                                                            <small class="text-muted">Upload 1 Cover Image per color, then add up to 10 Sub Images for that color</small>
                                                         </div>
                                                     </div>
                                                     <span class="badge bg-label-info rounded-pill" id="color_images_count_badge">0 Colors</span>
@@ -595,105 +593,6 @@
 
 
                         <div class="col-12 col-lg-4">
-                            <div class="card item-image-card mb-6">
-                                <div class="card-body">
-                                    <div class="item-image-card__header">
-                                        <div class="item-image-card__title-wrap">
-                                            <span class="item-image-card__icon">
-                                                <i class="ti ti-photo"></i>
-                                            </span>
-                                            <div>
-                                                <h5 class="mb-0 card-title primarycol labez">Master Image</h5>
-                                                <p class="item-image-card__subtitle">Main product cover thumbnail</p>
-                                            </div>
-                                        </div>
-                                        <span class="item-image-card__badge">Cover</span>
-                                    </div>
-
-                                    <div class="card-body p-0">
-                                        <div id="item_master_image_upload_form" class="dropzone item-dropzone needsclick dz-clickable">
-                                            <div class="dz-message needsclick">
-                                                <div class="item-dropzone__icon-circle">
-                                                    <i class="ti ti-cloud-upload"></i>
-                                                </div>
-                                                <p class="item-dropzone__title needsclick">Drop files here or click to upload</p>
-                                                <p class="item-dropzone__hint">JPG, PNG, WEBP up to 2MB</p>
-                                                <div class="item-dropzone__divider">or</div>
-                                                <span class="note needsclick btn btn-sm btn-label-primary waves-effect item-dropzone__browse-btn"
-                                                    id="btnBrowse">
-                                                    <i class="ti ti-upload ti-xs"></i> Browse Image
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="card-body pt-0" id="lab_item_preview_wrapper" style="{{ (isset($itemMaster) && $itemMaster->masterImage) ? '' : 'display:none;' }}">
-                                    <div class="d-flex align-items-center justify-content-between mb-2">
-                                        <h6 class="mb-0 primarycol labez">Uploaded Master Image</h6>
-                                    </div>
-                                    <div id="lab_item_preview_container" class="item-preview-box p-2">
-                                        @if(isset($itemMaster) && $itemMaster->masterImage)
-                                            <div class="position-relative d-inline-block">
-                                                <img src="{{ $itemMaster->masterImage->url }}" class="rounded border" style="width: 100px; height: 100px; object-fit: cover;">
-                                            </div>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="card item-image-card mb-6">
-                                <div class="card-body">
-                                    <div class="item-image-card__header">
-                                        <div class="item-image-card__title-wrap">
-                                            <span class="item-image-card__icon">
-                                                <i class="ti ti-photo"></i>
-                                            </span>
-                                            <div>
-                                                <h5 class="mb-0 card-title primarycol labez">Sub Images</h5>
-                                                <p class="item-image-card__subtitle">Additional product gallery angles</p>
-                                            </div>
-                                        </div>
-                                        <span class="item-image-card__badge item-image-card__badge--secondary">Gallery</span>
-                                    </div>
-
-                                    <div class="card-body p-0">
-                                        <div id="item_sub_image_upload_form" class="dropzone item-dropzone needsclick dz-clickable">
-                                            <div class="dz-message needsclick">
-                                                <div class="item-dropzone__icon-circle">
-                                                    <i class="ti ti-photo-plus"></i>
-                                                </div>
-                                                <p class="item-dropzone__title needsclick">Drop files here or click to upload</p>
-                                                <p class="item-dropzone__hint">Upload multiple images (JPG, PNG, WEBP)</p>
-                                                <div class="item-dropzone__divider">or</div>
-                                                <span class="note needsclick btn btn-sm btn-label-primary waves-effect item-dropzone__browse-btn"
-                                                    id="btnBrowseSub">
-                                                    <i class="ti ti-upload ti-xs"></i> Browse Image
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="card-body pt-0" id="sub_item_preview_wrapper" style="{{ (isset($itemMaster) && $itemMaster->subImages->count()) ? '' : 'display:none;' }}">
-                                    <div class="d-flex align-items-center justify-content-between mb-2">
-                                        <h6 class="mb-0 primarycol labez">Uploaded Sub Images</h6>
-                                    </div>
-                                    <div id="sub_item_preview_container" class="item-preview-box p-2 d-flex flex-wrap gap-2">
-                                        @if(isset($itemMaster))
-                                            @foreach($itemMaster->subImages as $subImg)
-                                                <div class="position-relative existing-sub-media" data-media-id="{{ $subImg->id }}">
-                                                    <img src="{{ $subImg->url }}" class="rounded border" style="width: 75px; height: 75px; object-fit: cover;">
-                                                    <button type="button" class="btn btn-danger btn-xs position-absolute top-0 end-0 p-1 rounded-circle remove-sub-media-btn" data-media-id="{{ $subImg->id }}" style="transform: translate(25%, -25%);" title="Remove image">
-                                                        <i class="ti ti-x ti-xs"></i>
-                                                    </button>
-                                                </div>
-                                            @endforeach
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-
                             <!-- Shipping & Returns Card -->
                             <div class="card item-image-card mb-6">
                                 <div class="card-body">
