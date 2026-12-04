@@ -1,233 +1,367 @@
-<header>
+<header class="tw-header">
 
-    <!-- top bar start  -->
-    <div class="top-bar">
-        <div class="container-fluid px-4">
-            <div class="row align-items-center">
-                <div class="col-12 col-md-6">
-                    <span>🚚 Free Shipping on Orders Above ₹999</span>
+    <!-- 1. TOP UTILITY BAR -->
+    <div class="tw-topbar">
+        <div class="container">
+            <div class="tw-topbar-inner">
+                <div class="tw-topbar-left">
+                    <span class="tw-topbar-item">
+                        <i class="bi bi-truck tw-topbar-icon-yellow"></i> Free Delivery on Orders Above ₹999
+                    </span>
+                    <span class="tw-topbar-item d-none d-md-inline-flex">
+                        <i class="bi bi-shield-check tw-topbar-icon-yellow"></i> 100% Genuine Products
+                    </span>
+                    <span class="tw-topbar-item d-none d-lg-inline-flex">
+                        <i class="bi bi-arrow-repeat tw-topbar-icon-yellow"></i> Easy Returns (7 Days)
+                    </span>
                 </div>
-                <div class="col-6 text-end d-none d-md-block">
-                    <span>10% OFF on Your First Order - Use Code: WELCOME10</span>
+
+                <div class="tw-topbar-right d-none d-sm-flex">
+                    <a href="#" class="tw-topbar-link">Track Order</a>
+                    <span class="tw-topbar-sep">|</span>
+                    <a href="#" class="tw-topbar-link">
+                        <i class="bi bi-telephone tw-topbar-icon-yellow"></i> Help &amp; Support
+                    </a>
+                    <span class="tw-topbar-sep d-none d-md-inline">|</span>
+                    <a href="#" class="tw-topbar-link d-none d-md-inline-flex">
+                        <i class="bi bi-phone"></i> Download App
+                    </a>
                 </div>
             </div>
         </div>
     </div>
-    <!-- top bar end -->
 
-    <!-- header start  -->
-    <nav class="navbar navbar-expand-lg">
-        <div class="container-fluid px-4">
-            <a class="navbar-brand text-decoration-none" href="#">
-                <div class="brand-name">
-                    Trend<strong>Wear</strong>
+    <!-- 2. MAIN DARK NAVY HEADER BAR -->
+    <div class="tw-mainbar">
+        <div class="container">
+            <div class="tw-mainbar-inner">
+
+                <!-- Mobile Hamburger + Brand Group -->
+                <div class="d-flex align-items-center gap-2">
+                    <button class="tw-mobile-toggler d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar" aria-label="Toggle navigation">
+                        <i class="bi bi-list"></i>
+                    </button>
+
+                    <!-- Brand Logo -->
+                    <a class="tw-brand text-decoration-none" href="{{ url('/') }}">
+                        <div class="tw-brand-bag">
+                            <svg width="38" height="38" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Yellow Bag Handle -->
+                                <path d="M13.5 14V10.8C13.5 7.59675 16.4101 5 20 5C23.5899 5 26.5 7.59675 26.5 10.8V14" stroke="#facc15" stroke-width="2.8" stroke-linecap="round"/>
+                                <!-- Bag Body -->
+                                <rect x="6" y="13" width="28" height="23" rx="5" fill="#facc15"/>
+                                <path d="M6 17.5C6 15.0147 8.01472 13 10.5 13H29.5C31.9853 13 34 15.0147 34 17.5V19H6V17.5Z" fill="#eab308" fill-opacity="0.35"/>
+                                <!-- Dark 'T' Letter inside bag -->
+                                <path d="M14.5 21H25.5M20 21V31.5" stroke="#0b1526" stroke-width="3.2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div class="tw-brand-text">
+                            <div class="tw-brand-name">Trend<span class="tw-brand-yellow">Wear</span></div>
+                            <div class="tw-brand-tagline">STYLE FOR EVERY YOU</div>
+                        </div>
+                    </a>
                 </div>
 
-                <div class="brand-tagline">
-                    STYLE FOR EVERY YOU
-                </div>
-            </a>
+                <!-- Deliver To Location Selector -->
+                <a href="#" class="tw-location d-none d-xl-flex text-decoration-none">
+                    <i class="bi bi-geo-alt tw-location-icon"></i>
+                    <div class="tw-location-text">
+                        <span class="tw-location-label">Deliver to</span>
+                        <span class="tw-location-value">Kerala, India <i class="bi bi-chevron-down"></i></span>
+                    </div>
+                </a>
 
-            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+                <!-- Central Search Box -->
+                <div class="tw-search-wrapper">
+                    <form action="#" method="GET" class="tw-search-form">
+                        <input type="text" class="tw-search-input" placeholder="Search for products, brands and more...">
+                        <button type="submit" class="tw-search-btn" aria-label="Search">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right Action Links (Account, Wishlist, Cart) -->
+                <div class="tw-actions">
+                    <a href="{{ route('login') }}" class="tw-action-item tw-action-account text-decoration-none">
+                        <i class="bi bi-person tw-action-icon"></i>
+                        <div class="tw-action-text d-none d-sm-flex">
+                            <span class="tw-action-sub">Hi, Sign In</span>
+                            <span class="tw-action-main">Account <i class="bi bi-chevron-down"></i></span>
+                        </div>
+                    </a>
+
+                    <a href="#" class="tw-action-item text-decoration-none">
+                        <i class="bi bi-heart tw-action-icon"></i>
+                        <span class="tw-action-single d-none d-md-inline">Wishlist</span>
+                    </a>
+
+                    <a href="#" class="tw-action-item tw-action-cart text-decoration-none">
+                        <div class="tw-cart-icon-wrap">
+                            <i class="bi bi-cart3 tw-action-icon"></i>
+                            <span class="tw-cart-badge">2</span>
+                        </div>
+                        <span class="tw-action-single d-none d-md-inline">Cart</span>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. WHITE CATEGORY NAVIGATION BAR (MEGA MENU HOST) -->
+    <nav class="navbar navbar-expand-lg tw-catbar">
+        <div class="container">
 
             <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
                 <div class="offcanvas-header border-bottom">
-                    <a class="navbar-brand text-decoration-none" href="#">
-                        <div class="brand-name">
-                            Trend<strong>Wear</strong>
+                    <a class="tw-brand text-decoration-none" href="{{ url('/') }}">
+                        <div class="tw-brand-bag">
+                            <svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M13.5 14V10.8C13.5 7.59675 16.4101 5 20 5C23.5899 5 26.5 7.59675 26.5 10.8V14" stroke="#eab308" stroke-width="2.8" stroke-linecap="round"/>
+                                <rect x="6" y="13" width="28" height="23" rx="5" fill="#facc15"/>
+                                <path d="M14.5 21H25.5M20 21V31.5" stroke="#0b1526" stroke-width="3.2" stroke-linecap="round"/>
+                            </svg>
                         </div>
-
-                        <div class="brand-tagline">
-                            STYLE FOR EVERY YOU
+                        <div class="tw-brand-text">
+                            <div class="tw-brand-name text-dark">Trend<span class="tw-brand-yellow-dark">Wear</span></div>
+                            <div class="tw-brand-tagline text-muted">STYLE FOR EVERY YOU</div>
                         </div>
                     </a>
                     <button type="button" class="btn-close text-reset shadow-none" data-bs-dismiss="offcanvas" aria-label="Close"></button>
                 </div>
-                
+
                 <div class="offcanvas-body">
-                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 align-items-center">
-                        <li class="nav-item">
-                            <a href="#" class="nav-link">Home</a>
+                    <ul class="navbar-nav tw-cat-nav w-100 mb-2 mb-lg-0 align-items-lg-center">
+
+                        <!-- Mobile Only: All Categories -->
+                        <li class="nav-item d-lg-none">
+                            <a href="#" class="nav-link fw-bold"><i class="bi bi-grid me-2"></i>All Categories</a>
                         </li>
+
+                        <!-- MEN (MEGA MENU) -->
                         <li class="nav-item dropdown has-megamenu">
                             <a href="#" class="nav-link" id="menDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 Men <i class="bi bi-chevron-down dropdown-icon"></i>
                             </a>
-                            <div class="dropdown-menu mega-menu modern-light-menu" aria-labelledby="menDropdown">
-                                <div class="mega-menu-inner">
-                                    
-                                    <!-- Column 1: Clothing -->
-                                    <div class="mega-col">
-                                        <div class="mega-col-header">
-                                            <div class="header-icon-box">
-                                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <div class="dropdown-menu mega-menu modern-light-menu men-fashion-megamenu" aria-labelledby="menDropdown">
+                                <div class="men-mega-layout">
+
+                                    <!-- 1. Left Category Sidebar -->
+                                    <div class="men-mega-sidebar">
+                                        <a href="#" class="men-side-item active">
+                                            <span class="men-side-left">
+                                                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                                     <path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"></path>
                                                 </svg>
-                                            </div>
-                                            <div class="header-text-group">
-                                                <h6 class="col-title">Clothing</h6>
-                                                <span class="col-subtitle">Wear your style</span>
-                                            </div>
-                                        </div>
-                                        <div class="header-accent-line"></div>
+                                                <span>Men's Fashion</span>
+                                            </span>
+                                            <i class="bi bi-chevron-right men-side-arrow"></i>
+                                        </a>
 
-                                        <ul class="mega-link-list">
-                                            <li><a href="#" class="mega-link-item"><span>T-Shirts</span><i class="bi bi-arrow-right link-arrow"></i></a></li>
-                                            <li><a href="#" class="mega-link-item"><span>Shirts</span><i class="bi bi-arrow-right link-arrow"></i></a></li>
-                                            <li><a href="#" class="mega-link-item"><span>Jeans</span><i class="bi bi-arrow-right link-arrow"></i></a></li>
-                                            <li><a href="#" class="mega-link-item"><span>Trousers</span><i class="bi bi-arrow-right link-arrow"></i></a></li>
-                                            <li><a href="#" class="mega-link-item"><span>Jackets</span><i class="bi bi-arrow-right link-arrow"></i></a></li>
-                                            <li><a href="#" class="mega-link-item"><span>Hoodies</span><i class="bi bi-arrow-right link-arrow"></i></a></li>
-                                        </ul>
+                                        <a href="#" class="men-side-item">
+                                            <span class="men-side-left">
+                                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"></path>
+                                                </svg>
+                                                <span>Top Wear</span>
+                                            </span>
+                                        </a>
 
-                                        <a href="#" class="mini-promo-card">
-                                            <img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=160&auto=format&fit=crop&q=80" alt="Casual Looks" class="mini-card-img">
-                                            <div class="mini-card-info">
-                                                <div class="mini-card-title">Casual Looks</div>
-                                                <div class="mini-card-sub">Everyday style, better <i class="bi bi-arrow-right"></i></div>
-                                            </div>
+                                        <a href="#" class="men-side-item">
+                                            <span class="men-side-left">
+                                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M6 2h12l1 20h-5l-2-11-2 11H5L6 2z"></path>
+                                                </svg>
+                                                <span>Bottom Wear</span>
+                                            </span>
+                                        </a>
+
+                                        <a href="#" class="men-side-item">
+                                            <span class="men-side-left">
+                                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M8 3l4 4 4-4h3v18H5V3h3z"></path>
+                                                </svg>
+                                                <span>Innerwear &amp; Loungewear</span>
+                                            </span>
+                                        </a>
+
+                                        <a href="#" class="men-side-item">
+                                            <span class="men-side-left">
+                                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M12 2L4 7v13h16V7l-8-5z"></path>
+                                                    <path d="M12 11v9"></path>
+                                                </svg>
+                                                <span>Winter Wear</span>
+                                            </span>
+                                        </a>
+
+                                        <a href="#" class="men-side-item">
+                                            <span class="men-side-left">
+                                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M6.5 6.5L17.5 17.5"></path>
+                                                    <path d="M3 10l7-7 4 4-7 7-4-4z"></path>
+                                                    <path d="M14 17l7-7-4-4-7 7 4 4z"></path>
+                                                </svg>
+                                                <span>Sports &amp; Activewear</span>
+                                            </span>
+                                        </a>
+
+                                        <a href="#" class="men-side-item">
+                                            <span class="men-side-left">
+                                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                    <rect x="5" y="2" width="14" height="20" rx="2"></rect>
+                                                    <line x1="12" y1="2" x2="12" y2="12"></line>
+                                                </svg>
+                                                <span>Ethnic Wear</span>
+                                            </span>
+                                        </a>
+
+                                        <a href="#" class="men-side-item">
+                                            <span class="men-side-left">
+                                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                    <circle cx="12" cy="12" r="7"></circle>
+                                                    <polyline points="12 9 12 12 13.5 13.5"></polyline>
+                                                </svg>
+                                                <span>Accessories</span>
+                                            </span>
+                                        </a>
+
+                                        <a href="#" class="men-side-item">
+                                            <span class="men-side-left">
+                                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                    <rect x="7" y="7" width="10" height="15" rx="2"></rect>
+                                                    <path d="M10 7V4h4v3"></path>
+                                                </svg>
+                                                <span>Personal Care</span>
+                                            </span>
+                                        </a>
+
+                                        <a href="#" class="men-side-item">
+                                            <span class="men-side-left">
+                                                <i class="bi bi-grid"></i>
+                                                <span>All Men's Products</span>
+                                            </span>
                                         </a>
                                     </div>
 
-                                    <!-- Column 2: Footwear -->
-                                    <div class="mega-col">
-                                        <div class="mega-col-header">
-                                            <div class="header-icon-box">
-                                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                                    <path d="M3.5 13h4.5l3-3h5l4 4.5v3.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 .5-1z"></path>
-                                                    <path d="M8 13v-2.5"></path>
-                                                    <path d="M11 13v-3.5"></path>
-                                                    <path d="M14 13v-3.5"></path>
-                                                    <path d="M3 17h18"></path>
-                                                </svg>
+                                    <!-- 2. Center Links + Shop by Occasion -->
+                                    <div class="men-mega-center">
+                                        <!-- 4 Columns Grid -->
+                                        <div class="men-links-grid">
+                                            <div class="men-link-col">
+                                                <h6 class="men-col-heading">Top Wear</h6>
+                                                <ul class="men-col-list">
+                                                    <li><a href="#">T-Shirts</a></li>
+                                                    <li><a href="#">Casual Shirts</a></li>
+                                                    <li><a href="#">Formal Shirts</a></li>
+                                                    <li><a href="#">Polos</a></li>
+                                                    <li><a href="#">Sweatshirts</a></li>
+                                                    <li><a href="#">Hoodies</a></li>
+                                                    <li><a href="#">Jackets &amp; Blazers</a></li>
+                                                </ul>
                                             </div>
-                                            <div class="header-text-group">
-                                                <h6 class="col-title">Footwear</h6>
-                                                <span class="col-subtitle">Step into comfort</span>
+
+                                            <div class="men-link-col">
+                                                <h6 class="men-col-heading">Bottom Wear</h6>
+                                                <ul class="men-col-list">
+                                                    <li><a href="#">Jeans</a></li>
+                                                    <li><a href="#">Casual Trousers</a></li>
+                                                    <li><a href="#">Formal Trousers</a></li>
+                                                    <li><a href="#">Chinos</a></li>
+                                                    <li><a href="#">Shorts</a></li>
+                                                    <li><a href="#">Track Pants</a></li>
+                                                    <li><a href="#">Cargo Pants</a></li>
+                                                </ul>
+                                            </div>
+
+                                            <div class="men-link-col">
+                                                <h6 class="men-col-heading">Innerwear</h6>
+                                                <ul class="men-col-list">
+                                                    <li><a href="#">Vests</a></li>
+                                                    <li><a href="#">Briefs</a></li>
+                                                    <li><a href="#">Boxers</a></li>
+                                                    <li><a href="#">Trunks</a></li>
+                                                    <li><a href="#">Thermals</a></li>
+                                                </ul>
+                                            </div>
+
+                                            <div class="men-link-col">
+                                                <h6 class="men-col-heading">More</h6>
+                                                <ul class="men-col-list">
+                                                    <li><a href="#">Sports Wear</a></li>
+                                                    <li><a href="#">Ethnic Wear</a></li>
+                                                    <li><a href="#">Loungewear</a></li>
+                                                    <li><a href="#">Socks</a></li>
+                                                    <li><a href="#">Belts</a></li>
+                                                    <li><a href="#">Caps &amp; Hats</a></li>
+                                                    <li><a href="#">Sunglasses</a></li>
+                                                </ul>
                                             </div>
                                         </div>
-                                        <div class="header-accent-line"></div>
 
-                                        <ul class="mega-link-list">
-                                            <li><a href="#" class="mega-link-item"><span>Sneakers</span><i class="bi bi-arrow-right link-arrow"></i></a></li>
-                                            <li><a href="#" class="mega-link-item"><span>Formal Shoes</span><i class="bi bi-arrow-right link-arrow"></i></a></li>
-                                            <li><a href="#" class="mega-link-item"><span>Loafers</span><i class="bi bi-arrow-right link-arrow"></i></a></li>
-                                            <li><a href="#" class="mega-link-item"><span>Sandals</span><i class="bi bi-arrow-right link-arrow"></i></a></li>
-                                            <li><a href="#" class="mega-link-item"><span>Sports Shoes</span><i class="bi bi-arrow-right link-arrow"></i></a></li>
-                                        </ul>
-
-                                        <a href="#" class="mini-promo-card">
-                                            <img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?w=160&auto=format&fit=crop&q=80" alt="Latest Sneakers" class="mini-card-img">
-                                            <div class="mini-card-info">
-                                                <div class="mini-card-title">Latest Sneakers</div>
-                                                <div class="mini-card-sub">Style meets comfort <i class="bi bi-arrow-right"></i></div>
-                                            </div>
-                                        </a>
-                                    </div>
-
-                                    <!-- Column 3: Accessories -->
-                                    <div class="mega-col">
-                                        <div class="mega-col-header">
-                                            <div class="header-icon-box">
-                                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                                    <circle cx="12" cy="12" r="6"></circle>
-                                                    <polyline points="12 10 12 12 13.5 13.5"></polyline>
-                                                    <path d="M9 3h6v3H9zM9 18h6v3H9z"></path>
-                                                </svg>
-                                            </div>
-                                            <div class="header-text-group">
-                                                <h6 class="col-title">Accessories</h6>
-                                                <span class="col-subtitle">Complete your look</span>
-                                            </div>
-                                        </div>
-                                        <div class="header-accent-line"></div>
-
-                                        <ul class="mega-link-list">
-                                            <li><a href="#" class="mega-link-item"><span>Watches</span><i class="bi bi-arrow-right link-arrow"></i></a></li>
-                                            <li><a href="#" class="mega-link-item"><span>Wallets</span><i class="bi bi-arrow-right link-arrow"></i></a></li>
-                                            <li><a href="#" class="mega-link-item"><span>Belts</span><i class="bi bi-arrow-right link-arrow"></i></a></li>
-                                            <li><a href="#" class="mega-link-item"><span>Sunglasses</span><i class="bi bi-arrow-right link-arrow"></i></a></li>
-                                            <li><a href="#" class="mega-link-item"><span>Bags</span><i class="bi bi-arrow-right link-arrow"></i></a></li>
-                                        </ul>
-
-                                        <a href="#" class="mini-promo-card">
-                                            <img src="https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=160&auto=format&fit=crop&q=80" alt="Premium Watches" class="mini-card-img">
-                                            <div class="mini-card-info">
-                                                <div class="mini-card-title">Premium Watches</div>
-                                                <div class="mini-card-sub">Timeless style <i class="bi bi-arrow-right"></i></div>
-                                            </div>
-                                        </a>
-                                    </div>
-
-                                    <!-- Column 4: Featured -->
-                                    <div class="mega-col">
-                                        <div class="mega-col-header">
-                                            <div class="header-icon-box">
-                                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                                                </svg>
-                                            </div>
-                                            <div class="header-text-group">
-                                                <h6 class="col-title">Featured</h6>
-                                                <span class="col-subtitle">Our top picks</span>
-                                            </div>
-                                        </div>
-                                        <div class="header-accent-line"></div>
-
-                                        <ul class="mega-link-list">
-                                            <li>
-                                                <a href="#" class="mega-link-item">
-                                                    <div class="d-flex align-items-center gap-2">
-                                                        <span>New Arrivals</span>
-                                                        <span class="pill-badge pill-badge-new">NEW</span>
+                                        <!-- Shop by Occasion Strip -->
+                                        <div class="men-occasion-section">
+                                            <h6 class="men-occasion-title">Shop by Occasion</h6>
+                                            <div class="men-occasion-grid">
+                                                <a href="#" class="men-occasion-card">
+                                                    <div class="men-occasion-img-box">
+                                                        <img src="https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=240&auto=format&fit=crop&q=80" alt="Office">
                                                     </div>
-                                                    <i class="bi bi-arrow-right link-arrow"></i>
+                                                    <span class="men-occasion-label">Office</span>
                                                 </a>
-                                            </li>
-                                            <li>
-                                                <a href="#" class="mega-link-item">
-                                                    <div class="d-flex align-items-center gap-2">
-                                                        <span>Best Sellers</span>
-                                                        <span class="pill-badge pill-badge-hot">HOT</span>
-                                                    </div>
-                                                    <i class="bi bi-arrow-right link-arrow"></i>
-                                                </a>
-                                            </li>
-                                            <li><a href="#" class="mega-link-item"><span>Casual Wear</span><i class="bi bi-arrow-right link-arrow"></i></a></li>
-                                            <li><a href="#" class="mega-link-item"><span>Party Wear</span><i class="bi bi-arrow-right link-arrow"></i></a></li>
-                                            <li><a href="#" class="mega-link-item"><span>Sale</span><i class="bi bi-arrow-right link-arrow"></i></a></li>
-                                        </ul>
 
-                                        <a href="#" class="mini-promo-card">
-                                            <img src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=160&auto=format&fit=crop&q=80" alt="Up to 50% Off" class="mini-card-img">
-                                            <div class="mini-card-info">
-                                                <div class="mini-card-title">Up to 50% Off</div>
-                                                <div class="mini-card-sub">Limited time offer <i class="bi bi-arrow-right"></i></div>
+                                                <a href="#" class="men-occasion-card">
+                                                    <div class="men-occasion-img-box">
+                                                        <img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=240&auto=format&fit=crop&q=80" alt="Casual">
+                                                    </div>
+                                                    <span class="men-occasion-label">Casual</span>
+                                                </a>
+
+                                                <a href="#" class="men-occasion-card">
+                                                    <div class="men-occasion-img-box">
+                                                        <img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=240&auto=format&fit=crop&q=80" alt="Party">
+                                                    </div>
+                                                    <span class="men-occasion-label">Party</span>
+                                                </a>
+
+                                                <a href="#" class="men-occasion-card">
+                                                    <div class="men-occasion-img-box">
+                                                        <img src="https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=240&auto=format&fit=crop&q=80" alt="Sports">
+                                                    </div>
+                                                    <span class="men-occasion-label">Sports</span>
+                                                </a>
+
+                                                <a href="#" class="men-occasion-card">
+                                                    <div class="men-occasion-img-box">
+                                                        <img src="https://images.unsplash.com/photo-1617137984095-74e4e5e3613f?w=240&auto=format&fit=crop&q=80" alt="Ethnic">
+                                                    </div>
+                                                    <span class="men-occasion-label">Ethnic</span>
+                                                </a>
                                             </div>
-                                        </a>
+                                        </div>
                                     </div>
 
-                                    <!-- Column 5: Right Banner Showcase -->
-                                    <div class="mega-col mega-banner-col">
-                                        <div class="showcase-banner-card">
-                                            <img src="https://images.unsplash.com/photo-1617137984095-74e4e5e3613f?w=800&auto=format&fit=crop&q=80" alt="Upgrade Your Style" class="banner-model-img">
-                                            <div class="banner-overlay-gradient"></div>
-                                            <div class="banner-text-content">
-                                                <span class="banner-eyebrow">MEN'S COLLECTION</span>
-                                                <h3 class="banner-headline">Upgrade<br>Your Style</h3>
-                                                <p class="banner-desc">Trendy. Comfortable.<br>Always You.</p>
-                                                <a href="#" class="btn-banner-shop">
-                                                    Shop Now <i class="bi bi-arrow-right ms-1"></i>
+                                    <!-- 3. Right Promo Banner -->
+                                    <div class="men-mega-promo">
+                                        <div class="men-promo-banner">
+                                            <div class="men-promo-content">
+                                                <h3 class="men-promo-heading">Men's<br>Fashion</h3>
+                                                <p class="men-promo-sub">Up to</p>
+                                                <div class="men-promo-discount">60% Off</div>
+                                                <a href="#" class="men-promo-btn">
+                                                    Shop Now <i class="bi bi-chevron-right"></i>
                                                 </a>
                                             </div>
+                                            <img src="https://images.unsplash.com/photo-1617137968427-85924c800a22?w=600&auto=format&fit=crop&q=80" alt="Men's Fashion" class="men-promo-model">
                                         </div>
                                     </div>
 
                                 </div>
                             </div>
                         </li>
+
+                        <!-- WOMEN (MEGA MENU) -->
                         <li class="nav-item dropdown has-megamenu">
                             <a href="#" class="nav-link" id="womenDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 Women <i class="bi bi-chevron-down dropdown-icon"></i>
@@ -409,6 +543,8 @@
                                 </div>
                             </div>
                         </li>
+
+                        <!-- KIDS (MEGA MENU) -->
                         <li class="nav-item dropdown has-megamenu">
                             <a href="#" class="nav-link" id="kidsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 Kids <i class="bi bi-chevron-down dropdown-icon"></i>
@@ -589,41 +725,40 @@
                                 </div>
                             </div>
                         </li>
+
+                        <!-- OTHER CATEGORY ITEMS -->
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">Footwear <i class="bi bi-chevron-down dropdown-icon"></i></a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">Accessories <i class="bi bi-chevron-down dropdown-icon"></i></a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">Bags <i class="bi bi-chevron-down dropdown-icon"></i></a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">Watches <i class="bi bi-chevron-down dropdown-icon"></i></a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">Beauty <i class="bi bi-chevron-down dropdown-icon"></i></a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">Home &amp; Living <i class="bi bi-chevron-down dropdown-icon"></i></a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">Electronics <i class="bi bi-chevron-down dropdown-icon"></i></a>
+                        </li>
                         <li class="nav-item">
                             <a href="#" class="nav-link">New Arrivals</a>
                         </li>
                         <li class="nav-item">
-                            <a href="#" class="nav-link">Sale</a>
+                            <a href="#" class="nav-link tw-deals-link">Deals <span class="tw-fire-emoji">🔥</span></a>
                         </li>
                     </ul>
-
-                    <div class="header-right-group">
-                        <div class="search-box-wrapper">
-                            <div class="search-box">
-                                <input type="text" placeholder="Search for clothes, brands...">
-                                <i class="bi bi-search"></i>
-                            </div>
-                        </div>
-
-                        <div class="header-icons">
-                            <a href="{{ route('login') }}"
-                                class="icon-link"
-                                title="Profile">
-                                <i class="bi bi-person"></i>
-                            </a>
-                            <a href="#" class="icon-link" title="Wishlist">
-                                <i class="bi bi-heart"></i>
-                            </a>
-                            <a href="#" class="icon-link" title="Cart">
-                                <i class="bi bi-bag"></i>
-                                <span class="bag-badge">2</span>
-                            </a>
-                        </div>
-                    </div>
                 </div>
             </div>
+
         </div>
     </nav>
-    <!-- header end -->
 
 </header>

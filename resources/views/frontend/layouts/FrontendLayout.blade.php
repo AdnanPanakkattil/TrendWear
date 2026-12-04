@@ -25,8 +25,8 @@
         href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <!-- Page CSS -->
     <link rel="stylesheet" href="{{ asset('assets/page-css/header.css') }}?v={{ time() }}">
-    <link rel="stylesheet" href="{{ asset('assets/page-css/Home.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/page-css/footer.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/page-css/Home.css') }}?v={{ time() }}">
+    <link rel="stylesheet" href="{{ asset('assets/page-css/footer.css') }}?v={{ time() }}">
 
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
