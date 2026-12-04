@@ -4,6 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Modules\Settings\Models\Banner;
 use Tests\TestCase;
 
 class SettingsBannerTest extends TestCase
@@ -25,6 +28,86 @@ class SettingsBannerTest extends TestCase
 
         $response->assertOk()
             ->assertViewIs('settings::banner')
-            ->assertSee('Banner Settings');
+            ->assertSee('Banner Lists')
+            ->assertSee('Add Banner')
+            ->assertSee('Text English')
+            ->assertSee('Text Arabic')
+            ->assertSee('Banners_table');
+    }
+
+    public function test_banner_can_be_created_with_image(): void
+    {
+        Storage::fake('public');
+        $this->actingAs(User::factory()->create());
+
+        $file = UploadedFile::fake()->image('hero-banner.jpg', 1200, 400);
+
+        $response = $this->postJson(route('settings.banner.store'), [
+            'text_en' => 'New Season Arrivals',
+            'text_ar' => 'وصول الموسم الجديد',
+            'image' => $file,
+        ]);
+
+        $response->assertCreated()
+            ->assertJson(['success' => true]);
+
+        $banner = Banner::firstOrFail();
+
+        $this->assertSame('New Season Arrivals', $banner->text_en);
+        $this->assertSame('وصول الموسم الجديد', $banner->text_ar);
+        $this->assertSame(0, (int) $banner->is_delete);
+        $this->assertNotNull($banner->mediaFile);
+        Storage::disk('public')->assertExists($banner->mediaFile->path);
+    }
+
+    public function test_banner_requires_english_and_arabic_text(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $response = $this->postJson(route('settings.banner.store'), []);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['text_en', 'text_ar']);
+    }
+
+    public function test_banner_datatable_and_edit_update_delete_work(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $banner = Banner::create([
+            'text_en' => 'Summer Sale',
+            'text_ar' => 'تخفيضات الصيف',
+        ]);
+
+        $dataResponse = $this->getJson(route('settings.banner.data'));
+        $dataResponse->assertOk()
+            ->assertJsonFragment(['text_en' => 'Summer Sale']);
+
+        $editResponse = $this->getJson(route('settings.banner.edit', $banner->id));
+        $editResponse->assertOk()
+            ->assertJsonPath('data.text_en', 'Summer Sale')
+            ->assertJsonPath('data.text_ar', 'تخفيضات الصيف');
+
+        $updateResponse = $this->postJson(route('settings.banner.update', $banner->id), [
+            'text_en' => 'Winter Sale',
+            'text_ar' => 'تخفيضات الشتاء',
+        ]);
+        $updateResponse->assertOk()
+            ->assertJson(['success' => true]);
+
+        $this->assertDatabaseHas('banners', [
+            'id' => $banner->id,
+            'text_en' => 'Winter Sale',
+            'text_ar' => 'تخفيضات الشتاء',
+        ]);
+
+        $deleteResponse = $this->postJson(route('settings.banner.destroy', $banner->id));
+        $deleteResponse->assertOk()
+            ->assertJson(['success' => true]);
+
+        $this->assertDatabaseHas('banners', [
+            'id' => $banner->id,
+            'is_delete' => 1,
+        ]);
     }
 }
