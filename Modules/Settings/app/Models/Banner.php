@@ -9,6 +9,8 @@ class Banner extends Model
 {
     use HasMedia;
 
+    public const MAX_BANNERS = 6;
+
     /**
      * The attributes that are mass assignable.
      *

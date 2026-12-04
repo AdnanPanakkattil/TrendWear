@@ -5,12 +5,24 @@
     <div class="col-12">
 
         <div class="divhead d-flex justify-content-between align-items-center mb-4">
-            <div>
+            <div class="d-flex align-items-center gap-2">
                 <h5 class="mb-0">Banner Lists</h5>
+                <span id="bannerCountBadge"
+                      class="badge {{ $activeBannerCount >= $maxBanners ? 'bg-label-warning' : 'bg-label-primary' }}">
+                    {{ $activeBannerCount }} / {{ $maxBanners }}
+                </span>
             </div>
             <div id="add_new_banner_div">
-                <button type="button" class="btn btn-primary" data-bs-toggle="modal"
-                    data-bs-target="#bannerModal" aria-controls="bannerModal">
+                <button type="button"
+                    id="addBannerBtn"
+                    class="btn btn-primary"
+                    data-bs-toggle="modal"
+                    data-bs-target="#bannerModal"
+                    data-active-count="{{ $activeBannerCount }}"
+                    data-max-banners="{{ $maxBanners }}"
+                    aria-controls="bannerModal"
+                    @disabled($activeBannerCount >= $maxBanners)
+                    title="{{ $activeBannerCount >= $maxBanners ? 'Maximum '.$maxBanners.' banners allowed. Delete a banner to add a new one.' : 'Add Banner' }}">
                     <i class="ti ti-plus me-1"></i>
                     Add Banner
                 </button>

@@ -362,32 +362,71 @@
 
     <!-- 4. Promotional Banners Section (Dynamic from Settings Module) -->
     @if ($banners->isNotEmpty())
+        @php
+            $shouldAutoScrollBanners = $banners->count() > 3;
+            $bannerScrollDuration = max(18, $banners->count() * 6);
+        @endphp
         <section class="tw-promo-banners-section" aria-label="Featured Promotions">
             <div class="container-fluid px-2 px-md-3">
-                <div class="tw-promo-banners-grid">
-                    @foreach ($banners as $banner)
-                        <article @class([
-                            'tw-promo-banner-card',
-                            'tw-promo-banner-card--product' => $banner->is_wide_image,
-                        ])>
-                            <div class="tw-promo-banner-content">
-                                <h3 class="tw-promo-banner-title">{{ app()->getLocale() === 'ar' ? ($banner->text_ar ?: $banner->text_en) : $banner->text_en }}</h3>
-                                <a href="#banner-{{ $banner->id }}" class="tw-promo-banner-btn">
-                                    <span>Shop Now</span>
-                                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                                </a>
-                            </div>
+                <div @class([
+                    'tw-promo-banners-viewport',
+                    'is-marquee' => $shouldAutoScrollBanners,
+                ]) style="--tw-promo-duration: {{ $bannerScrollDuration }}s;">
+                    <div class="tw-promo-banners-marquee">
+                        <div class="tw-promo-banners-group">
+                            @foreach ($banners as $banner)
+                                <article @class([
+                                    'tw-promo-banner-card',
+                                    'tw-promo-banner-card--product' => $banner->is_wide_image,
+                                ])>
+                                    <div class="tw-promo-banner-content">
+                                        <h3 class="tw-promo-banner-title">{{ app()->getLocale() === 'ar' ? ($banner->text_ar ?: $banner->text_en) : $banner->text_en }}</h3>
+                                        <a href="#banner-{{ $banner->id }}" class="tw-promo-banner-btn">
+                                            <span>Shop Now</span>
+                                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                                        </a>
+                                    </div>
 
-                            @if ($banner->display_image_url)
-                                <div class="tw-promo-banner-media">
-                                    <img src="{{ $banner->display_image_url }}"
-                                         alt="{{ $banner->text_en }}"
-                                         class="tw-promo-banner-img"
-                                         loading="lazy">
-                                </div>
-                            @endif
-                        </article>
-                    @endforeach
+                                    @if ($banner->display_image_url)
+                                        <div class="tw-promo-banner-media">
+                                            <img src="{{ $banner->display_image_url }}"
+                                                 alt="{{ $banner->text_en }}"
+                                                 class="tw-promo-banner-img"
+                                                 loading="lazy">
+                                        </div>
+                                    @endif
+                                </article>
+                            @endforeach
+                        </div>
+
+                        @if ($shouldAutoScrollBanners)
+                            <div class="tw-promo-banners-group" aria-hidden="true">
+                                @foreach ($banners as $banner)
+                                    <article @class([
+                                        'tw-promo-banner-card',
+                                        'tw-promo-banner-card--product' => $banner->is_wide_image,
+                                    ])>
+                                        <div class="tw-promo-banner-content">
+                                            <h3 class="tw-promo-banner-title">{{ app()->getLocale() === 'ar' ? ($banner->text_ar ?: $banner->text_en) : $banner->text_en }}</h3>
+                                            <a href="#banner-{{ $banner->id }}" class="tw-promo-banner-btn" tabindex="-1">
+                                                <span>Shop Now</span>
+                                                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                                            </a>
+                                        </div>
+
+                                        @if ($banner->display_image_url)
+                                            <div class="tw-promo-banner-media">
+                                                <img src="{{ $banner->display_image_url }}"
+                                                     alt=""
+                                                     class="tw-promo-banner-img"
+                                                     loading="lazy">
+                                            </div>
+                                        @endif
+                                    </article>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
                 </div>
             </div>
         </section>

@@ -30,6 +30,7 @@ class HomeController extends Controller
             ->where('is_delete', 0)
             ->with('mediaFile:id,mediable_type,mediable_id,disk,path')
             ->orderBy('id')
+            ->limit(Banner::MAX_BANNERS)
             ->get(['id', 'text_en', 'text_ar'])
             ->map(function (Banner $banner): Banner {
                 $media = $banner->mediaFile;

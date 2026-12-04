@@ -2272,14 +2272,56 @@
     background: #ffffff;
 }
 
-.tw-promo-banners-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+.tw-promo-banners-viewport {
+    container-type: inline-size;
+    overflow: hidden;
+    width: 100%;
+    padding: 6px 0 14px;
+    margin: -6px 0 -14px;
+}
+
+.tw-promo-banners-marquee {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+}
+
+.tw-promo-banners-viewport:not(.is-marquee) .tw-promo-banners-marquee {
+    width: 100%;
+}
+
+.tw-promo-banners-viewport.is-marquee .tw-promo-banners-marquee {
+    animation: twPromoMarquee var(--tw-promo-duration, 30s) linear infinite;
+}
+
+.tw-promo-banners-viewport.is-marquee:hover .tw-promo-banners-marquee,
+.tw-promo-banners-viewport.is-marquee:focus-within .tw-promo-banners-marquee {
+    animation-play-state: paused;
+}
+
+.tw-promo-banners-group {
+    display: flex;
+    flex-wrap: nowrap;
     gap: 18px;
+    padding-right: 18px;
+    flex-shrink: 0;
+}
+
+.tw-promo-banners-viewport:not(.is-marquee) .tw-promo-banners-group {
+    width: 100%;
+    padding-right: 0;
+}
+
+.tw-promo-banners-viewport:not(.is-marquee) .tw-promo-banner-card {
+    flex: 1 1 0;
+    width: auto;
 }
 
 .tw-promo-banner-card {
     --tw-banner-accent: linear-gradient(155deg, #fff2e6 0%, #ffead5 100%);
+    flex: 0 0 auto;
+    width: calc((100cqw - 36px) / 3);
+    min-width: 0;
     position: relative;
     display: flex;
     align-items: center;
@@ -2290,6 +2332,34 @@
     overflow: hidden;
     box-shadow: 0 2px 10px rgba(15, 23, 42, 0.025);
     transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+@keyframes twPromoMarquee {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+    100% {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tw-promo-banners-viewport.is-marquee {
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .tw-promo-banners-viewport.is-marquee::-webkit-scrollbar {
+        display: none;
+    }
+
+    .tw-promo-banners-viewport.is-marquee .tw-promo-banners-marquee {
+        animation: none;
+    }
+
+    .tw-promo-banners-viewport.is-marquee .tw-promo-banners-group[aria-hidden="true"] {
+        display: none;
+    }
 }
 
 .tw-promo-banner-card:nth-child(3n + 1) {
@@ -2444,11 +2514,13 @@
 }
 
 @media (max-width: 1199.98px) {
-    .tw-promo-banners-grid {
+    .tw-promo-banners-group {
         gap: 14px;
+        padding-right: 14px;
     }
 
     .tw-promo-banner-card {
+        width: calc((100cqw - 28px) / 3);
         height: 150px;
     }
 
@@ -2468,8 +2540,16 @@
 }
 
 @media (max-width: 991.98px) {
-    .tw-promo-banners-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .tw-promo-banner-card {
+        width: calc((100cqw - 14px) / 2);
+    }
+
+    .tw-promo-banners-viewport:not(.is-marquee) .tw-promo-banners-group {
+        flex-wrap: wrap;
+    }
+
+    .tw-promo-banners-viewport:not(.is-marquee) .tw-promo-banner-card {
+        flex: 1 1 calc(50% - 7px);
     }
 }
 
@@ -2478,14 +2558,24 @@
         padding: 4px 0 24px;
     }
 
-    .tw-promo-banners-grid {
-        grid-template-columns: 1fr;
+    .tw-promo-banners-group {
         gap: 12px;
+        padding-right: 12px;
     }
 
     .tw-promo-banner-card {
+        width: 85cqw;
         height: 144px;
         border-radius: 14px;
+    }
+
+    .tw-promo-banners-viewport:not(.is-marquee) .tw-promo-banners-group {
+        flex-direction: column;
+    }
+
+    .tw-promo-banners-viewport:not(.is-marquee) .tw-promo-banner-card {
+        flex: 1 1 100%;
+        width: 100%;
     }
 
     .tw-promo-banner-content {

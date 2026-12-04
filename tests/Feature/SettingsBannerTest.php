@@ -137,11 +137,71 @@ class SettingsBannerTest extends TestCase
 
         $response->assertOk()
             ->assertSee('tw-promo-banners-section')
+            ->assertDontSee('is-marquee')
             ->assertSee("Men's Collection Up to 40% OFF")
             ->assertSee('Footwear Collection Up to 45% OFF')
             ->assertSee('tw-promo-banner-card--product')
             ->assertSee($activeBanner->mediaFile->url, false)
             ->assertSee($wideProductBanner->mediaFile->url, false)
             ->assertDontSee($deletedBanner->text_en);
+    }
+
+    public function test_cannot_store_more_than_six_active_banners(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        for ($index = 1; $index <= Banner::MAX_BANNERS; $index++) {
+            Banner::create([
+                'text_en' => 'Banner '.$index,
+                'text_ar' => 'بانر '.$index,
+            ]);
+        }
+
+        $response = $this->postJson(route('settings.banner.store'), [
+            'text_en' => 'Banner 7',
+            'text_ar' => 'بانر 7',
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJson([
+                'success' => false,
+                'message' => 'Maximum '.Banner::MAX_BANNERS.' banners can be stored.',
+            ]);
+
+        $this->assertSame(Banner::MAX_BANNERS, Banner::where('is_delete', 0)->count());
+    }
+
+    public function test_can_edit_at_limit_and_create_new_banner_after_deleting_one(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $banners = [];
+        for ($index = 1; $index <= Banner::MAX_BANNERS; $index++) {
+            $banners[] = Banner::create([
+                'text_en' => 'Banner '.$index,
+                'text_ar' => 'بانر '.$index,
+            ]);
+        }
+
+        $updateResponse = $this->postJson(route('settings.banner.update', $banners[0]->id), [
+            'text_en' => 'Updated Banner 1',
+            'text_ar' => 'تحديث بانر 1',
+        ]);
+
+        $updateResponse->assertOk()
+            ->assertJson(['success' => true]);
+
+        $this->postJson(route('settings.banner.destroy', $banners[0]->id))
+            ->assertOk();
+
+        $createResponse = $this->postJson(route('settings.banner.store'), [
+            'text_en' => 'Replacement Banner',
+            'text_ar' => 'بانر بديل',
+        ]);
+
+        $createResponse->assertCreated()
+            ->assertJson(['success' => true]);
+
+        $this->assertSame(Banner::MAX_BANNERS, Banner::where('is_delete', 0)->count());
     }
 }

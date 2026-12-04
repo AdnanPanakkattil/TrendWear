@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Modules\Settings\Http\Requests\BannerRequest;
 use Modules\Settings\Models\Banner;
 use Yajra\DataTables\Facades\DataTables;
@@ -17,7 +18,14 @@ class BannerController extends Controller
      */
     public function index(): View
     {
-        return view('settings::banner');
+        $activeBannerCount = Banner::query()
+            ->where('is_delete', 0)
+            ->count();
+
+        return view('settings::banner', [
+            'activeBannerCount' => $activeBannerCount,
+            'maxBanners' => Banner::MAX_BANNERS,
+        ]);
     }
 
     /**
@@ -25,6 +33,10 @@ class BannerController extends Controller
      */
     public function data(): JsonResponse
     {
+        $activeBannerCount = Banner::query()
+            ->where('is_delete', 0)
+            ->count();
+
         $query = Banner::query()
             ->with('mediaFile:id,mediable_type,mediable_id,disk,path')
             ->select(['id', 'text_en', 'text_ar', 'is_delete', 'created_at'])
@@ -37,6 +49,10 @@ class BannerController extends Controller
             ->addColumn('actions', function (Banner $banner): string {
                 return $this->actionButtons($banner->id, $banner->text_en);
             })
+            ->with([
+                'activeBannerCount' => $activeBannerCount,
+                'maxBanners' => Banner::MAX_BANNERS,
+            ])
             ->rawColumns(['image_preview', 'actions'])
             ->toJson();
     }
@@ -47,7 +63,26 @@ class BannerController extends Controller
     public function store(BannerRequest $request): JsonResponse
     {
         $validated = Arr::except($request->validated(), ['image']);
-        $banner = Banner::create($validated);
+
+        $banner = DB::transaction(function () use ($validated): ?Banner {
+            $activeCount = Banner::query()
+                ->where('is_delete', 0)
+                ->lockForUpdate()
+                ->count();
+
+            if ($activeCount >= Banner::MAX_BANNERS) {
+                return null;
+            }
+
+            return Banner::create($validated);
+        });
+
+        if ($banner === null) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Maximum '.Banner::MAX_BANNERS.' banners can be stored.',
+            ], 422);
+        }
 
         if ($request->hasFile('image')) {
             $banner->syncMediaFile($request->file('image'), 'banners');

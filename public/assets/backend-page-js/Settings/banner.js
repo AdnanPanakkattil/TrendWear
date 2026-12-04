@@ -5,6 +5,31 @@ $(document).ready(function () {
         },
     });
 
+    const addBannerBtn = $('#addBannerBtn');
+    const bannerCountBadge = $('#bannerCountBadge');
+
+    function updateBannerLimitState(activeCount, maxBanners) {
+        const count = Number(activeCount) || 0;
+        const limit = Number(maxBanners) || 6;
+        const limitReached = count >= limit;
+
+        addBannerBtn
+            .data('active-count', count)
+            .data('max-banners', limit)
+            .prop('disabled', limitReached)
+            .attr(
+                'title',
+                limitReached
+                    ? 'Maximum ' + limit + ' banners allowed. Delete a banner to add a new one.'
+                    : 'Add Banner'
+            );
+
+        bannerCountBadge
+            .text(count + ' / ' + limit)
+            .toggleClass('bg-label-warning', limitReached)
+            .toggleClass('bg-label-primary', !limitReached);
+    }
+
     const bannersTable = $('#Banners_table').DataTable({
         processing: true,
         serverSide: true,
@@ -19,6 +44,12 @@ $(document).ready(function () {
             { data: 'image_preview', name: 'image_preview', orderable: false, searchable: false, defaultContent: '-' },
             { data: 'actions', name: 'actions', orderable: false, searchable: false },
         ],
+    });
+
+    bannersTable.on('xhr.dt', function (e, settings, json) {
+        if (json && typeof json.activeBannerCount !== 'undefined') {
+            updateBannerLimitState(json.activeBannerCount, json.maxBanners);
+        }
     });
 
     const modalEl = document.getElementById('bannerModal');
@@ -195,7 +226,7 @@ $(document).ready(function () {
                     }
                 },
                 error: function (xhr) {
-                    if (xhr.status === 422) {
+                    if (xhr.status === 422 && xhr.responseJSON?.errors) {
                         const errors = xhr.responseJSON.errors;
                         $.each(errors, function (key, value) {
                             $('.' + key + '_error').text(value[0]);
