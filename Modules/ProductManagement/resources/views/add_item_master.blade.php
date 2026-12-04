@@ -682,7 +682,7 @@
                                             </div>
                                         </div>
 
-                                        <div class="d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center justify-content-between pb-2 border-bottom">
                                             <div>
                                                 <label class="form-check-label labez mb-0" for="new_arrival_product">New Arrival Product</label>
                                                 <div class="text-muted small" style="font-size: 11px;">Active / Inactive</div>
@@ -694,6 +694,21 @@
                                                     name="new_arrival_product"
                                                     value="1"
                                                     {{ old('new_arrival_product', $itemMaster->new_arrival_product ?? false) ? 'checked' : '' }}>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <div>
+                                                <label class="form-check-label labez mb-0" for="trending_product">Trending Products</label>
+                                                <div class="text-muted small" style="font-size: 11px;">Active / Inactive</div>
+                                            </div>
+                                            <div class="form-check form-switch m-0">
+                                                <input class="form-check-input"
+                                                    type="checkbox"
+                                                    id="trending_product"
+                                                    name="trending_product"
+                                                    value="1"
+                                                    {{ old('trending_product', $itemMaster->trending_product ?? false) ? 'checked' : '' }}>
                                             </div>
                                         </div>
                                     </div>

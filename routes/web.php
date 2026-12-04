@@ -7,6 +7,7 @@ use App\Http\Controllers\ThemeSettingsController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('index');
+Route::get('/trending-products', [HomeController::class, 'trendingProducts'])->name('trending.products');
 
 // Guest authentication routes
 Route::middleware('guest')->group(function () {

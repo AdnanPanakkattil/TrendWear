@@ -626,4 +626,55 @@ class ItemMasterTest extends TestCase
         $catResp->assertOk()
             ->assertJson(['success' => true, 'category_type' => 'clothing']);
     }
+
+    public function test_item_master_saves_trending_product_toggle_as_one_or_zero(): void
+    {
+        $category = Category::create([
+            'name_en' => 'Men',
+            'name_ar' => 'رجال',
+        ]);
+
+        $subCategory = SubCategory::create([
+            'category_id' => $category->id,
+            'name_en' => 'T-Shirts',
+            'name_ar' => 'تيشيرتات',
+        ]);
+
+        $createResponse = $this->postJson('/item_master/store', [
+            'itemName_en' => 'Trending Polo Tee',
+            'itemName_ar' => 'بولو ترند',
+            'category_id' => $category->id,
+            'sub_category_id' => $subCategory->id,
+            'itemDescription' => 'Trending polo description',
+            'itemDescriptionAr' => 'وصف بولو ترند',
+            'trending_product' => 1,
+        ]);
+
+        $createResponse->assertCreated()
+            ->assertJson(['success' => true]);
+
+        $item = ItemMaster::where('name_en', 'Trending Polo Tee')->firstOrFail();
+
+        $this->assertDatabaseHas('item_masters', [
+            'id' => $item->id,
+            'trending_product' => 1,
+        ]);
+
+        $updateResponse = $this->postJson('/item_master/update/'.$item->id, [
+            'itemName_en' => 'Trending Polo Tee',
+            'itemName_ar' => 'بولو ترند',
+            'category_id' => $category->id,
+            'sub_category_id' => $subCategory->id,
+            'itemDescription' => 'Trending polo description',
+            'itemDescriptionAr' => 'وصف بولو ترند',
+        ]);
+
+        $updateResponse->assertOk()
+            ->assertJson(['success' => true]);
+
+        $this->assertDatabaseHas('item_masters', [
+            'id' => $item->id,
+            'trending_product' => 0,
+        ]);
+    }
 }

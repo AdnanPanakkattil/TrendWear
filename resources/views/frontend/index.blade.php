@@ -333,10 +333,6 @@
                         <span class="categories-yellow-dash" aria-hidden="true"></span>
                     </div>
 
-                    <a href="#all-categories" class="categories-view-all">
-                        <span>View All Categories</span>
-                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                    </a>
                 </div>
 
                 <!-- Dynamic Backend Category Cards Grid -->
@@ -430,6 +426,215 @@
                 </div>
             </div>
         </section>
+    @endif
+
+
+    
+
+    <!-- 5. Trending Products Section (Dynamic: trending_product = 1 & featured_product = 1) -->
+    @if ($trendingProducts->isNotEmpty())
+        <section class="tw-tp-section" id="trending-products" aria-label="Trending Products" data-tp-section>
+            <div class="container-fluid px-2 px-md-3">
+
+                <!-- Header Row -->
+                <div class="tw-tp-header">
+                    <div class="tw-tp-title-wrap">
+                        <h2 class="tw-tp-title">Trending Products</h2>
+                        <span class="tw-tp-yellow-dash" aria-hidden="true"></span>
+                    </div>
+
+                    <div class="tw-tp-controls">
+                        <a href="{{ route('trending.products') }}" class="tw-tp-view-all">
+                            <span>View All Products</span>
+                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                        </a>
+
+                        @if ($trendingProducts->count() > 1)
+                            <div class="tw-tp-nav-group d-none" data-tp-nav-group>
+                                <button type="button"
+                                        class="tw-tp-nav-btn"
+                                        data-tp-prev
+                                        aria-label="Previous products">
+                                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                                </button>
+                                <button type="button"
+                                        class="tw-tp-nav-btn"
+                                        data-tp-next
+                                        aria-label="Next products">
+                                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- Products Horizontal Track -->
+                <div class="tw-tp-track" data-tp-track>
+                    <div class="tw-tp-grid" data-tp-grid>
+                        @foreach ($trendingProducts as $product)
+                            @php
+                                $productName = app()->getLocale() === 'ar'
+                                    ? ($product->name_ar ?: $product->name_en)
+                                    : $product->name_en;
+                            @endphp
+                            <article class="tw-tp-card" data-tp-card>
+                                <div class="tw-tp-media">
+                                    @if ($product->discount_percent)
+                                        <span class="tw-tp-discount-badge">-{{ $product->discount_percent }}%</span>
+                                    @endif
+
+                                    <button type="button"
+                                            class="tw-tp-wishlist-btn"
+                                            data-tp-wishlist
+                                            aria-label="Add {{ $productName }} to wishlist"
+                                            aria-pressed="false">
+                                        <i class="bi bi-heart" aria-hidden="true"></i>
+                                    </button>
+
+                                    <a href="#product-{{ $product->slug ?: $product->id }}" class="tw-tp-img-link" aria-label="{{ $productName }}">
+                                        @if ($product->display_image_url)
+                                            <img src="{{ $product->display_image_url }}"
+                                                 alt="{{ $productName }}"
+                                                 class="tw-tp-img"
+                                                 loading="lazy">
+                                        @else
+                                            <div class="tw-tp-img-placeholder" aria-hidden="true">
+                                                <i class="bi bi-bag"></i>
+                                            </div>
+                                        @endif
+                                    </a>
+                                </div>
+
+                                <div class="tw-tp-body">
+                                    <h3 class="tw-tp-name" title="{{ $productName }}">
+                                        <a href="#product-{{ $product->slug ?: $product->id }}">{{ $productName }}</a>
+                                    </h3>
+
+                                    <div class="tw-tp-rating">
+                                        <i class="fa-solid fa-star" aria-hidden="true"></i>
+                                        <span class="tw-tp-rating-text">{{ $product->meta_label }}</span>
+                                    </div>
+
+                                    <div class="tw-tp-price-row">
+                                        <span class="tw-tp-price">{{ $product->formatted_display_price }}</span>
+                                        @if ($product->formatted_compare_price)
+                                            <span class="tw-tp-old-price">{{ $product->formatted_compare_price }}</span>
+                                        @endif
+                                    </div>
+
+                                    <button type="button"
+                                            class="tw-tp-cart-btn"
+                                            data-tp-add-cart
+                                            data-product-id="{{ $product->id }}">
+                                        <i class="bi bi-cart3" aria-hidden="true"></i>
+                                        <span>Add to Cart</span>
+                                    </button>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const section = document.querySelector('[data-tp-section]');
+                if (!section) return;
+
+                const track = section.querySelector('[data-tp-track]');
+                const grid = section.querySelector('[data-tp-grid]');
+                const navGroup = section.querySelector('[data-tp-nav-group]');
+                const prevBtn = section.querySelector('[data-tp-prev]');
+                const nextBtn = section.querySelector('[data-tp-next]');
+
+                const updateNavState = function () {
+                    if (!track || !prevBtn || !nextBtn) return;
+                    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+                    const hasOverflow = maxScroll > 4;
+
+                    if (navGroup) {
+                        navGroup.classList.toggle('d-none', !hasOverflow);
+                    }
+
+                    prevBtn.disabled = !hasOverflow || track.scrollLeft <= 4;
+                    nextBtn.disabled = !hasOverflow || track.scrollLeft >= maxScroll - 4;
+                };
+
+                const scrollByCard = function (direction) {
+                    if (!track || !grid) return;
+                    const firstCard = track.querySelector('[data-tp-card]');
+                    const gap = parseFloat(window.getComputedStyle(grid).columnGap || '16');
+                    const step = firstCard ? firstCard.getBoundingClientRect().width + gap : track.clientWidth * 0.75;
+
+                    track.scrollBy({
+                        left: direction * step,
+                        behavior: 'smooth',
+                    });
+                };
+
+                if (prevBtn) {
+                    prevBtn.addEventListener('click', function () {
+                        scrollByCard(-1);
+                    });
+                }
+
+                if (nextBtn) {
+                    nextBtn.addEventListener('click', function () {
+                        scrollByCard(1);
+                    });
+                }
+
+                if (track) {
+                    track.addEventListener('scroll', updateNavState, { passive: true });
+                }
+
+                window.addEventListener('resize', updateNavState, { passive: true });
+                updateNavState();
+
+                section.querySelectorAll('[data-tp-wishlist]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        const isActive = btn.classList.toggle('is-active');
+                        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                        const icon = btn.querySelector('i');
+                        if (icon) {
+                            icon.classList.toggle('bi-heart', !isActive);
+                            icon.classList.toggle('bi-heart-fill', isActive);
+                        }
+                    });
+                });
+
+                section.querySelectorAll('[data-tp-add-cart]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        const label = btn.querySelector('span');
+                        const icon = btn.querySelector('i');
+                        const cartBadge = document.querySelector('.tw-cart-badge');
+
+                        if (cartBadge) {
+                            const currentCount = parseInt(cartBadge.textContent || '0', 10) || 0;
+                            cartBadge.textContent = String(currentCount + 1);
+                        }
+
+                        btn.classList.add('is-added');
+                        if (label) label.textContent = 'Added';
+                        if (icon) {
+                            icon.classList.remove('bi-cart3');
+                            icon.classList.add('bi-check2');
+                        }
+
+                        window.setTimeout(function () {
+                            btn.classList.remove('is-added');
+                            if (label) label.textContent = 'Add to Cart';
+                            if (icon) {
+                                icon.classList.remove('bi-check2');
+                                icon.classList.add('bi-cart3');
+                            }
+                        }, 1200);
+                    });
+                });
+            });
+        </script>
     @endif
 </div>
 

@@ -2599,3 +2599,1587 @@
         right: 12px;
     }
 }
+
+/* =========================================
+   TRENDING PRODUCTS SECTION (PRODUCT MANAGEMENT)
+========================================= */
+
+.tw-tp-section {
+    padding: 8px 0 42px;
+    background: #ffffff;
+}
+
+.tw-tp-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.tw-tp-title-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.tw-tp-title {
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: clamp(20px, 1.75vw, 24px);
+    font-weight: 800;
+    color: #0b132b;
+    letter-spacing: -0.3px;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.tw-tp-yellow-dash {
+    display: inline-block;
+    width: 30px;
+    height: 3px;
+    border-radius: 999px;
+    background: #ffd41d;
+    flex-shrink: 0;
+}
+
+.tw-tp-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.tw-tp-view-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0b132b;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.2s ease;
+}
+
+.tw-tp-view-all i {
+    font-size: 14px;
+    transition: transform 0.2s ease;
+}
+
+.tw-tp-view-all:hover {
+    color: #eab308;
+}
+
+.tw-tp-view-all:hover i {
+    transform: translateX(3px);
+}
+
+.tw-tp-page {
+    background: #ffffff;
+    min-height: 60vh;
+}
+
+.tw-tp-page-section {
+    padding: 24px 0 56px;
+}
+
+.tw-tp-breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12.5px;
+    color: #64748b;
+    margin-bottom: 14px;
+}
+
+.tw-tp-breadcrumb a {
+    color: #0b132b;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.tw-tp-breadcrumb a:hover {
+    color: #eab308;
+}
+
+.tw-tp-breadcrumb i {
+    font-size: 10px;
+    color: #94a3b8;
+}
+
+.tw-tp-page-header {
+    margin-bottom: 24px;
+}
+
+.tw-tp-count-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #f3f5f8;
+    color: #475569;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.tw-tp-page-grid {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.tw-tp-page-card {
+    flex: initial;
+    width: 100%;
+}
+
+.tw-tp-empty-page {
+    flex-direction: column;
+    padding: 52px 20px;
+    gap: 12px;
+}
+
+.tw-tp-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ffd41d;
+    color: #0b132b;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 18px;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+.tw-tp-back-btn:hover {
+    background: #f5c400;
+    color: #0b132b;
+}
+
+.tw-tp-tabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tw-tp-tab {
+    border: 0;
+    background: #f3f5f8;
+    color: #1e293b;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 16px;
+    border-radius: 999px;
+    line-height: 1.2;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.tw-tp-tab:hover {
+    background: #e8edf3;
+    color: #0b132b;
+}
+
+.tw-tp-tab.active {
+    background: #ffd41d;
+    color: #0b132b;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(255, 212, 29, 0.28);
+}
+
+.tw-tp-nav-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.tw-tp-nav-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #0b132b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.tw-tp-nav-btn:hover:not(:disabled) {
+    background: #0b132b;
+    border-color: #0b132b;
+    color: #ffffff;
+}
+
+.tw-tp-nav-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.tw-tp-track {
+    overflow-x: auto;
+    overflow-y: visible;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding: 6px 2px 14px;
+    margin: -6px -2px -14px;
+}
+
+.tw-tp-track::-webkit-scrollbar {
+    display: none;
+}
+
+.tw-tp-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 12px;
+}
+
+.tw-tp-card {
+    flex: 0 0 calc((100% - 108px) / 10);
+    min-width: 0;
+    scroll-snap-align: start;
+    background: #ffffff;
+    border: 1px solid #e8ecf2;
+    border-radius: 14px;
+    padding: 9px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
+    transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+}
+
+.tw-tp-card:hover {
+    transform: translateY(-4px);
+    border-color: #d7e0ea;
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+}
+
+.tw-tp-media {
+    position: relative;
+    width: 100%;
+    height: 128px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+.tw-tp-discount-badge {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    z-index: 2;
+    background: #e11d48;
+    color: #ffffff;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 999px;
+    line-height: 1;
+    letter-spacing: 0.1px;
+}
+
+.tw-tp-wishlist-btn {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 2;
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    color: #1e293b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    cursor: pointer;
+    transition: color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+}
+
+.tw-tp-wishlist-btn:hover {
+    color: #e11d48;
+    transform: scale(1.08);
+}
+
+.tw-tp-wishlist-btn.is-active {
+    color: #e11d48;
+}
+
+.tw-tp-img-link {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    padding: 2px;
+}
+
+.tw-tp-img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 8px;
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.tw-tp-card:hover .tw-tp-img {
+    transform: scale(1.04);
+}
+
+.tw-tp-img-placeholder {
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+}
+
+.tw-tp-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.tw-tp-name {
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #0b132b;
+    margin: 0 0 3px;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tw-tp-name a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.tw-tp-name a:hover {
+    color: #1d4ed8;
+}
+
+.tw-tp-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 5px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 11px;
+    color: #64748b;
+    min-height: 16px;
+}
+
+.tw-tp-rating i {
+    color: #facc15;
+    font-size: 11px;
+}
+
+.tw-tp-rating-text {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tw-tp-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 9px;
+}
+
+.tw-tp-price {
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #0b132b;
+    line-height: 1.1;
+}
+
+.tw-tp-old-price {
+    font-family: 'Poppins', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    color: #94a3b8;
+    text-decoration: line-through;
+    line-height: 1.1;
+}
+
+.tw-tp-cart-btn {
+    margin-top: auto;
+    width: 100%;
+    border: 0;
+    background: #ffd41d;
+    color: #0b132b;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 7px 10px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tw-tp-cart-btn i {
+    font-size: 13px;
+    line-height: 1;
+}
+
+.tw-tp-cart-btn:hover {
+    background: #f5c400;
+    box-shadow: 0 4px 10px rgba(245, 196, 0, 0.3);
+}
+
+.tw-tp-cart-btn.is-added {
+    background: #16a34a;
+    color: #ffffff;
+}
+
+.tw-tp-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 36px 20px;
+    border: 1px dashed #dbe3ee;
+    border-radius: 16px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+@media (max-width: 1599.98px) {
+    .tw-tp-card {
+        flex: 0 0 calc((100% - 84px) / 8);
+    }
+
+    .tw-tp-page-grid {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1199.98px) {
+    .tw-tp-grid {
+        gap: 12px;
+    }
+
+    .tw-tp-card {
+        flex: 0 0 calc((100% - 60px) / 6);
+    }
+
+    .tw-tp-page-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 12px;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .tw-tp-header {
+        align-items: center;
+    }
+
+    .tw-tp-page-header {
+        align-items: flex-start;
+    }
+
+    .tw-tp-grid {
+        gap: 10px;
+    }
+
+    .tw-tp-card {
+        flex: 0 0 calc((100% - 40px) / 5);
+    }
+
+    .tw-tp-page-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .tw-tp-card {
+        flex: 0 0 calc((100% - 30px) / 4);
+    }
+
+    .tw-tp-page-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .tw-tp-section {
+        padding: 4px 0 30px;
+    }
+
+    .tw-tp-page-section {
+        padding: 16px 0 40px;
+    }
+
+    .tw-tp-tabs {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        scrollbar-width: none;
+        max-width: 100%;
+    }
+
+    .tw-tp-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .tw-tp-tab {
+        font-size: 12px;
+        padding: 6px 13px;
+    }
+
+    .tw-tp-grid {
+        gap: 10px;
+    }
+
+    .tw-tp-card {
+        flex: 0 0 calc((100% - 20px) / 3);
+        padding: 8px 8px 10px;
+        border-radius: 12px;
+    }
+
+    .tw-tp-page-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .tw-tp-page-card {
+        flex: initial;
+        width: 100%;
+    }
+
+    .tw-tp-media {
+        height: 112px;
+        margin-bottom: 8px;
+    }
+
+    .tw-tp-name {
+        font-size: 12px;
+    }
+
+    .tw-tp-price {
+        font-size: 13.5px;
+    }
+
+    .tw-tp-cart-btn {
+        font-size: 11px;
+        padding: 7px 8px;
+    }
+}
+
+@media (max-width: 419.98px) {
+    .tw-tp-card {
+        flex: 0 0 calc((100% - 10px) / 2);
+    }
+
+    .tw-tp-page-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* =========================================
+   TRENDING PRODUCTS CATALOG PAGE (/trending-products)
+========================================= */
+
+.tw-tpc-page {
+    background: #ffffff;
+    min-height: 70vh;
+}
+
+.tw-tpc-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(112deg, #0b132b 0%, #131e36 52%, #1a2640 100%);
+    min-height: 156px;
+    display: flex;
+    align-items: center;
+}
+
+.tw-tpc-hero-bg {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 48%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 42%;
+    z-index: 0;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.85) 26%, #000000 50%);
+    mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.85) 26%, #000000 50%);
+}
+
+.tw-tpc-hero-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        90deg,
+        rgba(11, 19, 43, 0.96) 0%,
+        rgba(11, 19, 43, 0.85) 48%,
+        rgba(11, 19, 43, 0.25) 72%,
+        rgba(11, 19, 43, 0.08) 100%
+    );
+    z-index: 1;
+    pointer-events: none;
+}
+
+.tw-tpc-hero-inner {
+    position: relative;
+    z-index: 2;
+    padding-top: 26px;
+    padding-bottom: 28px;
+}
+
+.tw-tpc-breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12.5px;
+    color: #cbd5e1;
+    margin-bottom: 10px;
+}
+
+.tw-tpc-breadcrumb a {
+    color: #ffffff;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.tw-tpc-breadcrumb a:hover {
+    color: #ffd41d;
+}
+
+.tw-tpc-breadcrumb i {
+    font-size: 10px;
+    color: #94a3b8;
+}
+
+.tw-tpc-hero-title-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 6px;
+}
+
+.tw-tpc-hero-title {
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: clamp(26px, 2.4vw, 34px);
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.4px;
+    margin: 0;
+    line-height: 1.15;
+}
+
+.tw-tpc-hero-dash {
+    display: inline-block;
+    width: 36px;
+    height: 3px;
+    border-radius: 999px;
+    background: #ffd41d;
+    flex-shrink: 0;
+}
+
+.tw-tpc-hero-subtitle {
+    font-family: 'Poppins', sans-serif;
+    font-size: 13.5px;
+    color: #cbd5e1;
+    margin: 0;
+}
+
+/* Main 2-Column Body */
+.tw-tpc-body {
+    padding: 26px 0 54px;
+    background: #ffffff;
+}
+
+.tw-tpc-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+/* Left Sidebar Filters */
+.tw-tpc-sidebar {
+    width: 248px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 90px;
+}
+
+.tw-tpc-filter-card {
+    background: #ffffff;
+    border: 1px solid #e6ebf2;
+    border-radius: 16px;
+    padding: 16px 18px 10px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.025);
+}
+
+.tw-tpc-filter-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #edf1f6;
+    margin-bottom: 4px;
+}
+
+.tw-tpc-filter-head-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #0b132b;
+}
+
+.tw-tpc-filter-head-left i {
+    font-size: 15px;
+}
+
+.tw-tpc-filter-head-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tw-tpc-clear-btn {
+    border: 0;
+    background: transparent;
+    color: #eab308;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 0;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.tw-tpc-clear-btn:hover {
+    color: #ca8a04;
+}
+
+.tw-tpc-close-drawer {
+    border: 0;
+    background: #f3f5f8;
+    color: #0b132b;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.tw-tpc-filter-group {
+    border-bottom: 1px solid #edf1f6;
+    padding: 13px 0;
+}
+
+.tw-tpc-filter-group:last-child {
+    border-bottom: 0;
+    padding-bottom: 6px;
+}
+
+.tw-tpc-group-toggle {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0b132b;
+    cursor: pointer;
+}
+
+.tw-tpc-group-toggle i {
+    font-size: 12px;
+    color: #475569;
+}
+
+.tw-tpc-group-body {
+    display: none;
+    padding-top: 12px;
+}
+
+.tw-tpc-filter-group.is-open .tw-tpc-group-body {
+    display: block;
+}
+
+.tw-tpc-check-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.tw-tpc-check-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    margin: 0;
+}
+
+.tw-tpc-check-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.tw-tpc-checkbox {
+    width: 15px;
+    height: 15px;
+    accent-color: #eab308;
+    border-radius: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.tw-tpc-check-label {
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    color: #334155;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tw-tpc-check-item:hover .tw-tpc-check-label {
+    color: #0b132b;
+}
+
+.tw-tpc-check-count {
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    color: #94a3b8;
+    flex-shrink: 0;
+}
+
+.tw-tpc-view-more-btn {
+    margin-top: 10px;
+    border: 0;
+    background: transparent;
+    color: #eab308;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 0;
+    cursor: pointer;
+}
+
+.tw-tpc-view-more-btn:hover {
+    color: #ca8a04;
+}
+
+/* Dual Range Price Slider */
+.tw-tpc-range-wrap {
+    position: relative;
+    height: 22px;
+    margin: 4px 0 14px;
+    display: flex;
+    align-items: center;
+}
+
+.tw-tpc-range-track {
+    position: relative;
+    width: 100%;
+    height: 5px;
+    background: #e5e7eb;
+    border-radius: 999px;
+}
+
+.tw-tpc-range-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: #ffd41d;
+    border-radius: 999px;
+}
+
+.tw-tpc-range-input {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    margin: 0;
+    background: transparent;
+    pointer-events: none;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.tw-tpc-range-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2.5px solid #ffd41d;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.tw-tpc-range-input::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2.5px solid #ffd41d;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.tw-tpc-price-inputs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tw-tpc-price-box {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    border: 1px solid #dde3ec;
+    border-radius: 8px;
+    padding: 5px 8px;
+    background: #ffffff;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #0b132b;
+}
+
+.tw-tpc-price-box input {
+    width: 100%;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #0b132b;
+    min-width: 0;
+}
+
+.tw-tpc-price-sep {
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+/* Right Main Column */
+.tw-tpc-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.tw-tpc-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.tw-tpc-toolbar-title-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 3px;
+}
+
+.tw-tpc-toolbar-title {
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: clamp(19px, 1.55vw, 22px);
+    font-weight: 800;
+    color: #0b132b;
+    letter-spacing: -0.3px;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.tw-tpc-toolbar-dash {
+    display: inline-block;
+    width: 30px;
+    height: 3px;
+    border-radius: 999px;
+    background: #ffd41d;
+}
+
+.tw-tpc-found-text {
+    font-family: 'Poppins', sans-serif;
+    font-size: 12.5px;
+    color: #64748b;
+    margin: 0;
+}
+
+.tw-tpc-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.tw-tpc-mobile-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #dde3ec;
+    background: #ffffff;
+    color: #0b132b;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.tw-tpc-sort-dropdown {
+    position: relative;
+}
+
+.tw-tpc-sort-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 7px 14px;
+    background: #ffffff;
+    cursor: pointer;
+    min-width: 204px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.tw-tpc-sort-trigger:hover {
+    border-color: #facc15;
+    background: #fffdf5;
+}
+
+.tw-tpc-sort-dropdown.is-open .tw-tpc-sort-trigger {
+    border-color: #ffd41d;
+    box-shadow: 0 0 0 3px rgba(255, 212, 29, 0.22);
+}
+
+.tw-tpc-sort-label {
+    font-family: 'Poppins', sans-serif;
+    font-size: 12.5px;
+    color: #64748b;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.tw-tpc-sort-current {
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0b132b;
+    white-space: nowrap;
+}
+
+.tw-tpc-sort-chevron {
+    margin-left: auto;
+    font-size: 12px;
+    color: #0b132b;
+    transition: transform 0.2s ease;
+}
+
+.tw-tpc-sort-dropdown.is-open .tw-tpc-sort-chevron {
+    transform: rotate(180deg);
+}
+
+.tw-tpc-sort-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 100%;
+    width: max-content;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    background: #ffffff;
+    border: 1px solid #e6ebf2;
+    border-radius: 14px;
+    box-shadow: 0 14px 32px rgba(11, 19, 43, 0.14);
+    z-index: 30;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+}
+
+.tw-tpc-sort-dropdown.is-open .tw-tpc-sort-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.tw-tpc-sort-option {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: #0b132b;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease;
+}
+
+.tw-tpc-sort-option i {
+    font-size: 14px;
+    opacity: 0;
+    color: #0b132b;
+    transition: opacity 0.16s ease;
+}
+
+.tw-tpc-sort-option:hover {
+    background: #fff8db;
+    color: #0b132b;
+}
+
+.tw-tpc-sort-option.is-active {
+    background: #ffd41d;
+    color: #0b132b;
+    font-weight: 700;
+}
+
+.tw-tpc-sort-option.is-active i {
+    opacity: 1;
+}
+
+.tw-tpc-view-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.tw-tpc-view-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #475569;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.tw-tpc-view-btn.is-active {
+    background: #ffd41d;
+    border-color: #ffd41d;
+    color: #0b132b;
+}
+
+.tw-tpc-view-btn:hover:not(.is-active) {
+    border-color: #cbd5e1;
+    color: #0b132b;
+}
+
+/* Catalog Product Grid */
+.tw-tpc-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.tw-tpc-card {
+    background: #ffffff;
+    border: 1px solid #e8ecf2;
+    border-radius: 14px;
+    padding: 10px 11px 12px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.tw-tpc-card:hover {
+    transform: translateY(-4px);
+    border-color: #d7e0ea;
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+}
+
+.tw-tpc-media {
+    position: relative;
+    width: 100%;
+    height: 152px;
+    background: #f5f6f8;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+.tw-tpc-discount-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 2;
+    background: #e11d48;
+    color: #ffffff;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    line-height: 1.1;
+}
+
+.tw-tpc-wishlist-btn {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    z-index: 2;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: #1e293b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13.5px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.tw-tpc-wishlist-btn:hover,
+.tw-tpc-wishlist-btn.is-active {
+    color: #e11d48;
+    transform: scale(1.06);
+}
+
+.tw-tpc-img-link {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    text-decoration: none;
+}
+
+.tw-tpc-img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 6px;
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.tw-tpc-card:hover .tw-tpc-img {
+    transform: scale(1.05);
+}
+
+.tw-tpc-img-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    font-size: 30px;
+}
+
+.tw-tpc-card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.tw-tpc-name {
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0b132b;
+    line-height: 1.32;
+    margin: 0 0 5px;
+    min-height: 34px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.tw-tpc-name a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.tw-tpc-name a:hover {
+    color: #1d4ed8;
+}
+
+.tw-tpc-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 6px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 11.5px;
+    color: #64748b;
+}
+
+.tw-tpc-rating i {
+    color: #facc15;
+    font-size: 11.5px;
+}
+
+.tw-tpc-rating-text {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tw-tpc-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    margin-bottom: 10px;
+}
+
+.tw-tpc-price {
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #0b132b;
+    line-height: 1.1;
+}
+
+.tw-tpc-old-price {
+    font-family: 'Poppins', sans-serif;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #94a3b8;
+    text-decoration: line-through;
+    line-height: 1.1;
+}
+
+.tw-tpc-cart-btn {
+    margin-top: auto;
+    width: 100%;
+    border: 0;
+    background: #ffd41d;
+    color: #0b132b;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tw-tpc-cart-btn i {
+    font-size: 13.5px;
+}
+
+.tw-tpc-cart-btn:hover {
+    background: #f5c400;
+    box-shadow: 0 4px 10px rgba(245, 196, 0, 0.28);
+}
+
+.tw-tpc-cart-btn.is-added {
+    background: #16a34a;
+    color: #ffffff;
+}
+
+/* List View Mode */
+.tw-tpc-grid.is-list-view {
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+.tw-tpc-grid.is-list-view .tw-tpc-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 18px;
+    padding: 12px 16px;
+}
+
+.tw-tpc-grid.is-list-view .tw-tpc-media {
+    width: 148px;
+    height: 128px;
+    flex-shrink: 0;
+    margin-bottom: 0;
+}
+
+.tw-tpc-grid.is-list-view .tw-tpc-name {
+    font-size: 15px;
+    min-height: 0;
+}
+
+.tw-tpc-grid.is-list-view .tw-tpc-cart-btn {
+    width: auto;
+    align-self: flex-start;
+    padding: 8px 22px;
+}
+
+.tw-tpc-backdrop {
+    display: none;
+}
+
+@media (max-width: 1499.98px) {
+    .tw-tpc-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1299.98px) {
+    .tw-tpc-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 991.98px) {
+    .tw-tpc-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 290px;
+        max-width: 85vw;
+        z-index: 1055;
+        background: #ffffff;
+        padding: 16px;
+        overflow-y: auto;
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+        box-shadow: 8px 0 28px rgba(15, 23, 42, 0.16);
+    }
+
+    .tw-tpc-sidebar.is-open {
+        transform: translateX(0);
+    }
+
+    .tw-tpc-sidebar .tw-tpc-filter-card {
+        border: 0;
+        box-shadow: none;
+        padding: 0;
+    }
+
+    .tw-tpc-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 1050;
+    }
+
+    .tw-tpc-backdrop.is-open {
+        display: block;
+    }
+
+    .tw-tpc-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .tw-tpc-hero {
+        min-height: 132px;
+    }
+
+    .tw-tpc-body {
+        padding: 18px 0 40px;
+    }
+
+    .tw-tpc-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .tw-tpc-media {
+        height: 132px;
+    }
+
+    .tw-tpc-grid.is-list-view .tw-tpc-media {
+        width: 112px;
+        height: 108px;
+    }
+}
