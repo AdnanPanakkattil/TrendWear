@@ -35,7 +35,7 @@
 }
 
 /* =========================================
-   1. HERO CAROUSEL STYLES (IMAGE-ONLY SLIDER)
+   1. HERO BANNER CAROUSEL SECTION
 ========================================= */
 
 .hero-carousel-section {
@@ -45,151 +45,544 @@
     background: #ffffff;
 }
 
-.hero-image-carousel {
+.tw-hero-carousel {
     position: relative;
     width: 100%;
+    border-radius: 0;
     overflow: hidden;
+    background: #0b1625;
 }
 
-.hero-image-carousel .carousel-inner,
-.hero-image-carousel .carousel-item {
+.tw-hero-carousel .carousel-inner,
+.tw-hero-carousel .carousel-item {
     width: 100%;
-    height: clamp(340px, 37vw, 560px);
+    height: clamp(310px, 29.5vw, 450px);
     overflow: hidden;
 }
 
-.hero-banner-link {
-    display: block;
+.tw-hero-slide {
+    position: relative;
     width: 100%;
     height: 100%;
-    text-decoration: none;
+    background: #0b1625;
 }
 
-.hero-banner-img {
+.tw-hero-bg-img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: top center;
+    object-position: center 15%;
     display: block;
+    user-select: none;
 }
 
-/* White Circle Prev / Next Buttons */
-.hero-nav-circle {
+.tw-hero-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        90deg,
+        rgba(8, 16, 30, 0.55) 0%,
+        rgba(8, 16, 30, 0.18) 36%,
+        rgba(8, 16, 30, 0) 62%,
+        rgba(8, 16, 30, 0.22) 100%
+    );
+    pointer-events: none;
+    z-index: 1;
+}
+
+.tw-hero-overlay {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px clamp(58px, 6.8vw, 112px) 34px;
+    gap: 24px;
+}
+
+/* Left Content Block */
+.tw-hero-content {
+    max-width: 460px;
+    color: #ffffff;
+}
+
+.tw-hero-eyebrow {
+    display: inline-block;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: clamp(10px, 0.92vw, 13.5px);
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 6px;
+}
+
+.tw-hero-heading {
+    margin: 0 0 10px;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    line-height: 1.03;
+    letter-spacing: -0.02em;
+}
+
+.tw-hero-title-main {
+    font-size: clamp(26px, 3.65vw, 54px);
+    font-weight: 800;
+    font-style: italic;
+    color: #ffffff;
+    text-shadow: 0 4px 18px rgba(8, 16, 30, 0.35);
+}
+
+.tw-hero-title-accent-row {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.tw-hero-title-accent {
+    font-size: clamp(30px, 4.15vw, 62px);
+    font-weight: 800;
+    font-style: italic;
+    color: #facc15;
+    line-height: 0.98;
+    text-shadow: 0 4px 20px rgba(250, 204, 21, 0.2);
+}
+
+.tw-hero-swoosh {
+    width: clamp(78px, 9.5vw, 152px);
+    height: auto;
+    margin-bottom: clamp(4px, 0.5vw, 9px);
+    flex-shrink: 0;
+    filter: drop-shadow(0 2px 6px rgba(250, 204, 21, 0.28));
+}
+
+.tw-hero-subtitle {
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(12px, 1.05vw, 16px);
+    font-weight: 400;
+    color: rgba(241, 245, 249, 0.92);
+    margin: 0 0 20px;
+    line-height: 1.45;
+    text-shadow: 0 2px 10px rgba(8, 16, 30, 0.4);
+}
+
+.tw-hero-cta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.tw-hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #facc15;
+    color: #0b1526;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: clamp(12.5px, 1vw, 15px);
+    font-weight: 700;
+    padding: clamp(9px, 0.8vw, 12px) clamp(20px, 1.9vw, 28px);
+    border-radius: 999px;
+    text-decoration: none;
+    box-shadow: 0 6px 20px rgba(250, 204, 21, 0.28);
+    transition: background-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.tw-hero-cta i {
+    font-size: 1.05em;
+    transition: transform 0.22s ease;
+}
+
+.tw-hero-cta:hover {
+    background: #fbbf24;
+    color: #0b1526;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(250, 204, 21, 0.38);
+}
+
+.tw-hero-cta:hover i {
+    transform: translateX(4px);
+}
+
+/* Inline Offer Badge (for full-width family slide without right card) */
+.tw-hero-inline-offer {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 15px;
+    border-radius: 999px;
+    border: 1px solid rgba(250, 204, 21, 0.65);
+    background: rgba(11, 22, 37, 0.56);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: #f8fafc;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.14);
+}
+
+.tw-hero-inline-offer i {
+    color: #facc15;
+    font-size: 13px;
+}
+
+.tw-hero-inline-offer strong {
+    color: #facc15;
+    font-weight: 700;
+}
+
+/* Right Golden Glass Offer Card */
+.tw-hero-offer-card {
+    position: relative;
+    flex-shrink: 0;
+    width: clamp(146px, 13.5vw, 198px);
+    padding: clamp(16px, 1.5vw, 22px) clamp(14px, 1.2vw, 18px);
+    border-radius: 14px;
+    border: 1.5px solid rgba(250, 204, 21, 0.72);
+    background: rgba(10, 20, 36, 0.44);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 0 26px rgba(250, 204, 21, 0.16), inset 0 0 16px rgba(250, 204, 21, 0.05);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    color: #ffffff;
+}
+
+.tw-offer-crown {
+    color: #facc15;
+    font-size: clamp(16px, 1.5vw, 22px);
+    line-height: 1;
+    margin-bottom: 8px;
+    filter: drop-shadow(0 2px 8px rgba(250, 204, 21, 0.4));
+}
+
+.tw-offer-prefix {
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: clamp(13px, 1.15vw, 17px);
+    font-weight: 600;
+    color: #ffffff;
+    line-height: 1.1;
+    margin-bottom: 4px;
+}
+
+.tw-offer-figure {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    margin: 2px 0 6px;
+}
+
+.tw-offer-num {
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: clamp(38px, 3.8vw, 58px);
+    font-weight: 800;
+    font-style: italic;
+    color: #facc15;
+    line-height: 0.88;
+    letter-spacing: -0.03em;
+}
+
+.tw-offer-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 0.95;
+}
+
+.tw-offer-percent {
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: clamp(19px, 1.9vw, 28px);
+    font-weight: 800;
+    font-style: italic;
+    color: #facc15;
+}
+
+.tw-offer-off {
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: clamp(11px, 1.05vw, 16px);
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: 0.03em;
+    margin-top: 2px;
+}
+
+.tw-offer-sub {
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(10.5px, 0.88vw, 13px);
+    font-weight: 500;
+    color: rgba(248, 250, 252, 0.92);
+    line-height: 1.25;
+}
+
+/* Active Slide Entrance Animation */
+.tw-hero-carousel .carousel-item.active .tw-hero-content {
+    animation: twHeroFadeUp 0.55s ease both;
+}
+
+.tw-hero-carousel .carousel-item.active .tw-hero-offer-card {
+    animation: twHeroFadeIn 0.6s ease 0.1s both;
+}
+
+@keyframes twHeroFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes twHeroFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Left & Right Circular Navigation Arrows */
+.tw-hero-nav {
     width: 38px !important;
     height: 38px !important;
     top: 50% !important;
+    bottom: auto !important;
     transform: translateY(-50%);
-    background: #ffffff !important;
-    color: #1e293b !important;
+    background: rgba(255, 255, 255, 0.84) !important;
+    color: #0b1526 !important;
+    border: none;
     border-radius: 50%;
     opacity: 1 !important;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    box-shadow: 0 4px 14px rgba(8, 16, 30, 0.25);
     z-index: 5;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.hero-nav-prev {
-    left: 18px !important;
+.tw-hero-nav-prev {
+    left: 16px !important;
 }
 
-.hero-nav-next {
-    right: 18px !important;
+.tw-hero-nav-next {
+    right: 16px !important;
 }
 
-.hero-nav-circle i {
-    font-size: 14px;
+.tw-hero-nav i {
+    font-size: 16px;
     font-weight: 700;
-    color: #0f172a;
+    color: #0b1526;
+    line-height: 1;
+    -webkit-text-stroke: 0.6px currentColor;
 }
 
-.hero-nav-circle:hover {
-    background: #0f172a !important;
-    transform: translateY(-50%) scale(1.06);
+.tw-hero-nav:hover {
+    background: #facc15 !important;
+    transform: translateY(-50%) scale(1.07);
+    box-shadow: 0 6px 18px rgba(250, 204, 21, 0.35);
 }
 
-.hero-nav-circle:hover i {
-    color: #ffffff;
+.tw-hero-nav:hover i {
+    color: #0b1526;
 }
 
-/* White Pill Bottom Center Dots Container */
-.hero-pill-indicators {
+/* Bottom Center Pagination Indicators (Active Golden Pill + White Dots) */
+.tw-hero-indicators {
     position: absolute;
-    bottom: 14px !important;
+    bottom: 16px !important;
     left: 50% !important;
     right: auto !important;
     transform: translateX(-50%);
     margin: 0 !important;
-    background: rgba(255, 255, 255, 0.94);
-    padding: 6px 13px;
-    border-radius: 30px;
+    padding: 0;
     display: inline-flex !important;
     align-items: center;
+    justify-content: center;
     gap: 8px;
-    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
     z-index: 5;
     width: auto;
 }
 
-.hero-pill-indicators [data-bs-target] {
+.tw-hero-indicators [data-bs-target] {
     width: 9px !important;
     height: 9px !important;
-    border-radius: 50% !important;
-    background-color: #cbd5e1 !important;
+    border-radius: 999px !important;
+    background-color: rgba(255, 255, 255, 0.88) !important;
     border: none !important;
     margin: 0 !important;
     padding: 0 !important;
     opacity: 1 !important;
-    transition: all 0.25s ease;
-    text-indent: -999px;
+    transition: width 0.3s ease, background-color 0.3s ease;
+    box-shadow: 0 2px 6px rgba(8, 16, 30, 0.35);
 }
 
-.hero-pill-indicators .active {
-    background-color: #6d28d9 !important;
-    transform: scale(1.15);
+.tw-hero-indicators .active {
+    width: 24px !important;
+    background-color: #facc15 !important;
 }
 
+/* Tablet & Laptop Adjustments */
 @media (max-width: 991.98px) {
-    .hero-image-carousel .carousel-inner,
-    .hero-image-carousel .carousel-item {
-        height: 330px;
+    .hero-carousel-section {
+        padding: 0;
+    }
+
+    .tw-hero-carousel {
+        border-radius: 0;
+    }
+
+    .tw-hero-carousel .carousel-inner,
+    .tw-hero-carousel .carousel-item {
+        height: 310px;
+    }
+
+    .tw-hero-overlay {
+        padding: 20px 52px 32px;
+    }
+
+    .tw-hero-scrim {
+        background: linear-gradient(
+            90deg,
+            rgba(8, 16, 30, 0.78) 0%,
+            rgba(8, 16, 30, 0.45) 45%,
+            rgba(8, 16, 30, 0.15) 100%
+        );
+    }
+
+    .tw-hero-offer-card {
+        width: 138px;
+        padding: 14px 12px;
+    }
+}
+
+/* Mobile Adjustments */
+@media (max-width: 767.98px) {
+    .tw-hero-carousel .carousel-inner,
+    .tw-hero-carousel .carousel-item {
+        height: 265px;
+    }
+
+    .tw-hero-offer-card {
+        display: none;
+    }
+
+    .tw-hero-overlay {
+        padding: 18px 46px 32px;
+    }
+
+    .tw-hero-content {
+        max-width: 280px;
+    }
+
+    .tw-hero-subtitle {
+        margin-bottom: 14px;
+    }
+
+    .tw-hero-inline-offer {
+        display: none;
     }
 }
 
 @media (max-width: 575.98px) {
-    .hero-image-carousel .carousel-inner,
-    .hero-image-carousel .carousel-item {
-        height: 220px;
+    .hero-carousel-section {
+        padding: 0;
     }
 
-    .hero-nav-circle {
+    .tw-hero-carousel {
+        border-radius: 0;
+    }
+
+    .tw-hero-carousel .carousel-inner,
+    .tw-hero-carousel .carousel-item {
+        height: 225px;
+    }
+
+    .tw-hero-scrim {
+        background: linear-gradient(
+            90deg,
+            rgba(8, 16, 30, 0.88) 0%,
+            rgba(8, 16, 30, 0.58) 54%,
+            rgba(8, 16, 30, 0.16) 100%
+        );
+    }
+
+    .tw-hero-overlay {
+        padding: 16px 38px 28px;
+    }
+
+    .tw-hero-eyebrow {
+        font-size: 9px;
+        letter-spacing: 0.14em;
+        margin-bottom: 4px;
+    }
+
+    .tw-hero-title-main {
+        font-size: 22px;
+    }
+
+    .tw-hero-title-accent {
+        font-size: 26px;
+    }
+
+    .tw-hero-swoosh {
+        width: 64px;
+    }
+
+    .tw-hero-subtitle {
+        font-size: 11px;
+        margin-bottom: 12px;
+    }
+
+    .tw-hero-cta {
+        font-size: 12px;
+        padding: 7px 16px;
+    }
+
+    .tw-hero-nav {
         width: 28px !important;
         height: 28px !important;
     }
 
-    .hero-nav-prev {
+    .tw-hero-nav-prev {
         left: 8px !important;
     }
 
-    .hero-nav-next {
+    .tw-hero-nav-next {
         right: 8px !important;
     }
 
-    .hero-nav-circle i {
-        font-size: 11px;
+    .tw-hero-nav i {
+        font-size: 12px;
     }
 
-    .hero-pill-indicators {
-        bottom: 8px !important;
-        padding: 4px 10px;
+    .tw-hero-indicators {
+        bottom: 10px !important;
         gap: 6px;
     }
 
-    .hero-pill-indicators [data-bs-target] {
+    .tw-hero-indicators [data-bs-target] {
         width: 7px !important;
         height: 7px !important;
+    }
+
+    .tw-hero-indicators .active {
+        width: 18px !important;
     }
 }
 
