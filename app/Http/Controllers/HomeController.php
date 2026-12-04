@@ -13,8 +13,9 @@ class HomeController extends Controller
         $categories = Category::query()
             ->whereHas('mediaFile')
             ->with('mediaFile:id,mediable_type,mediable_id,disk,path')
+            ->orderBy('sort_order')
             ->orderBy('id')
-            ->get(['id', 'name_en', 'name_ar'])
+            ->get(['id', 'name_en', 'name_ar', 'sort_order'])
             ->filter(function (Category $category): bool {
                 $media = $category->mediaFile;
 

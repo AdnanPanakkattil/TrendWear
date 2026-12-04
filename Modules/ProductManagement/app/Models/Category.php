@@ -19,7 +19,20 @@ class Category extends Model
     protected $fillable = [
         'name_en',
         'name_ar',
+        'sort_order',
     ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'sort_order' => 'integer',
+        ];
+    }
 
     /**
      * Get the sub categories that belong to the category.

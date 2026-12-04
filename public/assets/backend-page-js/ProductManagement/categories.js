@@ -8,6 +8,7 @@ $(document).ready(function () {
     const categoriesTable = $('#Categories_table').DataTable({
         processing: true,
         serverSide: true,
+        order: [[4, 'asc']],
         ajax: {
             url: '/categories/data',
             type: 'GET',
@@ -17,12 +18,49 @@ $(document).ready(function () {
             { data: 'name_en', name: 'name_en' },
             { data: 'name_ar', name: 'name_ar' },
             { data: 'image_preview', name: 'image_preview', orderable: false, searchable: false, defaultContent: '-' },
+            { data: 'sort_order', name: 'sort_order', className: 'text-center', searchable: false },
             { data: 'actions', name: 'actions', orderable: false, searchable: false },
         ],
     });
 
     const modalEl = document.getElementById('categoryModal');
     const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+
+    let isMovingOrder = false;
+
+    $(document).on('click', '.move-category-order-btn', function () {
+        if (isMovingOrder || $(this).prop('disabled')) {
+            return;
+        }
+
+        const categoryId = $(this).data('id');
+        const direction = $(this).data('direction');
+
+        if (!categoryId || !direction) {
+            return;
+        }
+
+        isMovingOrder = true;
+        $('.move-category-order-btn').prop('disabled', true);
+
+        $.ajax({
+            url: '/categories/move-order/' + categoryId,
+            type: 'POST',
+            data: { direction: direction },
+            success: function (response) {
+                if (response.success) {
+                    categoriesTable.ajax.reload(null, false);
+                }
+            },
+            error: function (xhr) {
+                showError(xhr.responseJSON?.message || 'Failed to update category order.');
+                categoriesTable.ajax.reload(null, false);
+            },
+            complete: function () {
+                isMovingOrder = false;
+            },
+        });
+    });
 
     function clearErrors() {
         $('.error-text').text('');

@@ -4,7 +4,9 @@ namespace Modules\ProductManagement\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Modules\ProductManagement\Http\Requests\CategoryRequest;
 use Modules\ProductManagement\Models\Category;
 use Yajra\DataTables\Facades\DataTables;
@@ -24,18 +26,34 @@ class CategoriesController extends Controller
      */
     public function data()
     {
+        $orderedIds = Category::query()
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->pluck('id');
+
+        $firstId = $orderedIds->first();
+        $lastId = $orderedIds->last();
+
         $query = Category::query()
             ->with('mediaFile:id,mediable_type,mediable_id,disk,path')
-            ->select(['id', 'name_en', 'name_ar', 'created_at']);
+            ->select(['id', 'name_en', 'name_ar', 'sort_order', 'created_at']);
 
         return DataTables::eloquent($query)
+            ->editColumn('sort_order', function (Category $category) use ($firstId, $lastId): string {
+                return $this->orderControls(
+                    $category->id,
+                    (int) $category->sort_order,
+                    $category->id === $firstId,
+                    $category->id === $lastId
+                );
+            })
             ->addColumn('image_preview', function (Category $category): string {
                 return $this->imagePreview($category->mediaFile?->url, $category->name_en);
             })
             ->addColumn('actions', function (Category $category): string {
                 return $this->actionButtons($category->id, $category->name_en);
             })
-            ->rawColumns(['image_preview', 'actions'])
+            ->rawColumns(['sort_order', 'image_preview', 'actions'])
             ->toJson();
     }
 
@@ -45,6 +63,8 @@ class CategoriesController extends Controller
     public function store(CategoryRequest $request): JsonResponse
     {
         $validated = Arr::except($request->validated(), ['image']);
+        $validated['sort_order'] = ((int) Category::max('sort_order')) + 1;
+
         $category = Category::create($validated);
 
         if ($request->hasFile('image')) {
@@ -59,6 +79,7 @@ class CategoriesController extends Controller
                 'id' => $category->id,
                 'name_en' => $category->name_en,
                 'name_ar' => $category->name_ar,
+                'sort_order' => $category->sort_order,
             ],
         ], 201);
     }
@@ -70,7 +91,7 @@ class CategoriesController extends Controller
     {
         $categories = Category::with(['subCategories' => function ($query) {
             $query->orderBy('name_en');
-        }])->orderBy('name_en')->get(['id', 'name_en', 'name_ar']);
+        }])->orderBy('sort_order')->orderBy('id')->get(['id', 'name_en', 'name_ar', 'sort_order']);
 
         return response()->json([
             'success' => true,
@@ -119,6 +140,57 @@ class CategoriesController extends Controller
     }
 
     /**
+     * Move a category one step up or down in display order.
+     */
+    public function moveOrder(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'direction' => ['required', 'in:up,down'],
+        ]);
+
+        Category::findOrFail($id);
+
+        DB::transaction(function () use ($id, $validated): void {
+            $orderedIds = Category::query()
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->pluck('id')
+                ->values()
+                ->all();
+
+            $currentIndex = array_search($id, $orderedIds, true);
+
+            if ($currentIndex === false) {
+                return;
+            }
+
+            $targetIndex = $validated['direction'] === 'up'
+                ? $currentIndex - 1
+                : $currentIndex + 1;
+
+            if ($targetIndex < 0 || $targetIndex >= count($orderedIds)) {
+                return;
+            }
+
+            [$orderedIds[$currentIndex], $orderedIds[$targetIndex]] = [
+                $orderedIds[$targetIndex],
+                $orderedIds[$currentIndex],
+            ];
+
+            foreach ($orderedIds as $index => $categoryId) {
+                Category::where('id', $categoryId)->update([
+                    'sort_order' => $index + 1,
+                ]);
+            }
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Category order updated successfully.',
+        ]);
+    }
+
+    /**
      * Soft delete the specified category.
      */
     public function destroy($id): JsonResponse
@@ -130,6 +202,25 @@ class CategoriesController extends Controller
             'success' => true,
             'message' => 'Category deleted successfully.',
         ]);
+    }
+
+    /**
+     * Build the centered Order column with left Up arrow and right Down arrow.
+     */
+    private function orderControls(int $id, int $sortOrder, bool $isFirst, bool $isLast): string
+    {
+        $upDisabled = $isFirst ? ' disabled' : '';
+        $downDisabled = $isLast ? ' disabled' : '';
+
+        return '<div class="d-inline-flex align-items-center justify-content-center gap-2 category-order-controls">'
+            .'<button type="button" class="btn btn-sm btn-icon btn-label-primary rounded-pill move-category-order-btn" data-id="'.$id.'" data-direction="up" title="Move Up"'.$upDisabled.'>'
+            .'<i class="ti ti-arrow-up"></i>'
+            .'</button>'
+            .'<span class="fw-semibold category-order-num">'.$sortOrder.'</span>'
+            .'<button type="button" class="btn btn-sm btn-icon btn-label-primary rounded-pill move-category-order-btn" data-id="'.$id.'" data-direction="down" title="Move Down"'.$downDisabled.'>'
+            .'<i class="ti ti-arrow-down"></i>'
+            .'</button>'
+            .'</div>';
     }
 
     /**

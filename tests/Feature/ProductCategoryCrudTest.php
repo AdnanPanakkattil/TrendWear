@@ -181,4 +181,33 @@ class ProductCategoryCrudTest extends TestCase
         $this->getJson('/categories/data')->assertOk();
         $this->getJson('/sub_categories/data')->assertOk();
     }
+
+    public function test_categories_can_be_moved_up_and_down(): void
+    {
+        $first = Category::create([
+            'name_en' => 'Men',
+            'name_ar' => 'رجال',
+            'sort_order' => 1,
+        ]);
+
+        $second = Category::create([
+            'name_en' => 'Women',
+            'name_ar' => 'نساء',
+            'sort_order' => 2,
+        ]);
+
+        $this->postJson('/categories/move-order/'.$second->id, ['direction' => 'up'])
+            ->assertOk()
+            ->assertJson(['success' => true]);
+
+        $this->assertDatabaseHas('categories', ['id' => $second->id, 'sort_order' => 1]);
+        $this->assertDatabaseHas('categories', ['id' => $first->id, 'sort_order' => 2]);
+
+        $this->postJson('/categories/move-order/'.$second->id, ['direction' => 'down'])
+            ->assertOk()
+            ->assertJson(['success' => true]);
+
+        $this->assertDatabaseHas('categories', ['id' => $first->id, 'sort_order' => 1]);
+        $this->assertDatabaseHas('categories', ['id' => $second->id, 'sort_order' => 2]);
+    }
 }
