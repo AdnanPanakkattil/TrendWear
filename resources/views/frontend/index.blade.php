@@ -359,6 +359,39 @@
             </div>
         </section>
     @endif
+
+    <!-- 4. Promotional Banners Section (Dynamic from Settings Module) -->
+    @if ($banners->isNotEmpty())
+        <section class="tw-promo-banners-section" aria-label="Featured Promotions">
+            <div class="container-fluid px-2 px-md-3">
+                <div class="tw-promo-banners-grid">
+                    @foreach ($banners as $banner)
+                        <article @class([
+                            'tw-promo-banner-card',
+                            'tw-promo-banner-card--product' => $banner->is_wide_image,
+                        ])>
+                            <div class="tw-promo-banner-content">
+                                <h3 class="tw-promo-banner-title">{{ app()->getLocale() === 'ar' ? ($banner->text_ar ?: $banner->text_en) : $banner->text_en }}</h3>
+                                <a href="#banner-{{ $banner->id }}" class="tw-promo-banner-btn">
+                                    <span>Shop Now</span>
+                                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                                </a>
+                            </div>
+
+                            @if ($banner->display_image_url)
+                                <div class="tw-promo-banner-media">
+                                    <img src="{{ $banner->display_image_url }}"
+                                         alt="{{ $banner->text_en }}"
+                                         class="tw-promo-banner-img"
+                                         loading="lazy">
+                                </div>
+                            @endif
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
 </div>
 
 @endsection

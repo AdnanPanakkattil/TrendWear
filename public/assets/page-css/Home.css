@@ -2262,3 +2262,250 @@
         padding-bottom: 18px;
     }
 }
+
+/* =========================================
+   PROMOTIONAL BANNERS SECTION (SETTINGS MODULE)
+========================================= */
+
+.tw-promo-banners-section {
+    padding: 8px 0 34px;
+    background: #ffffff;
+}
+
+.tw-promo-banners-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.tw-promo-banner-card {
+    --tw-banner-accent: linear-gradient(155deg, #fff2e6 0%, #ffead5 100%);
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 162px;
+    background: #ffffff;
+    border: 1px solid #e6ebf1;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.025);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.tw-promo-banner-card:nth-child(3n + 1) {
+    --tw-banner-accent: linear-gradient(155deg, #fff2e6 0%, #ffead5 100%);
+}
+
+.tw-promo-banner-card:nth-child(3n + 2) {
+    --tw-banner-accent: linear-gradient(155deg, #ffe7ee 0%, #fed6df 100%);
+}
+
+.tw-promo-banner-card:nth-child(3n + 3) {
+    --tw-banner-accent: linear-gradient(155deg, #ebf5ff 0%, #dcedff 100%);
+}
+
+.tw-promo-banner-card::before {
+    content: "";
+    position: absolute;
+    right: -10%;
+    bottom: -56%;
+    width: 58%;
+    height: 148%;
+    border-radius: 62% 38% 0 0 / 82% 28% 0 0;
+    background: var(--tw-banner-accent);
+    z-index: 0;
+    pointer-events: none;
+    transition: transform 0.35s ease;
+}
+
+.tw-promo-banner-card--product::before {
+    right: -6%;
+    bottom: -52%;
+    width: 60%;
+    height: 148%;
+    border-radius: 58% 42% 0 0 / 78% 26% 0 0;
+}
+
+.tw-promo-banner-card:hover {
+    transform: translateY(-3px);
+    border-color: #d7e0ea;
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+}
+
+.tw-promo-banner-card:hover::before {
+    transform: scale(1.04);
+}
+
+.tw-promo-banner-content {
+    position: relative;
+    z-index: 2;
+    max-width: 56%;
+    padding: 20px 8px 20px 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.tw-promo-banner-title {
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: clamp(16px, 1.32vw, 20px);
+    font-weight: 800;
+    color: #0b132b;
+    line-height: 1.24;
+    letter-spacing: -0.3px;
+    margin: 0;
+    max-width: 215px;
+    text-wrap: balance;
+    white-space: pre-line;
+    word-break: break-word;
+}
+
+.tw-promo-banner-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ffd41d;
+    color: #111827;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 18px;
+    border-radius: 999px;
+    text-decoration: none;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(255, 212, 29, 0.25);
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tw-promo-banner-btn i {
+    font-size: 14px;
+    line-height: 1;
+    transition: transform 0.2s ease;
+}
+
+.tw-promo-banner-btn:hover {
+    background: #f5c400;
+    color: #0f172a;
+    box-shadow: 0 4px 10px rgba(245, 196, 0, 0.32);
+}
+
+.tw-promo-banner-btn:hover i {
+    transform: translateX(3px);
+}
+
+.tw-promo-banner-media {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 58%;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.tw-promo-banner-img {
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: bottom right;
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+.tw-promo-banner-card--product .tw-promo-banner-media {
+    width: 50%;
+    right: 14px;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 0;
+}
+
+.tw-promo-banner-card--product .tw-promo-banner-img {
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: center;
+    filter: drop-shadow(0 10px 14px rgba(15, 23, 42, 0.16));
+}
+
+.tw-promo-banner-card:hover .tw-promo-banner-img {
+    transform: scale(1.04);
+}
+
+@media (max-width: 1199.98px) {
+    .tw-promo-banners-grid {
+        gap: 14px;
+    }
+
+    .tw-promo-banner-card {
+        height: 150px;
+    }
+
+    .tw-promo-banner-content {
+        padding: 16px 6px 16px 20px;
+        gap: 12px;
+    }
+
+    .tw-promo-banner-title {
+        max-width: 190px;
+    }
+
+    .tw-promo-banner-card--product .tw-promo-banner-media {
+        width: 48%;
+        right: 10px;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .tw-promo-banners-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .tw-promo-banners-section {
+        padding: 4px 0 24px;
+    }
+
+    .tw-promo-banners-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .tw-promo-banner-card {
+        height: 144px;
+        border-radius: 14px;
+    }
+
+    .tw-promo-banner-content {
+        max-width: 58%;
+        padding: 16px 8px 16px 18px;
+        gap: 11px;
+    }
+
+    .tw-promo-banner-title {
+        font-size: 16px;
+        max-width: 180px;
+    }
+
+    .tw-promo-banner-btn {
+        font-size: 12px;
+        padding: 8px 15px;
+    }
+
+    .tw-promo-banner-card--product .tw-promo-banner-media {
+        width: 46%;
+        right: 12px;
+    }
+}

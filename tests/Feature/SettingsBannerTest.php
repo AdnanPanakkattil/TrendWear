@@ -110,4 +110,38 @@ class SettingsBannerTest extends TestCase
             'is_delete' => 1,
         ]);
     }
+
+    public function test_active_settings_banners_are_displayed_on_frontend_home_page(): void
+    {
+        Storage::fake('public');
+
+        $activeBanner = Banner::create([
+            'text_en' => "Men's Collection Up to 40% OFF",
+            'text_ar' => 'مجموعة الرجال خصم حتى 40%',
+        ]);
+        $activeBanner->syncMediaFile(UploadedFile::fake()->image('mens.png', 600, 400), 'banners');
+
+        $wideProductBanner = Banner::create([
+            'text_en' => 'Footwear Collection Up to 45% OFF',
+            'text_ar' => 'مجموعة الأحذية خصم حتى 45%',
+        ]);
+        $wideProductBanner->syncMediaFile(UploadedFile::fake()->image('shoe.png', 800, 400), 'banners');
+
+        $deletedBanner = Banner::create([
+            'text_en' => 'Hidden Deleted Banner',
+            'text_ar' => 'بانر محذوف',
+            'is_delete' => 1,
+        ]);
+
+        $response = $this->get(route('index'));
+
+        $response->assertOk()
+            ->assertSee('tw-promo-banners-section')
+            ->assertSee("Men's Collection Up to 40% OFF")
+            ->assertSee('Footwear Collection Up to 45% OFF')
+            ->assertSee('tw-promo-banner-card--product')
+            ->assertSee($activeBanner->mediaFile->url, false)
+            ->assertSee($wideProductBanner->mediaFile->url, false)
+            ->assertDontSee($deletedBanner->text_en);
+    }
 }
