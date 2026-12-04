@@ -1,4 +1,5 @@
 {
     "User": true,
-    "ProductManagement": true
+    "ProductManagement": true,
+    "Settings": true
 }

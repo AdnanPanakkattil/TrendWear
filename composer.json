@@ -30,6 +30,7 @@
             "App\\": "app/",
             "Modules\\User\\": "Modules/User/app/",
             "Modules\\ProductManagement\\": "Modules/ProductManagement/app/",
+            "Modules\\Settings\\": "Modules/Settings/app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
         }

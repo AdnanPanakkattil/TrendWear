@@ -107,5 +107,20 @@
 
     </li>
 
+    <li class="menu-item {{ request()->routeIs('settings.*') ? 'active open' : '' }}" id="menu_settings">
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon ti ti-settings"></i>
+        <div>Settings</div>
+      </a>
+      <div class="menu-floating-tooltip">Settings</div>
+      <ul class="menu-sub">
+        <li class="menu-item {{ request()->routeIs('settings.banner') ? 'active' : '' }}" id="menu_banner_sub">
+          <a href="{{ route('settings.banner') }}" class="menu-link">
+            <div data-i18n="Banner">Banner</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+
   </ul>
 </aside>
