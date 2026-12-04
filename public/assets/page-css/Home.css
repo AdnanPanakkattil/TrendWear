@@ -56,7 +56,7 @@
 .tw-hero-carousel .carousel-inner,
 .tw-hero-carousel .carousel-item {
     width: 100%;
-    height: clamp(310px, 29.5vw, 450px);
+    height: clamp(380px, 34.5vw, 580px);
     overflow: hidden;
 }
 
