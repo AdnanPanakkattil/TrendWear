@@ -1287,6 +1287,31 @@ header.tw-header {
     transform: rotate(-8deg) translateY(-4px) scale(1.04);
 }
 
+.women-promo-left-img {
+    object-position: center 15%;
+}
+
+.kids-promo-left-img {
+    object-position: 62% 18%;
+}
+
+.women-promo-right-thumb {
+    position: relative;
+    z-index: 2;
+    width: 146px;
+    height: 146px;
+    object-fit: cover;
+    border-radius: 18px;
+    border: 3px solid rgba(255, 255, 255, 0.9);
+    margin-bottom: 18px;
+    box-shadow: 0 14px 24px rgba(11, 19, 43, 0.42);
+    transition: transform 0.35s ease;
+}
+
+.men-promo-right-card:hover .women-promo-right-thumb {
+    transform: translateY(-4px) scale(1.04);
+}
+
 .men-promo-right-arrow {
     position: absolute;
     right: 14px;
