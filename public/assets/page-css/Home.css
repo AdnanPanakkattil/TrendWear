@@ -2952,6 +2952,32 @@
     transform: scale(1.04);
 }
 
+.tw-sfy-media {
+    background: #f8fafc;
+}
+
+.tw-sfy-media .tw-tp-discount-badge {
+    top: 6px;
+    left: 6px;
+}
+
+.tw-sfy-media .tw-tp-wishlist-btn {
+    top: 5px;
+    right: 5px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+}
+
+.tw-sfy-img-link {
+    padding: 0;
+}
+
+.tw-sfy-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
 .tw-tp-img-placeholder {
     width: 100%;
     height: 100%;
