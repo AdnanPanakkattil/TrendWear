@@ -8,12 +8,7 @@
             <div class="tw-footer-brand-col">
                 <a class="tw-brand text-decoration-none mb-2 d-inline-flex" href="{{ url('/') }}">
                     <div class="tw-brand-bag">
-                        <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M14 14V11C14 7.68629 16.6863 5 20 5C23.3137 5 26 7.68629 26 11V14" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
-                            <rect x="6" y="13" width="28" height="23" rx="5" fill="#facc15"/>
-                            <path d="M6 18C6 15.2386 8.23858 13 11 13H29C31.7614 13 34 15.2386 34 18V20H6V18Z" fill="#eab308"/>
-                            <path d="M15 21H25M20 21V31" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
-                        </svg>
+                        <img src="{{ asset('assets/img/logo-img/logo.png') }}" alt="TrendWear" class="tw-brand-logo tw-brand-logo--sm">
                     </div>
                     <div class="tw-brand-text">
                         <div class="tw-brand-name">Trend<strong>Wear</strong></div>

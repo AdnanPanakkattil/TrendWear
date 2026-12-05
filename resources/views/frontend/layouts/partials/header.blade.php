@@ -45,15 +45,7 @@
                     <!-- Brand Logo -->
                     <a class="tw-brand text-decoration-none" href="{{ url('/') }}">
                         <div class="tw-brand-bag">
-                            <svg width="38" height="38" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <!-- Yellow Bag Handle -->
-                                <path d="M13.5 14V10.8C13.5 7.59675 16.4101 5 20 5C23.5899 5 26.5 7.59675 26.5 10.8V14" stroke="#facc15" stroke-width="2.8" stroke-linecap="round"/>
-                                <!-- Bag Body -->
-                                <rect x="6" y="13" width="28" height="23" rx="5" fill="#facc15"/>
-                                <path d="M6 17.5C6 15.0147 8.01472 13 10.5 13H29.5C31.9853 13 34 15.0147 34 17.5V19H6V17.5Z" fill="#eab308" fill-opacity="0.35"/>
-                                <!-- Dark 'T' Letter inside bag -->
-                                <path d="M14.5 21H25.5M20 21V31.5" stroke="#0b1526" stroke-width="3.2" stroke-linecap="round"/>
-                            </svg>
+                            <img src="{{ asset('assets/img/logo-img/logo.png') }}" alt="TrendWear" class="tw-brand-logo">
                         </div>
                         <div class="tw-brand-text">
                             <div class="tw-brand-name">Trend<span class="tw-brand-yellow">Wear</span></div>
@@ -117,11 +109,7 @@
                 <div class="offcanvas-header border-bottom">
                     <a class="tw-brand text-decoration-none" href="{{ url('/') }}">
                         <div class="tw-brand-bag">
-                            <svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M13.5 14V10.8C13.5 7.59675 16.4101 5 20 5C23.5899 5 26.5 7.59675 26.5 10.8V14" stroke="#eab308" stroke-width="2.8" stroke-linecap="round"/>
-                                <rect x="6" y="13" width="28" height="23" rx="5" fill="#facc15"/>
-                                <path d="M14.5 21H25.5M20 21V31.5" stroke="#0b1526" stroke-width="3.2" stroke-linecap="round"/>
-                            </svg>
+                            <img src="{{ asset('assets/img/logo-img/logo.png') }}" alt="TrendWear" class="tw-brand-logo tw-brand-logo--sm">
                         </div>
                         <div class="tw-brand-text">
                             <div class="tw-brand-name text-dark">Trend<span class="tw-brand-yellow-dark">Wear</span></div>

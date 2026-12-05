@@ -113,7 +113,7 @@ header.tw-header {
     cursor: pointer;
 }
 
-/* Brand Logo with Yellow Shopping Bag */
+/* Brand Logo */
 .tw-brand {
     display: inline-flex;
     align-items: center;
@@ -126,6 +126,19 @@ header.tw-header {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+}
+
+.tw-brand-logo {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    border-radius: 50%;
+    display: block;
+}
+
+.tw-brand-logo--sm {
+    width: 36px;
+    height: 36px;
 }
 
 .tw-brand-text {
@@ -471,6 +484,11 @@ header.tw-header {
 
     .tw-brand-name {
         font-size: 21px;
+    }
+
+    .tw-brand-logo {
+        width: 38px;
+        height: 38px;
     }
 
     .tw-actions {
