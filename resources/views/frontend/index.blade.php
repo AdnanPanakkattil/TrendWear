@@ -881,7 +881,7 @@
                                     ? ($product->name_ar ?: $product->name_en)
                                     : $product->name_en;
                             @endphp
-                            <article class="tw-tp-card" data-tp-card>
+                            <article class="tw-tp-card" data-tp-card data-product-card>
                                 <div class="tw-tp-media">
                                     @if ($product->discount_percent)
                                         <span class="tw-tp-discount-badge">-{{ $product->discount_percent }}%</span>
@@ -895,11 +895,13 @@
                                         <i class="bi bi-heart" aria-hidden="true"></i>
                                     </button>
 
-                                    <a href="{{ route('product.details', $product->slug ?: $product->id) }}" class="tw-tp-img-link" aria-label="{{ $productName }}">
+                                    <a href="{{ $product->details_url }}" class="tw-tp-img-link" data-card-link aria-label="{{ $productName }}">
                                         @if ($product->display_image_url)
                                             <img src="{{ $product->display_image_url }}"
                                                  alt="{{ $productName }}"
                                                  class="tw-tp-img"
+                                                 data-card-img
+                                                 data-default-src="{{ $product->display_image_url }}"
                                                  loading="lazy">
                                         @else
                                             <div class="tw-tp-img-placeholder" aria-hidden="true">
@@ -911,8 +913,33 @@
 
                                 <div class="tw-tp-body">
                                     <h3 class="tw-tp-name" title="{{ $productName }}">
-                                        <a href="{{ route('product.details', $product->slug ?: $product->id) }}">{{ $productName }}</a>
+                                        <a href="{{ $product->details_url }}" data-card-link>{{ $productName }}</a>
                                     </h3>
+
+                                    @if (! empty($product->display_colors))
+                                        <div class="tw-tp-colors" data-card-colors>
+                                            <div class="tw-tp-color-dots" role="group" aria-label="Available colors for {{ $productName }}">
+                                                @foreach ($product->display_colors as $colorItem)
+                                                    @php
+                                                        $isActiveColor = ($product->primary_color['id'] ?? null) === $colorItem['id'];
+                                                    @endphp
+                                                    <button type="button"
+                                                            class="tw-tp-color-dot {{ $isActiveColor ? 'is-active' : '' }}"
+                                                            style="background-color: {{ $colorItem['code'] }};"
+                                                            title="{{ $colorItem['name'] }}"
+                                                            aria-label="{{ $colorItem['name'] }}"
+                                                            aria-pressed="{{ $isActiveColor ? 'true' : 'false' }}"
+                                                            data-card-color-swatch
+                                                            data-color-id="{{ $colorItem['id'] }}"
+                                                            data-color-name="{{ $colorItem['name'] }}"
+                                                            data-color-image="{{ $colorItem['cover_image_url'] ?? '' }}"
+                                                            data-color-url="{{ route('product.details', ['identifier' => $product->slug ?: $product->id, 'color' => $colorItem['id']]) }}">
+                                                    </button>
+                                                @endforeach
+                                            </div>
+                                            <span class="tw-tp-color-name" data-card-color-name>{{ $product->primary_color['name'] ?? $product->display_colors[0]['name'] }}</span>
+                                        </div>
+                                    @endif
 
                                     <div class="tw-tp-rating">
                                         <i class="fa-solid fa-star" aria-hidden="true"></i>

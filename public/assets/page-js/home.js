@@ -130,6 +130,42 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    /* Product Card Color Swatch Switching */
+    document.querySelectorAll('[data-card-color-swatch]').forEach(function (swatchBtn) {
+        swatchBtn.addEventListener('click', function () {
+            const card = swatchBtn.closest('[data-product-card]');
+            if (!card) return;
+
+            card.querySelectorAll('[data-card-color-swatch]').forEach(function (item) {
+                const isActive = item === swatchBtn;
+                item.classList.toggle('is-active', isActive);
+                item.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            });
+
+            const colorNameEl = card.querySelector('[data-card-color-name]');
+            const colorName = swatchBtn.getAttribute('data-color-name') || '';
+            if (colorNameEl && colorName) {
+                colorNameEl.textContent = colorName;
+            }
+
+            const colorImg = swatchBtn.getAttribute('data-color-image') || '';
+            const cardImg = card.querySelector('[data-card-img]');
+            if (cardImg) {
+                const nextSrc = colorImg || cardImg.getAttribute('data-default-src') || '';
+                if (nextSrc) {
+                    cardImg.src = nextSrc;
+                }
+            }
+
+            const colorUrl = swatchBtn.getAttribute('data-color-url') || '';
+            if (colorUrl) {
+                card.querySelectorAll('[data-card-link]').forEach(function (link) {
+                    link.setAttribute('href', colorUrl);
+                });
+            }
+        });
+    });
+
     /* Shared Wishlist & Add to Cart Interactions */
     document.querySelectorAll('[data-tp-wishlist]').forEach(function (btn) {
         btn.addEventListener('click', function () {

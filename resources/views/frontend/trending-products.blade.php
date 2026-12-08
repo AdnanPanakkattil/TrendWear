@@ -295,6 +295,7 @@
                                 @endphp
                                 <article class="tw-tpc-card"
                                          data-tpc-card
+                                         data-product-card
                                          data-index="{{ $index }}"
                                          data-id="{{ $product->id }}"
                                          data-category-id="{{ $product->category_id ?? '' }}"
@@ -315,11 +316,13 @@
                                             <i class="bi bi-heart" aria-hidden="true"></i>
                                         </button>
 
-                                        <a href="{{ route('product.details', $product->slug ?: $product->id) }}" class="tw-tpc-img-link" aria-label="{{ $productName }}">
+                                        <a href="{{ $product->details_url }}" class="tw-tpc-img-link" data-card-link aria-label="{{ $productName }}">
                                             @if ($product->display_image_url)
                                                 <img src="{{ $product->display_image_url }}"
                                                      alt="{{ $productName }}"
                                                      class="tw-tpc-img"
+                                                     data-card-img
+                                                     data-default-src="{{ $product->display_image_url }}"
                                                      loading="lazy">
                                             @else
                                                 <div class="tw-tpc-img-placeholder" aria-hidden="true">
@@ -331,8 +334,33 @@
 
                                     <div class="tw-tpc-card-body">
                                         <h3 class="tw-tpc-name" title="{{ $productName }}">
-                                            <a href="{{ route('product.details', $product->slug ?: $product->id) }}">{{ $productName }}</a>
+                                            <a href="{{ $product->details_url }}" data-card-link>{{ $productName }}</a>
                                         </h3>
+
+                                        @if (! empty($product->display_colors))
+                                            <div class="tw-tp-colors tw-tpc-colors" data-card-colors>
+                                                <div class="tw-tp-color-dots" role="group" aria-label="Available colors for {{ $productName }}">
+                                                    @foreach ($product->display_colors as $colorItem)
+                                                        @php
+                                                            $isActiveColor = ($product->primary_color['id'] ?? null) === $colorItem['id'];
+                                                        @endphp
+                                                        <button type="button"
+                                                                class="tw-tp-color-dot {{ $isActiveColor ? 'is-active' : '' }}"
+                                                                style="background-color: {{ $colorItem['code'] }};"
+                                                                title="{{ $colorItem['name'] }}"
+                                                                aria-label="{{ $colorItem['name'] }}"
+                                                                aria-pressed="{{ $isActiveColor ? 'true' : 'false' }}"
+                                                                data-card-color-swatch
+                                                                data-color-id="{{ $colorItem['id'] }}"
+                                                                data-color-name="{{ $colorItem['name'] }}"
+                                                                data-color-image="{{ $colorItem['cover_image_url'] ?? '' }}"
+                                                                data-color-url="{{ route('product.details', ['identifier' => $product->slug ?: $product->id, 'color' => $colorItem['id']]) }}">
+                                                        </button>
+                                                    @endforeach
+                                                </div>
+                                                <span class="tw-tp-color-name" data-card-color-name>{{ $product->primary_color['name'] ?? $product->display_colors[0]['name'] }}</span>
+                                            </div>
+                                        @endif
 
                                         <div class="tw-tpc-rating">
                                             <i class="fa-solid fa-star" aria-hidden="true"></i>
@@ -701,6 +729,42 @@
                         icon.classList.add('bi-cart3');
                     }
                 }, 1200);
+            });
+        });
+
+        // Card color swatch switching
+        page.querySelectorAll('[data-card-color-swatch]').forEach(function (swatchBtn) {
+            swatchBtn.addEventListener('click', function () {
+                const card = swatchBtn.closest('[data-product-card]');
+                if (!card) return;
+
+                card.querySelectorAll('[data-card-color-swatch]').forEach(function (item) {
+                    const isActive = item === swatchBtn;
+                    item.classList.toggle('is-active', isActive);
+                    item.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                });
+
+                const colorNameEl = card.querySelector('[data-card-color-name]');
+                const colorName = swatchBtn.getAttribute('data-color-name') || '';
+                if (colorNameEl && colorName) {
+                    colorNameEl.textContent = colorName;
+                }
+
+                const colorImg = swatchBtn.getAttribute('data-color-image') || '';
+                const cardImg = card.querySelector('[data-card-img]');
+                if (cardImg) {
+                    const nextSrc = colorImg || cardImg.getAttribute('data-default-src') || '';
+                    if (nextSrc) {
+                        cardImg.src = nextSrc;
+                    }
+                }
+
+                const colorUrl = swatchBtn.getAttribute('data-color-url') || '';
+                if (colorUrl) {
+                    card.querySelectorAll('[data-card-link]').forEach(function (link) {
+                        link.setAttribute('href', colorUrl);
+                    });
+                }
             });
         });
 

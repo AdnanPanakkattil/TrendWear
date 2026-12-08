@@ -4,9 +4,14 @@ namespace App\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Modules\ProductManagement\Models\Category;
+use Modules\ProductManagement\Models\ColorManagement;
 use Modules\ProductManagement\Models\ItemMaster;
+use Modules\ProductManagement\Models\ItemVariant;
+use Modules\ProductManagement\Models\Size;
 use Modules\Settings\Models\Banner;
 
 class HomeController extends Controller
@@ -58,14 +63,15 @@ class HomeController extends Controller
                 return $banner;
             });
 
-        $trendingProducts = $this
-            ->trendingProductsQuery()
-            ->where('featured_product', 1)
-            ->orderByDesc('best_selling_status')
-            ->orderByDesc('new_arrival_product')
-            ->orderByDesc('id')
-            ->get($this->productSelectColumns())
-            ->map(fn(ItemMaster $item): ItemMaster => $this->decorateProduct($item));
+        $trendingProducts = $this->decorateProducts(
+            $this
+                ->trendingProductsQuery()
+                ->where('featured_product', 1)
+                ->orderByDesc('best_selling_status')
+                ->orderByDesc('new_arrival_product')
+                ->orderByDesc('id')
+                ->get($this->productSelectColumns())
+        );
 
         return view('frontend.index', compact('categories', 'banners', 'trendingProducts'));
     }
@@ -75,17 +81,18 @@ class HomeController extends Controller
      */
     public function trendingProducts(): View
     {
-        $trendingProducts = $this
-            ->trendingProductsQuery()
-            ->orderByDesc('featured_product')
-            ->orderByDesc('best_selling_status')
-            ->orderByDesc('new_arrival_product')
-            ->orderByDesc('id')
-            ->get($this->productSelectColumns())
-            ->map(fn(ItemMaster $item): ItemMaster => $this->decorateProduct($item));
+        $trendingProducts = $this->decorateProducts(
+            $this
+                ->trendingProductsQuery()
+                ->orderByDesc('featured_product')
+                ->orderByDesc('best_selling_status')
+                ->orderByDesc('new_arrival_product')
+                ->orderByDesc('id')
+                ->get($this->productSelectColumns())
+        );
 
         $categoryCounts = $trendingProducts
-            ->filter(fn(ItemMaster $item): bool => $item->category_id !== null)
+            ->filter(fn (ItemMaster $item): bool => $item->category_id !== null)
             ->groupBy('category_id')
             ->map
             ->count();
@@ -101,11 +108,11 @@ class HomeController extends Controller
 
                 return $category;
             })
-            ->sortByDesc(fn(Category $category): int => $category->products_count > 0 ? 1 : 0)
+            ->sortByDesc(fn (Category $category): int => $category->products_count > 0 ? 1 : 0)
             ->values();
 
         $brandCounts = $trendingProducts
-            ->filter(fn(ItemMaster $item): bool => $item->brand_id !== null && $item->brand !== null)
+            ->filter(fn (ItemMaster $item): bool => $item->brand_id !== null && $item->brand !== null)
             ->groupBy('brand_id')
             ->map(function ($items): array {
                 $brand = $items->first()->brand;
@@ -120,9 +127,9 @@ class HomeController extends Controller
             ->values();
 
         $discountCounts = [
-            10 => $trendingProducts->filter(fn(ItemMaster $item): bool => (int) ($item->discount_percent ?? 0) >= 10)->count(),
-            25 => $trendingProducts->filter(fn(ItemMaster $item): bool => (int) ($item->discount_percent ?? 0) >= 25)->count(),
-            50 => $trendingProducts->filter(fn(ItemMaster $item): bool => (int) ($item->discount_percent ?? 0) >= 50)->count(),
+            10 => $trendingProducts->filter(fn (ItemMaster $item): bool => (int) ($item->discount_percent ?? 0) >= 10)->count(),
+            25 => $trendingProducts->filter(fn (ItemMaster $item): bool => (int) ($item->discount_percent ?? 0) >= 25)->count(),
+            50 => $trendingProducts->filter(fn (ItemMaster $item): bool => (int) ($item->discount_percent ?? 0) >= 50)->count(),
         ];
 
         $highestPrice = (float) ($trendingProducts->max('display_price') ?? 0);
@@ -138,9 +145,9 @@ class HomeController extends Controller
     }
 
     /**
-     * Display the product details page using only the product's name, image, and price.
+     * Display the product details page with backend colors, sizes, variants, and color-based images.
      */
-    public function productDetails(string $identifier): View
+    public function productDetails(Request $request, string $identifier): View
     {
         $product = ItemMaster::query()
             ->with([
@@ -148,8 +155,14 @@ class HomeController extends Controller
                 'brand:id,name_en,name_ar',
                 'masterImage:id,mediable_type,mediable_id,disk,path,collection',
                 'mediaFile:id,mediable_type,mediable_id,disk,path,collection',
-                'colorImages:id,item_master_id,image_path,is_primary,sort_order',
-                'variants:id,item_master_id,selling_price,offer_price,min_retail_price,status',
+                'subImages:id,mediable_type,mediable_id,disk,path,collection',
+                'colorImages:id,item_master_id,color_id,image_path,is_primary,sort_order',
+                'colorImages.color:id,name_en,name_ar,color_code',
+                'variants:id,item_master_id,size_id,color_id,sku,selling_price,offer_price,min_retail_price,status',
+                'variants.color:id,name_en,name_ar,color_code',
+                'variants.size:id,name,code,category_id',
+                'attributeValues:id,item_master_id,attribute_id,attribute_value',
+                'attributeValues.attribute:id,name',
             ])
             ->where(function (Builder $query) use ($identifier): void {
                 $query->where('slug', $identifier);
@@ -158,27 +171,26 @@ class HomeController extends Controller
                     $query->orWhere('id', (int) $identifier);
                 }
             })
-            ->firstOrFail($this->productSelectColumns());
+            ->firstOrFail($this->productDetailSelectColumns());
 
-        $this->decorateProduct($product);
+        $this->decorateProducts(collect([$product]));
 
-        $relatedProducts = ItemMaster::query()
-            ->where('id', '!=', $product->id)
-            ->with([
-                'category:id,name_en,name_ar',
-                'brand:id,name_en,name_ar',
-                'masterImage:id,mediable_type,mediable_id,disk,path,collection',
-                'mediaFile:id,mediable_type,mediable_id,disk,path,collection',
-                'colorImages:id,item_master_id,image_path,is_primary,sort_order',
-                'variants:id,item_master_id,selling_price,offer_price,min_retail_price,status',
-            ])
-            ->orderByDesc('trending_product')
-            ->orderByDesc('id')
-            ->limit(14)
-            ->get($this->productSelectColumns())
-            ->map(fn(ItemMaster $item): ItemMaster => $this->decorateProduct($item));
+        $detailData = $this->buildProductDetailData($product, $request->query('color'));
 
-        return view('frontend.product-details', compact('product', 'relatedProducts'));
+        $relatedProducts = $this->decorateProducts(
+            ItemMaster::query()
+                ->where('id', '!=', $product->id)
+                ->with($this->productCardRelations())
+                ->orderByDesc('trending_product')
+                ->orderByDesc('id')
+                ->limit(14)
+                ->get($this->productSelectColumns())
+        );
+
+        return view('frontend.product-details', array_merge(
+            compact('product', 'relatedProducts'),
+            $detailData
+        ));
     }
 
     /**
@@ -190,14 +202,26 @@ class HomeController extends Controller
     {
         return ItemMaster::query()
             ->where('trending_product', 1)
-            ->with([
-                'category:id,name_en,name_ar',
-                'brand:id,name_en,name_ar',
-                'masterImage:id,mediable_type,mediable_id,disk,path,collection',
-                'mediaFile:id,mediable_type,mediable_id,disk,path,collection',
-                'colorImages:id,item_master_id,image_path,is_primary,sort_order',
-                'variants:id,item_master_id,selling_price,offer_price,min_retail_price,status',
-            ]);
+            ->with($this->productCardRelations());
+    }
+
+    /**
+     * Eager-loaded relations for product listing cards.
+     *
+     * @return array<int, string>
+     */
+    private function productCardRelations(): array
+    {
+        return [
+            'category:id,name_en,name_ar',
+            'brand:id,name_en,name_ar',
+            'masterImage:id,mediable_type,mediable_id,disk,path,collection',
+            'mediaFile:id,mediable_type,mediable_id,disk,path,collection',
+            'colorImages:id,item_master_id,color_id,image_path,is_primary,sort_order',
+            'colorImages.color:id,name_en,name_ar,color_code',
+            'variants:id,item_master_id,size_id,color_id,selling_price,offer_price,min_retail_price,status',
+            'variants.color:id,name_en,name_ar,color_code',
+        ];
     }
 
     /**
@@ -214,6 +238,8 @@ class HomeController extends Controller
             'slug',
             'category_id',
             'brand_id',
+            'size',
+            'colors',
             'selling_price',
             'offer_price',
             'min_retail_price',
@@ -226,11 +252,63 @@ class HomeController extends Controller
     }
 
     /**
-     * Attach display image, pricing, discount, and label attributes to a product.
+     * Columns selected for the product details page.
+     *
+     * @return array<int, string>
      */
-    private function decorateProduct(ItemMaster $item): ItemMaster
+    private function productDetailSelectColumns(): array
     {
-        $imageUrl = $this->resolveProductImageUrl($item);
+        return array_merge($this->productSelectColumns(), [
+            'sku',
+            'item_code',
+            'description_en',
+            'description_ar',
+            'is_return_eligible',
+            'return_period_days',
+            'is_exchange_available',
+            'is_free_shipping',
+        ]);
+    }
+
+    /**
+     * Batch-load color metadata and decorate a collection of products.
+     *
+     * @param  Collection<int, ItemMaster>  $products
+     * @return Collection<int, ItemMaster>
+     */
+    private function decorateProducts(Collection $products): Collection
+    {
+        if ($products->isEmpty()) {
+            return $products;
+        }
+
+        $allColorIds = $products
+            ->flatMap(fn (ItemMaster $item): array => $this->extractProductColorIds($item))
+            ->unique()
+            ->values();
+
+        $colorsById = $allColorIds->isNotEmpty()
+            ? ColorManagement::query()
+                ->whereIn('id', $allColorIds)
+                ->get(['id', 'name_en', 'name_ar', 'color_code'])
+                ->keyBy('id')
+            : collect();
+
+        return $products->map(fn (ItemMaster $item): ItemMaster => $this->decorateProduct($item, $colorsById));
+    }
+
+    /**
+     * Attach display image, pricing, discount, colors, and label attributes to a product.
+     *
+     * @param  Collection<int, ColorManagement>  $colorsById
+     */
+    private function decorateProduct(ItemMaster $item, Collection $colorsById): ItemMaster
+    {
+        $displayColors = $this->resolveProductColors($item, $colorsById);
+        $primaryColor = collect($displayColors)->first(fn (array $color): bool => filled($color['cover_image_url']))
+            ?? ($displayColors[0] ?? null);
+
+        $imageUrl = $this->resolveProductImageUrl($item, $primaryColor);
         [$displayPrice, $comparePrice, $discountPercent] = $this->resolveProductPricing($item);
 
         $displayName = app()->getLocale() === 'ar'
@@ -240,9 +318,16 @@ class HomeController extends Controller
         $metaLabel = $item->brand?->name_en
             ?: ($item->best_selling_status ? 'Best Seller' : ($item->new_arrival_product ? 'New Arrival' : ($item->category?->name_en ?: 'Trending')));
 
+        $detailsParams = ['identifier' => $item->slug ?: $item->id];
+        if ($primaryColor !== null) {
+            $detailsParams['color'] = $primaryColor['id'];
+        }
+
         $item->setAttribute('display_name', $displayName);
-        $item->setAttribute('details_url', route('product.details', $item->slug ?: $item->id));
+        $item->setAttribute('details_url', route('product.details', $detailsParams));
         $item->setAttribute('display_image_url', $imageUrl);
+        $item->setAttribute('display_colors', $displayColors);
+        $item->setAttribute('primary_color', $primaryColor);
         $item->setAttribute('display_price', $displayPrice);
         $item->setAttribute('compare_price', $comparePrice);
         $item->setAttribute('discount_percent', $discountPercent);
@@ -254,9 +339,432 @@ class HomeController extends Controller
     }
 
     /**
-     * Resolve the first existing image URL for a product item.
+     * Build structured colors, sizes, variants, gallery images, and JS payload for the product details page.
+     *
+     * @return array<string, mixed>
      */
-    private function resolveProductImageUrl(ItemMaster $item): ?string
+    private function buildProductDetailData(ItemMaster $product, mixed $requestedColor): array
+    {
+        /** @var array<int, array{id: int, name: string, code: string, cover_image_url: string|null, images: array<int, string>}> $productColors */
+        $productColors = $product->getAttribute('display_colors') ?? [];
+        $fallbackImages = $this->resolveFallbackGalleryImages($product);
+        $productSizes = $this->resolveProductSizes($product);
+        $productVariants = $this->resolveProductVariants($product);
+
+        $requestedColorId = is_scalar($requestedColor) && ctype_digit((string) $requestedColor)
+            ? (int) $requestedColor
+            : null;
+
+        $colorMap = collect($productColors)->keyBy('id');
+        $selectedColor = null;
+
+        if ($requestedColorId !== null && $colorMap->has($requestedColorId)) {
+            $selectedColor = $colorMap->get($requestedColorId);
+        } elseif (! empty($productColors)) {
+            $selectedColor = collect($productColors)->first(fn (array $color): bool => ! empty($color['images']))
+                ?? $productColors[0];
+        }
+
+        $selectedColorId = $selectedColor['id'] ?? null;
+
+        $availableSizeIdsForSelectedColor = $this->resolveAvailableSizeIdsForColor($productVariants, $selectedColorId);
+
+        $selectedSize = null;
+        if (! empty($productSizes)) {
+            if (! empty($availableSizeIdsForSelectedColor)) {
+                $selectedSize = collect($productSizes)->first(
+                    fn (array $size): bool => in_array($size['id'], $availableSizeIdsForSelectedColor, true)
+                );
+            }
+            $selectedSize ??= $productSizes[0];
+        }
+
+        $selectedSizeId = $selectedSize['id'] ?? null;
+
+        $initialGalleryImages = ($selectedColor !== null && ! empty($selectedColor['images']))
+            ? $selectedColor['images']
+            : $fallbackImages;
+
+        $defaultPricing = [
+            'display_price' => (float) $product->display_price,
+            'compare_price' => $product->compare_price !== null ? (float) $product->compare_price : null,
+            'discount_percent' => $product->discount_percent,
+            'formatted_display_price' => $product->formatted_display_price,
+            'formatted_compare_price' => $product->formatted_compare_price,
+        ];
+
+        $initialPricing = $this->findMatchingVariantPricing(
+            $productVariants,
+            $selectedColorId,
+            $selectedSizeId,
+            $defaultPricing
+        );
+
+        $productDetailPayload = [
+            'productName' => $product->display_name,
+            'colors' => array_values($productColors),
+            'sizes' => array_values($productSizes),
+            'variants' => array_values($productVariants),
+            'fallbackImages' => array_values($fallbackImages),
+            'defaultPricing' => $defaultPricing,
+            'selectedColorId' => $selectedColorId,
+            'selectedSizeId' => $selectedSizeId,
+        ];
+
+        $productHighlights = $this->resolveProductHighlights($product, $selectedColor);
+
+        return [
+            'productColors' => $productColors,
+            'productSizes' => $productSizes,
+            'productVariants' => $productVariants,
+            'productHighlights' => $productHighlights,
+            'fallbackImages' => $fallbackImages,
+            'selectedColor' => $selectedColor,
+            'selectedColorId' => $selectedColorId,
+            'selectedSize' => $selectedSize,
+            'selectedSizeId' => $selectedSizeId,
+            'availableSizeIdsForSelectedColor' => $availableSizeIdsForSelectedColor,
+            'initialGalleryImages' => $initialGalleryImages,
+            'initialPricing' => $initialPricing,
+            'productDetailPayload' => $productDetailPayload,
+        ];
+    }
+
+    /**
+     * Build ordered product highlight key-value pairs from backend attributes and metadata.
+     *
+     * @param  array{name: string}|null  $selectedColor
+     * @return array<int, array{label: string, value: string, is_color?: bool}>
+     */
+    private function resolveProductHighlights(ItemMaster $product, ?array $selectedColor): array
+    {
+        $highlights = [];
+
+        foreach ($product->attributeValues as $attrValue) {
+            $label = trim((string) ($attrValue->attribute?->name ?? ''));
+            $value = trim((string) ($attrValue->attribute_value ?? ''));
+
+            if ($label === '' || $value === '') {
+                continue;
+            }
+
+            $highlights[] = [
+                'label' => $label,
+                'value' => $value,
+            ];
+        }
+
+        if ($selectedColor !== null && filled($selectedColor['name'])) {
+            array_splice($highlights, min(1, count($highlights)), 0, [[
+                'label' => 'Color',
+                'value' => $selectedColor['name'],
+                'is_color' => true,
+            ]]);
+        }
+
+        if (count($highlights) < 4 && filled($product->brand?->name_en)) {
+            $highlights[] = [
+                'label' => 'Brand',
+                'value' => $product->brand->name_en,
+            ];
+        }
+
+        if (count($highlights) < 4 && filled($product->category?->name_en)) {
+            $highlights[] = [
+                'label' => 'Category',
+                'value' => $product->category->name_en,
+            ];
+        }
+
+        return array_slice($highlights, 0, 6);
+    }
+
+    /**
+     * Collect ordered, deduplicated color IDs associated with an item master.
+     *
+     * @return array<int, int>
+     */
+    private function extractProductColorIds(ItemMaster $item): array
+    {
+        $ids = [];
+
+        if (is_array($item->colors)) {
+            foreach ($item->colors as $colorId) {
+                if (is_numeric($colorId) && (int) $colorId > 0) {
+                    $ids[] = (int) $colorId;
+                }
+            }
+        }
+
+        foreach ($item->colorImages as $colorImage) {
+            if ($colorImage->color_id !== null && (int) $colorImage->color_id > 0) {
+                $ids[] = (int) $colorImage->color_id;
+            }
+        }
+
+        foreach ($item->variants as $variant) {
+            if ($variant->color_id !== null && (int) $variant->color_id > 0) {
+                $ids[] = (int) $variant->color_id;
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * Resolve color definitions and their color-specific existing gallery images for an item master.
+     *
+     * @param  Collection<int, ColorManagement>  $colorsById
+     * @return array<int, array{id: int, name: string, code: string, cover_image_url: string|null, images: array<int, string>}>
+     */
+    private function resolveProductColors(ItemMaster $item, Collection $colorsById): array
+    {
+        $colorIds = $this->extractProductColorIds($item);
+        if (empty($colorIds)) {
+            return [];
+        }
+
+        $groupedColorImages = $item->colorImages
+            ->filter(fn ($img): bool => $img->color_id !== null && filled($img->image_path) && Storage::disk('public')->exists($img->image_path))
+            ->sortBy([
+                ['is_primary', 'desc'],
+                ['sort_order', 'asc'],
+                ['id', 'asc'],
+            ])
+            ->groupBy('color_id');
+
+        $isArabic = app()->getLocale() === 'ar';
+        $resolved = [];
+
+        foreach ($colorIds as $colorId) {
+            /** @var ColorManagement|null $colorModel */
+            $colorModel = $colorsById->get($colorId);
+
+            if ($colorModel === null) {
+                $colorModel = $item->colorImages->firstWhere('color_id', $colorId)?->color
+                    ?? $item->variants->firstWhere('color_id', $colorId)?->color;
+            }
+
+            if ($colorModel === null) {
+                continue;
+            }
+
+            $imagesForColor = ($groupedColorImages->get($colorId) ?? collect())
+                ->map(fn ($img): string => $img->url)
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
+
+            $name = $isArabic
+                ? ($colorModel->name_ar ?: $colorModel->name_en)
+                : $colorModel->name_en;
+
+            $resolved[] = [
+                'id' => (int) $colorModel->id,
+                'name' => (string) $name,
+                'code' => $colorModel->color_code ?: '#cbd5e1',
+                'cover_image_url' => $imagesForColor[0] ?? null,
+                'images' => $imagesForColor,
+            ];
+        }
+
+        return $resolved;
+    }
+
+    /**
+     * Resolve ordered sizes associated with an item master.
+     *
+     * @return array<int, array{id: int, name: string, code: string, display_label: string}>
+     */
+    private function resolveProductSizes(ItemMaster $product): array
+    {
+        $sizeIds = [];
+
+        if (is_array($product->size)) {
+            foreach ($product->size as $sizeId) {
+                if (is_numeric($sizeId) && (int) $sizeId > 0) {
+                    $sizeIds[] = (int) $sizeId;
+                }
+            }
+        }
+
+        foreach ($product->variants as $variant) {
+            if ($variant->size_id !== null && (int) $variant->size_id > 0) {
+                $sizeIds[] = (int) $variant->size_id;
+            }
+        }
+
+        $sizeIds = array_values(array_unique($sizeIds));
+        if (empty($sizeIds)) {
+            return [];
+        }
+
+        $sizesById = Size::query()
+            ->whereIn('id', $sizeIds)
+            ->get(['id', 'name', 'code'])
+            ->keyBy('id');
+
+        $resolved = [];
+        foreach ($sizeIds as $sizeId) {
+            /** @var Size|null $sizeModel */
+            $sizeModel = $sizesById->get($sizeId) ?? $product->variants->firstWhere('size_id', $sizeId)?->size;
+            if ($sizeModel === null) {
+                continue;
+            }
+
+            $name = trim((string) ($sizeModel->name ?? ''));
+            $code = trim((string) ($sizeModel->code ?? ''));
+            $buttonText = $code !== '' ? $code : $name;
+
+            if ($buttonText === '') {
+                continue;
+            }
+
+            $displayLabel = ($name !== '' && $code !== '' && strcasecmp($name, $code) !== 0)
+                ? $name.' ('.$code.')'
+                : ($name !== '' ? $name : $code);
+
+            $resolved[] = [
+                'id' => (int) $sizeModel->id,
+                'name' => $name !== '' ? $name : $buttonText,
+                'code' => $buttonText,
+                'display_label' => $displayLabel,
+            ];
+        }
+
+        return $resolved;
+    }
+
+    /**
+     * Resolve active variants with computed pricing for dynamic color/size selection.
+     *
+     * @return array<int, array{id: int, color_id: int|null, size_id: int|null, sku: string|null, display_price: float, compare_price: float|null, discount_percent: int|null, formatted_display_price: string, formatted_compare_price: string|null}>
+     */
+    private function resolveProductVariants(ItemMaster $product): array
+    {
+        $activeVariants = $product->variants->where('status', 1);
+        if ($activeVariants->isEmpty()) {
+            $activeVariants = $product->variants;
+        }
+
+        return $activeVariants->map(function (ItemVariant $variant) use ($product): array {
+            [$displayPrice, $comparePrice, $discountPercent] = $this->resolveVariantPricing($product, $variant);
+
+            return [
+                'id' => (int) $variant->id,
+                'color_id' => $variant->color_id !== null ? (int) $variant->color_id : null,
+                'size_id' => $variant->size_id !== null ? (int) $variant->size_id : null,
+                'sku' => $variant->sku,
+                'display_price' => $displayPrice,
+                'compare_price' => $comparePrice,
+                'discount_percent' => $discountPercent,
+                'formatted_display_price' => $this->formatPrice($displayPrice),
+                'formatted_compare_price' => $comparePrice !== null ? $this->formatPrice($comparePrice) : null,
+            ];
+        })->values()->all();
+    }
+
+    /**
+     * Resolve size IDs available for a specific color from the product's active variants.
+     *
+     * @param  array<int, array{color_id: int|null, size_id: int|null}>  $variants
+     * @return array<int, int>
+     */
+    private function resolveAvailableSizeIdsForColor(array $variants, ?int $colorId): array
+    {
+        if ($colorId === null || empty($variants)) {
+            return [];
+        }
+
+        $colorVariantsWithSizes = collect($variants)->filter(
+            fn (array $variant): bool => $variant['color_id'] === $colorId && $variant['size_id'] !== null
+        );
+
+        return $colorVariantsWithSizes
+            ->pluck('size_id')
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Find pricing matching the active color and size combination.
+     *
+     * @param  array<int, array{color_id: int|null, size_id: int|null, display_price: float, compare_price: float|null, discount_percent: int|null, formatted_display_price: string, formatted_compare_price: string|null}>  $variants
+     * @param  array{display_price: float, compare_price: float|null, discount_percent: int|null, formatted_display_price: string, formatted_compare_price: string|null}  $fallback
+     * @return array{display_price: float, compare_price: float|null, discount_percent: int|null, formatted_display_price: string, formatted_compare_price: string|null}
+     */
+    private function findMatchingVariantPricing(array $variants, ?int $colorId, ?int $sizeId, array $fallback): array
+    {
+        $collection = collect($variants);
+
+        $match = null;
+        if ($colorId !== null && $sizeId !== null) {
+            $match = $collection->first(fn (array $v): bool => $v['color_id'] === $colorId && $v['size_id'] === $sizeId);
+        }
+
+        if ($match === null && $colorId !== null) {
+            $match = $collection->first(fn (array $v): bool => $v['color_id'] === $colorId && $v['size_id'] === null);
+        }
+
+        if ($match === null && $sizeId !== null) {
+            $match = $collection->first(fn (array $v): bool => $v['color_id'] === null && $v['size_id'] === $sizeId);
+        }
+
+        if ($match === null) {
+            return $fallback;
+        }
+
+        return [
+            'display_price' => $match['display_price'],
+            'compare_price' => $match['compare_price'],
+            'discount_percent' => $match['discount_percent'],
+            'formatted_display_price' => $match['formatted_display_price'],
+            'formatted_compare_price' => $match['formatted_compare_price'],
+        ];
+    }
+
+    /**
+     * Resolve non-color-specific fallback gallery images (master image + sub images).
+     *
+     * @return array<int, string>
+     */
+    private function resolveFallbackGalleryImages(ItemMaster $product): array
+    {
+        $urls = [];
+
+        foreach ([$product->masterImage, $product->mediaFile] as $media) {
+            if ($media === null || blank($media->path)) {
+                continue;
+            }
+
+            $diskName = $media->disk ?: 'public';
+            if (Storage::disk($diskName)->exists($media->path)) {
+                $urls[] = $media->url;
+            }
+        }
+
+        foreach ($product->subImages as $subMedia) {
+            if (blank($subMedia->path)) {
+                continue;
+            }
+
+            $diskName = $subMedia->disk ?: 'public';
+            if (Storage::disk($diskName)->exists($subMedia->path)) {
+                $urls[] = $subMedia->url;
+            }
+        }
+
+        return array_values(array_unique(array_filter($urls)));
+    }
+
+    /**
+     * Resolve the first existing image URL for a product item.
+     *
+     * @param  array{cover_image_url: string|null}|null  $primaryColor
+     */
+    private function resolveProductImageUrl(ItemMaster $item, ?array $primaryColor = null): ?string
     {
         foreach ([$item->masterImage, $item->mediaFile] as $media) {
             if ($media === null || blank($media->path)) {
@@ -267,6 +775,10 @@ class HomeController extends Controller
             if (Storage::disk($diskName)->exists($media->path)) {
                 return $media->url;
             }
+        }
+
+        if ($primaryColor !== null && filled($primaryColor['cover_image_url'])) {
+            return $primaryColor['cover_image_url'];
         }
 
         $orderedColorImages = $item
@@ -294,21 +806,45 @@ class HomeController extends Controller
     {
         $activeVariant = $item->variants->firstWhere('status', 1) ?? $item->variants->first();
 
-        $sellingPrice = (float) ($item->selling_price ?? 0);
-        if ($sellingPrice <= 0 && $activeVariant !== null) {
-            $sellingPrice = (float) ($activeVariant->selling_price ?? 0);
+        return $this->computePricing(
+            (float) ($item->selling_price ?? 0) ?: (float) ($activeVariant?->selling_price ?? 0),
+            (float) ($item->offer_price ?? 0) ?: (float) ($activeVariant?->offer_price ?? 0),
+            (float) ($item->min_retail_price ?? 0) ?: (float) ($activeVariant?->min_retail_price ?? 0)
+        );
+    }
+
+    /**
+     * Resolve selling price, compare-at price, and discount percentage for a specific variant.
+     *
+     * @return array{0: float, 1: float|null, 2: int|null}
+     */
+    private function resolveVariantPricing(ItemMaster $item, ItemVariant $variant): array
+    {
+        $sellingPrice = (float) ($variant->selling_price ?? 0);
+        if ($sellingPrice <= 0) {
+            $sellingPrice = (float) ($item->selling_price ?? 0);
         }
 
-        $offerPrice = (float) ($item->offer_price ?? 0);
-        if ($offerPrice <= 0 && $activeVariant !== null) {
-            $offerPrice = (float) ($activeVariant->offer_price ?? 0);
+        $offerPrice = (float) ($variant->offer_price ?? 0);
+        if ($offerPrice <= 0) {
+            $offerPrice = (float) ($item->offer_price ?? 0);
         }
 
-        $mrpPrice = (float) ($item->min_retail_price ?? 0);
-        if ($mrpPrice <= 0 && $activeVariant !== null) {
-            $mrpPrice = (float) ($activeVariant->min_retail_price ?? 0);
+        $mrpPrice = (float) ($variant->min_retail_price ?? 0);
+        if ($mrpPrice <= 0) {
+            $mrpPrice = (float) ($item->min_retail_price ?? 0);
         }
 
+        return $this->computePricing($sellingPrice, $offerPrice, $mrpPrice);
+    }
+
+    /**
+     * Compute display price, compare-at price, and discount percentage from price inputs.
+     *
+     * @return array{0: float, 1: float|null, 2: int|null}
+     */
+    private function computePricing(float $sellingPrice, float $offerPrice, float $mrpPrice): array
+    {
         $displayPrice = $sellingPrice;
         $comparePrice = null;
 
@@ -335,6 +871,6 @@ class HomeController extends Controller
     {
         $hasDecimals = abs($amount - floor($amount)) > 0.001;
 
-        return '₹' . number_format($amount, $hasDecimals ? 2 : 0);
+        return '₹'.number_format($amount, $hasDecimals ? 2 : 0);
     }
 }

@@ -27,49 +27,46 @@
         <section class="tw-pd-hero" aria-label="Product overview">
 
             <!-- Column 1: Image Gallery (Dark Studio Stage with Golden Rim Pedestal) -->
+            @php
+                $hasGalleryImages = ! empty($initialGalleryImages);
+                $hasMultipleGalleryImages = count($initialGalleryImages) > 1;
+                $primaryGalleryImage = $initialGalleryImages[0] ?? null;
+            @endphp
             <div class="tw-pd-gallery" data-pd-gallery>
-                <div class="tw-pd-thumbs" role="list" aria-label="Product thumbnails">
-                    @if ($product->display_image_url)
-                        <button type="button" class="tw-pd-thumb is-active" data-pd-thumb data-pd-index="0" data-pd-src="{{ $product->display_image_url }}" aria-label="View image 1">
-                            <img src="{{ $product->display_image_url }}" alt="{{ $product->display_name }} view 1" loading="lazy">
-                        </button>
-                        <button type="button" class="tw-pd-thumb" data-pd-thumb data-pd-index="1" data-pd-src="{{ $product->display_image_url }}" aria-label="View image 2">
-                            <img src="{{ $product->display_image_url }}" alt="{{ $product->display_name }} view 2" loading="lazy">
-                        </button>
-                        <button type="button" class="tw-pd-thumb" data-pd-thumb data-pd-index="2" data-pd-src="{{ $product->display_image_url }}" aria-label="View image 3">
-                            <img src="{{ $product->display_image_url }}" alt="{{ $product->display_name }} view 3" loading="lazy">
-                        </button>
-                        <button type="button" class="tw-pd-thumb" data-pd-thumb data-pd-index="3" data-pd-src="{{ $product->display_image_url }}" aria-label="View image 4">
-                            <img src="{{ $product->display_image_url }}" alt="{{ $product->display_name }} view 4" loading="lazy">
-                        </button>
-                    @else
-                        <div class="tw-pd-thumb is-active tw-pd-thumb--placeholder">
-                            <i class="bi bi-bag" aria-hidden="true"></i>
-                        </div>
-                    @endif
+                <div class="tw-pd-thumbs-wrap">
+                    <div class="tw-pd-thumbs" data-pd-thumbs role="list" aria-label="Product thumbnails">
+                        @if ($hasGalleryImages)
+                            @foreach ($initialGalleryImages as $imgIndex => $imgUrl)
+                                <button type="button"
+                                        class="tw-pd-thumb {{ $imgIndex === 0 ? 'is-active' : '' }}"
+                                        data-pd-thumb
+                                        data-pd-index="{{ $imgIndex }}"
+                                        data-pd-src="{{ $imgUrl }}"
+                                        aria-label="View image {{ $imgIndex + 1 }}">
+                                    <img src="{{ $imgUrl }}" alt="{{ $product->display_name }} view {{ $imgIndex + 1 }}" loading="lazy">
+                                </button>
+                            @endforeach
+                        @else
+                            <div class="tw-pd-thumb is-active tw-pd-thumb--placeholder" data-pd-thumb-placeholder>
+                                <i class="bi bi-bag" aria-hidden="true"></i>
+                            </div>
+                        @endif
+                    </div>
 
-                    <button type="button" class="tw-pd-thumb tw-pd-thumb--360" data-pd-rotate-btn title="Cycle product views" aria-label="Cycle product views">
+                    <button type="button"
+                            class="tw-pd-thumb tw-pd-thumb--360 {{ $hasMultipleGalleryImages ? '' : 'd-none' }}"
+                            data-pd-rotate-btn
+                            title="Cycle product views"
+                            aria-label="Cycle product views">
                         <span class="tw-pd-360-label">360°</span>
                         <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
                     </button>
-
-                    <button type="button" class="tw-pd-thumb tw-pd-thumb--video" data-pd-zoom-open title="Product video preview" aria-label="Product preview">
-                        @if ($product->display_image_url)
-                            <img src="{{ $product->display_image_url }}" alt="{{ $product->display_name }} video preview" loading="lazy">
-                        @endif
-                        <span class="tw-pd-video-play" aria-hidden="true">
-                            <i class="bi bi-play-fill"></i>
-                        </span>
-                    </button>
                 </div>
 
-                <div class="tw-pd-stage tw-pd-stage--dark">
-                    <div class="tw-pd-stage-beam" aria-hidden="true"></div>
-                    <div class="tw-pd-stage-pedestal" aria-hidden="true"></div>
-
-                    @if ($product->discount_percent)
-                        <span class="tw-pd-stage-badge">-{{ $product->discount_percent }}%</span>
-                    @endif
+                <div class="tw-pd-stage">
+                    <span class="tw-pd-stage-badge {{ $initialPricing['discount_percent'] ? '' : 'd-none' }}" data-pd-stage-badge>
+                        {{ $initialPricing['discount_percent'] ? '-'.$initialPricing['discount_percent'].'%' : '' }}
+                    </span>
 
                     <div class="tw-pd-stage-actions">
                         <button type="button" class="tw-pd-circle-btn" data-pd-wishlist aria-label="Add {{ $product->display_name }} to wishlist" aria-pressed="false">
@@ -80,31 +77,38 @@
                         </button>
                     </div>
 
-                    <button type="button" class="tw-pd-stage-nav tw-pd-stage-prev" data-pd-prev aria-label="Previous image">
+                    <button type="button" class="tw-pd-stage-nav tw-pd-stage-prev {{ $hasMultipleGalleryImages ? '' : 'd-none' }}" data-pd-prev aria-label="Previous image">
                         <i class="bi bi-chevron-left" aria-hidden="true"></i>
                     </button>
-                    <button type="button" class="tw-pd-stage-nav tw-pd-stage-next" data-pd-next aria-label="Next image">
+                    <button type="button" class="tw-pd-stage-nav tw-pd-stage-next {{ $hasMultipleGalleryImages ? '' : 'd-none' }}" data-pd-next aria-label="Next image">
                         <i class="bi bi-chevron-right" aria-hidden="true"></i>
                     </button>
 
                     <div class="tw-pd-main-media">
-                        @if ($product->display_image_url)
-                            <img src="{{ $product->display_image_url }}" alt="{{ $product->display_name }}" class="tw-pd-main-img" data-pd-main-img>
-                        @else
-                            <div class="tw-pd-main-placeholder" aria-hidden="true">
-                                <i class="bi bi-bag"></i>
-                            </div>
-                        @endif
+                        <img src="{{ $primaryGalleryImage ?? '' }}"
+                             alt="{{ $product->display_name }}"
+                             class="tw-pd-main-img {{ $hasGalleryImages ? '' : 'd-none' }}"
+                             data-pd-main-img>
+                        <div class="tw-pd-main-placeholder {{ $hasGalleryImages ? 'd-none' : '' }}" data-pd-main-placeholder aria-hidden="true">
+                            <i class="bi bi-bag"></i>
+                        </div>
                     </div>
 
-                    <div class="tw-pd-dots" role="tablist" aria-label="Product image indicators">
-                        <button type="button" class="tw-pd-dot is-active" data-pd-dot data-pd-index="0" aria-label="Go to image 1"></button>
-                        <button type="button" class="tw-pd-dot" data-pd-dot data-pd-index="1" aria-label="Go to image 2"></button>
-                        <button type="button" class="tw-pd-dot" data-pd-dot data-pd-index="2" aria-label="Go to image 3"></button>
-                        <button type="button" class="tw-pd-dot" data-pd-dot data-pd-index="3" aria-label="Go to image 4"></button>
+                    <div class="tw-pd-dots {{ $hasMultipleGalleryImages ? '' : 'd-none' }}" data-pd-dots role="tablist" aria-label="Product image indicators">
+                        @foreach ($initialGalleryImages as $imgIndex => $imgUrl)
+                            <button type="button"
+                                    class="tw-pd-dot {{ $imgIndex === 0 ? 'is-active' : '' }}"
+                                    data-pd-dot
+                                    data-pd-index="{{ $imgIndex }}"
+                                    aria-label="Go to image {{ $imgIndex + 1 }}"></button>
+                        @endforeach
                     </div>
 
-                    <button type="button" class="tw-pd-zoom-btn" data-pd-zoom-open aria-label="Expand image" title="View full image">
+                    <button type="button"
+                            class="tw-pd-zoom-btn {{ $hasGalleryImages ? '' : 'd-none' }}"
+                            data-pd-zoom-open
+                            aria-label="Expand image"
+                            title="View full image">
                         <i class="bi bi-fullscreen" aria-hidden="true"></i>
                     </button>
                 </div>
@@ -113,7 +117,7 @@
             <!-- Column 2: Product Information & Purchase Controls -->
             <div class="tw-pd-info">
                 <div class="tw-pd-brand-row d-flex align-items-center justify-content-between">
-                    <span class="tw-pd-brand">TrendWear</span>
+                    <span class="tw-pd-brand">{{ $product->brand?->name_en ?: 'TrendWear' }}</span>
                     <span class="tw-pd-bestseller-tag">Bestseller</span>
                 </div>
 
@@ -132,13 +136,9 @@
                 <!-- Price Row (Backend Amount) -->
                 <div class="tw-pd-price-block">
                     <div class="tw-pd-price-row">
-                        <span class="tw-pd-price">{{ $product->formatted_display_price }}</span>
-                        @if ($product->formatted_compare_price)
-                            <span class="tw-pd-compare-price">{{ $product->formatted_compare_price }}</span>
-                        @endif
-                        @if ($product->discount_percent)
-                            <span class="tw-pd-off-pill">{{ $product->discount_percent }}% OFF</span>
-                        @endif
+                        <span class="tw-pd-price" data-pd-price>{{ $initialPricing['formatted_display_price'] }}</span>
+                        <span class="tw-pd-compare-price {{ $initialPricing['formatted_compare_price'] ? '' : 'd-none' }}" data-pd-compare-price>{{ $initialPricing['formatted_compare_price'] ?? '' }}</span>
+                        <span class="tw-pd-off-pill {{ $initialPricing['discount_percent'] ? '' : 'd-none' }}" data-pd-off-pill>{{ $initialPricing['discount_percent'] ? $initialPricing['discount_percent'].'% OFF' : '' }}</span>
                     </div>
                     <p class="tw-pd-tax-note">Inclusive of all taxes</p>
                 </div>
@@ -169,54 +169,69 @@
                     </div>
                 </div>
 
-                <!-- Color Selector (UI Only) -->
-                <div class="tw-pd-option-group">
-                    <div class="tw-pd-option-head">
-                        <span class="tw-pd-option-label">Color: <strong data-pd-color-label>White / Yellow / Black</strong></span>
-                    </div>
+                <!-- Color Selector (Backend Data) -->
+                @if (! empty($productColors))
+                    <div class="tw-pd-option-group" data-pd-color-group>
+                        <div class="tw-pd-option-head">
+                            <span class="tw-pd-option-label">Color: <strong class="tw-pd-color-label-text" data-pd-color-label>{{ $selectedColor['name'] ?? $productColors[0]['name'] }}</strong></span>
+                        </div>
 
-                    <div class="tw-pd-color-list">
-                        <button type="button" class="tw-pd-color-card is-active" data-pd-color data-color-name="White / Yellow / Black" aria-label="White / Yellow / Black">
-                            @if ($product->display_image_url)
-                                <img src="{{ $product->display_image_url }}" alt="White / Yellow / Black" class="tw-pd-color-img">
-                            @else
-                                <span class="tw-pd-color-dot" style="background-color: #facc15;"></span>
-                            @endif
-                        </button>
-                        <button type="button" class="tw-pd-color-card" data-pd-color data-color-name="Jet Black" aria-label="Jet Black">
-                            <span class="tw-pd-color-dot" style="background-color: #111827;"></span>
-                        </button>
-                        <button type="button" class="tw-pd-color-card" data-pd-color data-color-name="Royal Navy" aria-label="Royal Navy">
-                            <span class="tw-pd-color-dot" style="background-color: #1e3a8a;"></span>
-                        </button>
-                        <button type="button" class="tw-pd-color-card" data-pd-color data-color-name="Slate Grey" aria-label="Slate Grey">
-                            <span class="tw-pd-color-dot" style="background-color: #64748b;"></span>
-                        </button>
-                        <button type="button" class="tw-pd-color-card" data-pd-color data-color-name="Crimson Red" aria-label="Crimson Red">
-                            <span class="tw-pd-color-dot" style="background-color: #dc2626;"></span>
-                        </button>
+                        <div class="tw-pd-color-list">
+                            @foreach ($productColors as $colorItem)
+                                @php
+                                    $isColorActive = $selectedColorId === $colorItem['id'];
+                                @endphp
+                                <button type="button"
+                                        class="tw-pd-color-card {{ $isColorActive ? 'is-active' : '' }}"
+                                        data-pd-color
+                                        data-color-id="{{ $colorItem['id'] }}"
+                                        data-color-name="{{ $colorItem['name'] }}"
+                                        data-color-code="{{ $colorItem['code'] }}"
+                                        title="{{ $colorItem['name'] }}"
+                                        aria-label="{{ $colorItem['name'] }}"
+                                        aria-pressed="{{ $isColorActive ? 'true' : 'false' }}">
+                                    @if (! empty($colorItem['cover_image_url']))
+                                        <img src="{{ $colorItem['cover_image_url'] }}" alt="{{ $colorItem['name'] }}" class="tw-pd-color-img">
+                                        <span class="tw-pd-color-badge-dot" style="background-color: {{ $colorItem['code'] }};" aria-hidden="true"></span>
+                                    @else
+                                        <span class="tw-pd-color-dot" style="background-color: {{ $colorItem['code'] }};"></span>
+                                    @endif
+                                </button>
+                            @endforeach
+                        </div>
                     </div>
-                </div>
+                @endif
 
-                <!-- Size Selector (UI Only) -->
-                <div class="tw-pd-option-group">
-                    <div class="tw-pd-option-head d-flex align-items-center justify-content-between">
-                        <span class="tw-pd-option-label">Size (UK): <strong data-pd-size-label>9</strong></span>
-                        <button type="button" class="tw-pd-size-guide-link" data-pd-jump-tab="size-guide">
-                            <i class="bi bi-rulers" aria-hidden="true"></i>
-                            <span>Size Guide</span>
-                        </button>
-                    </div>
+                <!-- Size Selector (Backend Data) -->
+                @if (! empty($productSizes))
+                    <div class="tw-pd-option-group" data-pd-size-group>
+                        <div class="tw-pd-option-head d-flex align-items-center justify-content-between">
+                            <span class="tw-pd-option-label">Size: <strong data-pd-size-label>{{ $selectedSize['display_label'] ?? $productSizes[0]['display_label'] }}</strong></span>
+                            <button type="button" class="tw-pd-size-guide-link" data-pd-jump-tab="size-guide">
+                                <i class="bi bi-rulers" aria-hidden="true"></i>
+                                <span>Size Guide</span>
+                            </button>
+                        </div>
 
-                    <div class="tw-pd-size-list">
-                        <button type="button" class="tw-pd-size-btn" data-pd-size data-size-label="6">6</button>
-                        <button type="button" class="tw-pd-size-btn" data-pd-size data-size-label="7">7</button>
-                        <button type="button" class="tw-pd-size-btn" data-pd-size data-size-label="8">8</button>
-                        <button type="button" class="tw-pd-size-btn is-active" data-pd-size data-size-label="9">9</button>
-                        <button type="button" class="tw-pd-size-btn" data-pd-size data-size-label="10">10</button>
-                        <button type="button" class="tw-pd-size-btn" data-pd-size data-size-label="11">11</button>
+                        <div class="tw-pd-size-list">
+                            @foreach ($productSizes as $sizeItem)
+                                @php
+                                    $isSizeAvailable = empty($availableSizeIdsForSelectedColor) || in_array($sizeItem['id'], $availableSizeIdsForSelectedColor, true);
+                                    $isSizeActive = $selectedSizeId === $sizeItem['id'];
+                                @endphp
+                                <button type="button"
+                                        class="tw-pd-size-btn {{ $isSizeActive ? 'is-active' : '' }} {{ ! $isSizeAvailable ? 'is-unavailable' : '' }}"
+                                        data-pd-size
+                                        data-size-id="{{ $sizeItem['id'] }}"
+                                        data-size-code="{{ $sizeItem['code'] }}"
+                                        data-size-label="{{ $sizeItem['display_label'] }}"
+                                        title="{{ $sizeItem['name'] }}"
+                                        aria-pressed="{{ $isSizeActive ? 'true' : 'false' }}"
+                                        @disabled(! $isSizeAvailable)>{{ $sizeItem['code'] }}</button>
+                            @endforeach
+                        </div>
                     </div>
-                </div>
+                @endif
 
                 <!-- Quantity Stepper (UI Only) -->
                 <div class="tw-pd-qty-row">
@@ -246,66 +261,143 @@
                 </div>
             </div>
 
-            <!-- Column 3: Delivery, Trust & Available Offers Sidebar -->
-            <aside class="tw-pd-sidebar" aria-label="Delivery, guarantees and offers">
+            <!-- Column 3: Delivery Details, Highlights & Offers Sidebar -->
+            @php
+                $estimatedDeliveryDate = now()->addDays(4)->format('j M');
+                $returnDays = (int) ($product->return_period_days ?: 7);
+                $sellerName = $product->brand?->name_en ?: 'TrendWear Official';
+                $isFreeDelivery = (bool) $product->is_free_shipping || (float) $initialPricing['display_price'] >= 999;
+            @endphp
+            <aside class="tw-pd-sidebar" aria-label="Delivery details, highlights and offers">
 
-                <!-- Card 1: Deliver To -->
-                <div class="tw-pd-side-card tw-pd-deliver-card">
-                    <div class="tw-pd-trust-item border-0">
-                        <div class="tw-pd-trust-icon" aria-hidden="true">
-                            <i class="bi bi-truck"></i>
+                <!-- Section 1: Delivery Details (Flipkart-style grouped panel) -->
+                <div class="tw-pd-side-card tw-pd-delivery-panel" data-pd-collapse-card>
+                    <button type="button" class="tw-pd-panel-head" data-pd-collapse-toggle aria-expanded="true">
+                        <h6 class="tw-pd-panel-title mb-0">Delivery details</h6>
+                        <span class="tw-pd-panel-chevron" aria-hidden="true">
+                            <i class="bi bi-chevron-up"></i>
+                        </span>
+                    </button>
+
+                    <div class="tw-pd-panel-body" data-pd-collapse-body>
+                        <div class="tw-pd-delivery-box">
+                            <!-- Address Row -->
+                            <button type="button" class="tw-pd-deliv-row" data-pd-address-toggle aria-expanded="false">
+                                <span class="tw-pd-deliv-icon" aria-hidden="true">
+                                    <i class="bi bi-house-door"></i>
+                                </span>
+                                <span class="tw-pd-deliv-content">
+                                    <span class="tw-pd-deliv-line">
+                                        <strong class="tw-pd-deliv-tag">HOME</strong>
+                                        <span class="tw-pd-deliv-addr" data-pd-address-text>Kerala, India - 673001</span>
+                                    </span>
+                                </span>
+                                <i class="bi bi-chevron-right tw-pd-deliv-arrow" aria-hidden="true"></i>
+                            </button>
+
+                            <!-- Inline Address / Pincode Editor -->
+                            <div class="tw-pd-address-editor d-none" data-pd-address-editor>
+                                <div class="tw-pd-address-input-row">
+                                    <input type="text"
+                                           class="tw-pd-address-input"
+                                           placeholder="Enter delivery city or pincode..."
+                                           value="Kerala, India - 673001"
+                                           aria-label="Delivery address or pincode"
+                                           data-pd-address-input>
+                                    <button type="button" class="tw-pd-address-save" data-pd-address-save>Check</button>
+                                </div>
+                            </div>
+
+                            <!-- Delivery ETA Row -->
+                            <div class="tw-pd-deliv-row tw-pd-deliv-row--static">
+                                <span class="tw-pd-deliv-icon" aria-hidden="true">
+                                    <i class="bi bi-truck"></i>
+                                </span>
+                                <span class="tw-pd-deliv-content">
+                                    <span class="tw-pd-deliv-line">
+                                        <span>Delivery by</span>
+                                        <strong class="tw-pd-delivery-date">{{ $estimatedDeliveryDate }}</strong>
+                                        @if ($isFreeDelivery)
+                                            <span class="tw-pd-free-pill">FREE</span>
+                                        @endif
+                                    </span>
+                                    <span class="tw-pd-deliv-sub">Fast doorstep delivery across India</span>
+                                </span>
+                                <i class="bi bi-chevron-right tw-pd-deliv-arrow" aria-hidden="true"></i>
+                            </div>
+
+                            <!-- Seller Row -->
+                            <div class="tw-pd-deliv-row tw-pd-deliv-row--static">
+                                <span class="tw-pd-deliv-icon" aria-hidden="true">
+                                    <i class="bi bi-shop"></i>
+                                </span>
+                                <span class="tw-pd-deliv-content">
+                                    <span class="tw-pd-deliv-line">
+                                        <span>Sold By</span>
+                                        <strong>{{ $sellerName }}</strong>
+                                    </span>
+                                    <span class="tw-pd-deliv-sub">
+                                        <span class="tw-pd-seller-rating">4.6 <i class="fa-solid fa-star" aria-hidden="true"></i></span>
+                                        <span>&bull; Verified TrendWear Partner</span>
+                                    </span>
+                                </span>
+                                <i class="bi bi-chevron-right tw-pd-deliv-arrow" aria-hidden="true"></i>
+                            </div>
                         </div>
-                        <div class="tw-pd-trust-body">
-                            <h6>Deliver to Kerala, India <i class="bi bi-chevron-down tw-pd-trust-chevron" aria-hidden="true"></i></h6>
-                            <p>Get it by <strong class="tw-pd-delivery-date">Fri, Dec 12</strong></p>
+
+                        <!-- Trust Pills Strip -->
+                        <div class="tw-pd-trust-pills" role="list" aria-label="Order guarantees">
+                            <span class="tw-pd-trust-pill" role="listitem">
+                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                                <span>{{ $returnDays }}-Day Return</span>
+                            </span>
+                            <span class="tw-pd-trust-pill" role="listitem">
+                                <i class="bi bi-cash-stack" aria-hidden="true"></i>
+                                <span>Cash on Delivery</span>
+                            </span>
+                            <span class="tw-pd-trust-pill" role="listitem">
+                                <i class="bi bi-shield-check" aria-hidden="true"></i>
+                                <span>TrendWear Assured</span>
+                            </span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Card 2: Trust Guarantees -->
-                <div class="tw-pd-side-card tw-pd-trust-card">
-                    <div class="tw-pd-trust-item">
-                        <div class="tw-pd-trust-icon" aria-hidden="true">
-                            <i class="bi bi-box-seam"></i>
-                        </div>
-                        <div class="tw-pd-trust-body">
-                            <h6>Free Delivery</h6>
-                            <p>On orders above ₹999</p>
+                <!-- Section 2: Product Highlights (2-Column Grid + All Details Link) -->
+                @if (! empty($productHighlights))
+                    <div class="tw-pd-side-card tw-pd-highlights-panel" data-pd-collapse-card>
+                        <button type="button" class="tw-pd-panel-head" data-pd-collapse-toggle aria-expanded="true">
+                            <h6 class="tw-pd-panel-title mb-0">Product highlights</h6>
+                            <span class="tw-pd-panel-chevron" aria-hidden="true">
+                                <i class="bi bi-chevron-up"></i>
+                            </span>
+                        </button>
+
+                        <div class="tw-pd-panel-body" data-pd-collapse-body>
+                            <div class="tw-pd-highlights-grid">
+                                @foreach ($productHighlights as $highlight)
+                                    <div class="tw-pd-hl-cell">
+                                        <span class="tw-pd-hl-key">{{ $highlight['label'] }}</span>
+                                        <strong @class([
+                                            'tw-pd-hl-val',
+                                            'text-capitalize' => ! empty($highlight['is_color']),
+                                        ]) @if (! empty($highlight['is_color'])) data-pd-highlight-color @endif>{{ $highlight['value'] }}</strong>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <button type="button" class="tw-pd-all-details-btn" data-pd-jump-tab="specifications">
+                                <span class="tw-pd-all-details-text">
+                                    <strong>All details</strong>
+                                    <small>Features, description and more</small>
+                                </span>
+                                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                            </button>
                         </div>
                     </div>
+                @endif
 
-                    <div class="tw-pd-trust-item">
-                        <div class="tw-pd-trust-icon" aria-hidden="true">
-                            <i class="bi bi-arrow-repeat"></i>
-                        </div>
-                        <div class="tw-pd-trust-body">
-                            <h6>Easy Returns</h6>
-                            <p>Within 7 Days</p>
-                        </div>
-                    </div>
-
-                    <div class="tw-pd-trust-item">
-                        <div class="tw-pd-trust-icon" aria-hidden="true">
-                            <i class="bi bi-shield-check"></i>
-                        </div>
-                        <div class="tw-pd-trust-body">
-                            <h6>100% Genuine</h6>
-                            <p>Branded Products</p>
-                        </div>
-                    </div>
-
-                    <div class="tw-pd-trust-item">
-                        <div class="tw-pd-trust-icon" aria-hidden="true">
-                            <i class="bi bi-credit-card-2-front"></i>
-                        </div>
-                        <div class="tw-pd-trust-body">
-                            <h6>Secure Payments</h6>
-                            <p>UPI, Cards &amp; Wallets</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card 3: Available Offers -->
+                <!-- Section 3: Available Offers -->
                 <div class="tw-pd-side-card tw-pd-offers-card">
                     <div class="tw-pd-offers-head">
                         <span class="tw-pd-offers-badge" aria-hidden="true">
@@ -460,18 +552,19 @@
                         </div>
 
                         <div class="tw-pd-desc-media">
-                            @if ($product->display_image_url)
-                                <img src="{{ $product->display_image_url }}" alt="{{ $product->display_name }} preview" loading="lazy">
-                            @else
-                                <div class="tw-pd-desc-placeholder" aria-hidden="true">
-                                    <i class="bi bi-bag"></i>
-                                </div>
-                            @endif
+                            <img src="{{ $primaryGalleryImage ?? '' }}"
+                                 alt="{{ $product->display_name }} preview"
+                                 class="{{ $hasGalleryImages ? '' : 'd-none' }}"
+                                 data-pd-desc-img
+                                 loading="lazy">
+                            <div class="tw-pd-desc-placeholder {{ $hasGalleryImages ? 'd-none' : '' }}" data-pd-desc-placeholder aria-hidden="true">
+                                <i class="bi bi-bag"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Tab 2: Specifications (UI Only) -->
+                <!-- Tab 2: Specifications -->
                 <div class="tw-pd-tab-panel" data-pd-panel="specifications">
                     <h2 class="tw-pd-panel-heading">Product Specifications</h2>
                     <div class="tw-pd-spec-grid">
@@ -481,8 +574,28 @@
                         </div>
                         <div class="tw-pd-spec-row">
                             <span class="tw-pd-spec-key">Brand</span>
-                            <span class="tw-pd-spec-val">TrendWear</span>
+                            <span class="tw-pd-spec-val">{{ $product->brand?->name_en ?: 'TrendWear' }}</span>
                         </div>
+                        @if (! empty($productColors))
+                            <div class="tw-pd-spec-row">
+                                <span class="tw-pd-spec-key">Available Colors</span>
+                                <span class="tw-pd-spec-val text-capitalize">{{ collect($productColors)->pluck('name')->implode(', ') }}</span>
+                            </div>
+                        @endif
+                        @if (! empty($productSizes))
+                            <div class="tw-pd-spec-row">
+                                <span class="tw-pd-spec-key">Available Sizes</span>
+                                <span class="tw-pd-spec-val">{{ collect($productSizes)->pluck('code')->implode(', ') }}</span>
+                            </div>
+                        @endif
+                        @foreach ($product->attributeValues as $attrVal)
+                            @if ($attrVal->attribute?->name && filled($attrVal->attribute_value))
+                                <div class="tw-pd-spec-row">
+                                    <span class="tw-pd-spec-key">{{ $attrVal->attribute->name }}</span>
+                                    <span class="tw-pd-spec-val">{{ $attrVal->attribute_value }}</span>
+                                </div>
+                            @endif
+                        @endforeach
                         <div class="tw-pd-spec-row">
                             <span class="tw-pd-spec-key">Fit Type</span>
                             <span class="tw-pd-spec-val">Regular Comfort Fit</span>
@@ -683,7 +796,7 @@
                     <div class="tw-pd-related-track" data-pd-rel-track>
                         <div class="tw-pd-related-grid" data-pd-rel-grid>
                             @foreach ($relatedProducts as $related)
-                                <article class="tw-pd-rel-card" data-pd-rel-card>
+                                <article class="tw-pd-rel-card" data-pd-rel-card data-product-card>
                                     <div class="tw-pd-rel-media position-relative">
                                         @if ($related->discount_percent)
                                             <span class="tw-pd-rel-badge">-{{ $related->discount_percent }}%</span>
@@ -691,9 +804,14 @@
                                         <button type="button" class="tw-pd-rel-wishlist" data-pd-card-wishlist aria-label="Add {{ $related->display_name }} to wishlist" aria-pressed="false">
                                             <i class="bi bi-heart" aria-hidden="true"></i>
                                         </button>
-                                        <a href="{{ $related->details_url }}" class="tw-pd-rel-img-link" aria-label="{{ $related->display_name }}">
+                                        <a href="{{ $related->details_url }}" class="tw-pd-rel-img-link" data-card-link aria-label="{{ $related->display_name }}">
                                             @if ($related->display_image_url)
-                                                <img src="{{ $related->display_image_url }}" alt="{{ $related->display_name }}" class="tw-pd-rel-img" loading="lazy">
+                                                <img src="{{ $related->display_image_url }}"
+                                                     alt="{{ $related->display_name }}"
+                                                     class="tw-pd-rel-img"
+                                                     data-card-img
+                                                     data-default-src="{{ $related->display_image_url }}"
+                                                     loading="lazy">
                                             @else
                                                 <div class="tw-pd-rel-placeholder" aria-hidden="true">
                                                     <i class="bi bi-bag"></i>
@@ -704,8 +822,32 @@
 
                                     <div class="tw-pd-rel-body d-flex flex-column">
                                         <h3 class="tw-pd-rel-name" title="{{ $related->display_name }}">
-                                            <a href="{{ $related->details_url }}">{{ $related->display_name }}</a>
+                                            <a href="{{ $related->details_url }}" data-card-link>{{ $related->display_name }}</a>
                                         </h3>
+                                        @if (! empty($related->display_colors))
+                                            <div class="tw-tp-colors" data-card-colors>
+                                                <div class="tw-tp-color-dots" role="group" aria-label="Available colors for {{ $related->display_name }}">
+                                                    @foreach ($related->display_colors as $relColor)
+                                                        @php
+                                                            $isRelColorActive = ($related->primary_color['id'] ?? null) === $relColor['id'];
+                                                        @endphp
+                                                        <button type="button"
+                                                                class="tw-tp-color-dot {{ $isRelColorActive ? 'is-active' : '' }}"
+                                                                style="background-color: {{ $relColor['code'] }};"
+                                                                title="{{ $relColor['name'] }}"
+                                                                aria-label="{{ $relColor['name'] }}"
+                                                                aria-pressed="{{ $isRelColorActive ? 'true' : 'false' }}"
+                                                                data-card-color-swatch
+                                                                data-color-id="{{ $relColor['id'] }}"
+                                                                data-color-name="{{ $relColor['name'] }}"
+                                                                data-color-image="{{ $relColor['cover_image_url'] ?? '' }}"
+                                                                data-color-url="{{ route('product.details', ['identifier' => $related->slug ?: $related->id, 'color' => $relColor['id']]) }}">
+                                                        </button>
+                                                    @endforeach
+                                                </div>
+                                                <span class="tw-tp-color-name" data-card-color-name>{{ $related->primary_color['name'] ?? $related->display_colors[0]['name'] }}</span>
+                                            </div>
+                                        @endif
                                         <div class="tw-pd-rel-rating">
                                             <i class="fa-solid fa-star" aria-hidden="true"></i>
                                             <span>4.5 (180)</span>
@@ -818,11 +960,14 @@
             <i class="bi bi-x-lg" aria-hidden="true"></i>
         </button>
         <div class="tw-pd-lightbox-inner">
-            @if ($product->display_image_url)
-                <img src="{{ $product->display_image_url }}" alt="{{ $product->display_name }}" class="tw-pd-lightbox-img" data-pd-lightbox-img>
-            @endif
+            <img src="{{ $primaryGalleryImage ?? '' }}"
+                 alt="{{ $product->display_name }}"
+                 class="tw-pd-lightbox-img {{ $hasGalleryImages ? '' : 'd-none' }}"
+                 data-pd-lightbox-img>
         </div>
     </div>
+
+    <script type="application/json" data-pd-config>{!! json_encode($productDetailPayload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 </div>
 @endsection
 
