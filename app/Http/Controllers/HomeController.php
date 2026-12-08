@@ -22,9 +22,9 @@ class HomeController extends Controller
             ->filter(function (Category $category): bool {
                 $media = $category->mediaFile;
 
-                return $media !== null
-                    && filled($media->path)
-                    && Storage::disk($media->disk ?: 'public')->exists($media->path);
+                return $media !== null &&
+                    filled($media->path) &&
+                    Storage::disk($media->disk ?: 'public')->exists($media->path);
             })
             ->values();
 
@@ -37,9 +37,9 @@ class HomeController extends Controller
             ->map(function (Banner $banner): Banner {
                 $media = $banner->mediaFile;
                 $diskName = $media?->disk ?: 'public';
-                $hasValidMedia = $media !== null
-                    && filled($media->path)
-                    && Storage::disk($diskName)->exists($media->path);
+                $hasValidMedia = $media !== null &&
+                    filled($media->path) &&
+                    Storage::disk($diskName)->exists($media->path);
 
                 $isWideImage = false;
 
@@ -58,13 +58,14 @@ class HomeController extends Controller
                 return $banner;
             });
 
-        $trendingProducts = $this->trendingProductsQuery()
+        $trendingProducts = $this
+            ->trendingProductsQuery()
             ->where('featured_product', 1)
             ->orderByDesc('best_selling_status')
             ->orderByDesc('new_arrival_product')
             ->orderByDesc('id')
             ->get($this->productSelectColumns())
-            ->map(fn (ItemMaster $item): ItemMaster => $this->decorateProduct($item));
+            ->map(fn(ItemMaster $item): ItemMaster => $this->decorateProduct($item));
 
         return view('frontend.index', compact('categories', 'banners', 'trendingProducts'));
     }
@@ -74,18 +75,20 @@ class HomeController extends Controller
      */
     public function trendingProducts(): View
     {
-        $trendingProducts = $this->trendingProductsQuery()
+        $trendingProducts = $this
+            ->trendingProductsQuery()
             ->orderByDesc('featured_product')
             ->orderByDesc('best_selling_status')
             ->orderByDesc('new_arrival_product')
             ->orderByDesc('id')
             ->get($this->productSelectColumns())
-            ->map(fn (ItemMaster $item): ItemMaster => $this->decorateProduct($item));
+            ->map(fn(ItemMaster $item): ItemMaster => $this->decorateProduct($item));
 
         $categoryCounts = $trendingProducts
-            ->filter(fn (ItemMaster $item): bool => $item->category_id !== null)
+            ->filter(fn(ItemMaster $item): bool => $item->category_id !== null)
             ->groupBy('category_id')
-            ->map->count();
+            ->map
+            ->count();
 
         $allCategories = Category::query()
             ->orderBy('sort_order')
@@ -98,11 +101,11 @@ class HomeController extends Controller
 
                 return $category;
             })
-            ->sortByDesc(fn (Category $category): int => $category->products_count > 0 ? 1 : 0)
+            ->sortByDesc(fn(Category $category): int => $category->products_count > 0 ? 1 : 0)
             ->values();
 
         $brandCounts = $trendingProducts
-            ->filter(fn (ItemMaster $item): bool => $item->brand_id !== null && $item->brand !== null)
+            ->filter(fn(ItemMaster $item): bool => $item->brand_id !== null && $item->brand !== null)
             ->groupBy('brand_id')
             ->map(function ($items): array {
                 $brand = $items->first()->brand;
@@ -117,9 +120,9 @@ class HomeController extends Controller
             ->values();
 
         $discountCounts = [
-            10 => $trendingProducts->filter(fn (ItemMaster $item): bool => (int) ($item->discount_percent ?? 0) >= 10)->count(),
-            25 => $trendingProducts->filter(fn (ItemMaster $item): bool => (int) ($item->discount_percent ?? 0) >= 25)->count(),
-            50 => $trendingProducts->filter(fn (ItemMaster $item): bool => (int) ($item->discount_percent ?? 0) >= 50)->count(),
+            10 => $trendingProducts->filter(fn(ItemMaster $item): bool => (int) ($item->discount_percent ?? 0) >= 10)->count(),
+            25 => $trendingProducts->filter(fn(ItemMaster $item): bool => (int) ($item->discount_percent ?? 0) >= 25)->count(),
+            50 => $trendingProducts->filter(fn(ItemMaster $item): bool => (int) ($item->discount_percent ?? 0) >= 50)->count(),
         ];
 
         $highestPrice = (float) ($trendingProducts->max('display_price') ?? 0);
@@ -132,6 +135,50 @@ class HomeController extends Controller
             'discountCounts',
             'maxPriceFilter'
         ));
+    }
+
+    /**
+     * Display the product details page using only the product's name, image, and price.
+     */
+    public function productDetails(string $identifier): View
+    {
+        $product = ItemMaster::query()
+            ->with([
+                'category:id,name_en,name_ar',
+                'brand:id,name_en,name_ar',
+                'masterImage:id,mediable_type,mediable_id,disk,path,collection',
+                'mediaFile:id,mediable_type,mediable_id,disk,path,collection',
+                'colorImages:id,item_master_id,image_path,is_primary,sort_order',
+                'variants:id,item_master_id,selling_price,offer_price,min_retail_price,status',
+            ])
+            ->where(function (Builder $query) use ($identifier): void {
+                $query->where('slug', $identifier);
+
+                if (ctype_digit($identifier)) {
+                    $query->orWhere('id', (int) $identifier);
+                }
+            })
+            ->firstOrFail($this->productSelectColumns());
+
+        $this->decorateProduct($product);
+
+        $relatedProducts = ItemMaster::query()
+            ->where('id', '!=', $product->id)
+            ->with([
+                'category:id,name_en,name_ar',
+                'brand:id,name_en,name_ar',
+                'masterImage:id,mediable_type,mediable_id,disk,path,collection',
+                'mediaFile:id,mediable_type,mediable_id,disk,path,collection',
+                'colorImages:id,item_master_id,image_path,is_primary,sort_order',
+                'variants:id,item_master_id,selling_price,offer_price,min_retail_price,status',
+            ])
+            ->orderByDesc('trending_product')
+            ->orderByDesc('id')
+            ->limit(14)
+            ->get($this->productSelectColumns())
+            ->map(fn(ItemMaster $item): ItemMaster => $this->decorateProduct($item));
+
+        return view('frontend.product-details', compact('product', 'relatedProducts'));
     }
 
     /**
@@ -186,9 +233,15 @@ class HomeController extends Controller
         $imageUrl = $this->resolveProductImageUrl($item);
         [$displayPrice, $comparePrice, $discountPercent] = $this->resolveProductPricing($item);
 
+        $displayName = app()->getLocale() === 'ar'
+            ? ($item->name_ar ?: $item->name_en)
+            : $item->name_en;
+
         $metaLabel = $item->brand?->name_en
             ?: ($item->best_selling_status ? 'Best Seller' : ($item->new_arrival_product ? 'New Arrival' : ($item->category?->name_en ?: 'Trending')));
 
+        $item->setAttribute('display_name', $displayName);
+        $item->setAttribute('details_url', route('product.details', $item->slug ?: $item->id));
         $item->setAttribute('display_image_url', $imageUrl);
         $item->setAttribute('display_price', $displayPrice);
         $item->setAttribute('compare_price', $comparePrice);
@@ -216,7 +269,8 @@ class HomeController extends Controller
             }
         }
 
-        $orderedColorImages = $item->colorImages
+        $orderedColorImages = $item
+            ->colorImages
             ->sortBy([
                 ['is_primary', 'desc'],
                 ['sort_order', 'asc'],
@@ -281,6 +335,6 @@ class HomeController extends Controller
     {
         $hasDecimals = abs($amount - floor($amount)) > 0.001;
 
-        return '₹'.number_format($amount, $hasDecimals ? 2 : 0);
+        return '₹' . number_format($amount, $hasDecimals ? 2 : 0);
     }
 }

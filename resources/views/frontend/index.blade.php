@@ -895,7 +895,7 @@
                                         <i class="bi bi-heart" aria-hidden="true"></i>
                                     </button>
 
-                                    <a href="#product-{{ $product->slug ?: $product->id }}" class="tw-tp-img-link" aria-label="{{ $productName }}">
+                                    <a href="{{ route('product.details', $product->slug ?: $product->id) }}" class="tw-tp-img-link" aria-label="{{ $productName }}">
                                         @if ($product->display_image_url)
                                             <img src="{{ $product->display_image_url }}"
                                                  alt="{{ $productName }}"
@@ -911,7 +911,7 @@
 
                                 <div class="tw-tp-body">
                                     <h3 class="tw-tp-name" title="{{ $productName }}">
-                                        <a href="#product-{{ $product->slug ?: $product->id }}">{{ $productName }}</a>
+                                        <a href="{{ route('product.details', $product->slug ?: $product->id) }}">{{ $productName }}</a>
                                     </h3>
 
                                     <div class="tw-tp-rating">

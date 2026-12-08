@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Trend wear</title>
+    <title>@yield('title', 'Trend wear')</title>
     <!-- Trend Wear Favicon -->
     @php
         $faviconVersion = file_exists(public_path('assets/img/logo-img/logo.png'))
@@ -40,6 +40,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    @stack('styles')
 </head>
 <body>
 
