@@ -124,4 +124,37 @@ class SettingsCarouselTest extends TestCase
             'is_delete' => 1,
         ]);
     }
+
+    public function test_active_settings_carousels_are_displayed_on_frontend_home_page(): void
+    {
+        Storage::fake('public');
+
+        $activeCarousel = Carousel::create([
+            'title' => 'FAMILY COLLECTION',
+            'heading' => 'Style For Everyone',
+            'subheading' => 'Explore curated fashion for Men, Women & Kids',
+            'shop_now_url' => '#family-collection',
+        ]);
+        $activeCarousel->syncMediaFile(UploadedFile::fake()->image('family.jpg', 1920, 800), 'carousels');
+
+        $deletedCarousel = Carousel::create([
+            'title' => 'HIDDEN CAROUSEL',
+            'heading' => 'Deleted Slide',
+            'subheading' => 'Should not appear',
+            'shop_now_url' => '#deleted-slide',
+            'is_delete' => 1,
+        ]);
+
+        $response = $this->get(route('index'));
+
+        $response->assertOk()
+            ->assertSee('heroBannerCarousel')
+            ->assertSee('FAMILY COLLECTION')
+            ->assertSee('Style For')
+            ->assertSee('Everyone')
+            ->assertSee('Explore curated fashion for Men, Women &amp; Kids', false)
+            ->assertSee('#family-collection')
+            ->assertSee($activeCarousel->mediaFile->url, false)
+            ->assertDontSee($deletedCarousel->title);
+    }
 }

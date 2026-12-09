@@ -7,12 +7,14 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Modules\ProductManagement\Models\Category;
 use Modules\ProductManagement\Models\ColorManagement;
 use Modules\ProductManagement\Models\ItemMaster;
 use Modules\ProductManagement\Models\ItemVariant;
 use Modules\ProductManagement\Models\Size;
 use Modules\Settings\Models\Banner;
+use Modules\Settings\Models\Carousel;
 
 class HomeController extends Controller
 {
@@ -83,9 +85,38 @@ class HomeController extends Controller
         $autoScrollBanners = $banners->count() > 3;
         $bannerScrollTime = max(18, $banners->count() * 6);
 
+        $carousels = Carousel::query()
+            ->where('is_delete', 0)
+            ->with('mediaFile:id,mediable_type,mediable_id,disk,path')
+            ->orderBy('id')
+            ->get(['id', 'title', 'heading', 'subheading', 'shop_now_url'])
+            ->map(function (Carousel $carousel): Carousel {
+                $media = $carousel->mediaFile;
+                $diskName = $media?->disk ?: 'public';
+                $hasValidMedia = $media !== null &&
+                    filled($media->path) &&
+                    Storage::disk($diskName)->exists($media->path);
+
+                $heading = trim((string) $carousel->heading);
+                if (str_contains($heading, ' ')) {
+                    $headingMain = Str::beforeLast($heading, ' ');
+                    $headingAccent = Str::afterLast($heading, ' ');
+                } else {
+                    $headingMain = '';
+                    $headingAccent = $heading;
+                }
+
+                $carousel->setAttribute('display_image_url', $hasValidMedia ? $media->url : null);
+                $carousel->setAttribute('heading_main', $headingMain);
+                $carousel->setAttribute('heading_accent', $headingAccent);
+
+                return $carousel;
+            });
+
         return view('frontend.index', compact(
             'categories',
             'banners',
+            'carousels',
             'trendingProducts',
             'autoScrollBanners',
             'bannerScrollTime'
