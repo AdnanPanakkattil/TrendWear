@@ -72,9 +72,6 @@
 
   @stack('styles')
   <link rel="stylesheet" href="{{ asset('assets/css/trendwear-admin.css') }}?v={{ filemtime(public_path('assets/css/trendwear-admin.css')) }}" />
-  @php
-    $userThemePalette = \App\Models\User::resolveThemePalette(auth()->user()?->theme_color);
-  @endphp
   <style id="tw-user-theme-vars">
     :root,
     html:not(.dark-style),

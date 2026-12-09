@@ -6,14 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>@yield('title', 'Trend wear')</title>
     <!-- Trend Wear Favicon -->
-    @php
-        $faviconVersion = file_exists(public_path('assets/img/logo-img/logo.png'))
-            ? filemtime(public_path('assets/img/logo-img/logo.png'))
-            : time();
-    @endphp
-    <link rel="icon" type="image/png" href="{{ asset('assets/img/logo-img/logo.png') }}?v={{ $faviconVersion }}">
-    <link rel="shortcut icon" type="image/png" href="{{ asset('assets/img/logo-img/logo.png') }}?v={{ $faviconVersion }}">
-    <link rel="apple-touch-icon" href="{{ asset('assets/img/logo-img/logo.png') }}?v={{ $faviconVersion }}">
+    <link rel="icon" type="image/png" href="{{ asset('assets/img/logo-img/logo.png') }}">
+    <link rel="shortcut icon" type="image/png" href="{{ asset('assets/img/logo-img/logo.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('assets/img/logo-img/logo.png') }}">
     <meta name="description" content="Urban Bites - We do not just cook, we create your emotions! Experience artisan culinary delights, fresh ingredients, and fast delivery.">
 
     <!-- Google Fonts: Rubik & Outfit -->

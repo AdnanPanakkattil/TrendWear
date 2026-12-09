@@ -14,8 +14,13 @@ class BackendController extends Controller
 
     public function profile(): View
     {
+        $user = Auth::user();
+
         return view('backend.profile', [
-            'user' => Auth::user(),
+            'user' => $user,
+            'displayName' => $user?->name ?? ($user?->username ?? 'John Doe'),
+            'displayEmail' => $user?->email ?? 'john@example.com',
+            'displayPhone' => $user?->mobile_no ?? '+91 98765 43210',
         ]);
     }
 }

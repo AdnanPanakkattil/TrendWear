@@ -269,21 +269,10 @@
                                                 <label class="form-label labez mb-0">Color Theme</label>
                                             </div>
                                             <div id="colors_container" class="d-flex flex-wrap gap-3 align-items-start pt-1">
-                                                @php
-                                                    $selectedColorIds = old('colors', $itemMaster->colors ?? []);
-                                                    if (!is_array($selectedColorIds)) {
-                                                        $selectedColorIds = $selectedColorIds ? [(int)$selectedColorIds] : [];
-                                                    } else {
-                                                        $selectedColorIds = array_values(array_filter(array_map('intval', $selectedColorIds)));
-                                                    }
-                                                @endphp
-                                                @if(isset($colors) && $colors->count() > 0)
+                                                @if(!empty($colors) && $colors->count() > 0)
                                                     @foreach($colors as $color)
-                                                        @php
-                                                            $isColorChecked = in_array((int)$color->id, $selectedColorIds, true);
-                                                        @endphp
-                                                        <label class="color-swatch-item {{ $isColorChecked ? 'active' : '' }}" data-color-id="{{ $color->id }}" data-color-name="{{ $color->name_en }}" data-color-code="{{ $color->color_code }}" title="{{ $color->name_en }} ({{ $color->color_code }})">
-                                                            <input type="checkbox" name="colors[]" value="{{ $color->id }}" class="color-checkbox d-none" {{ $isColorChecked ? 'checked' : '' }}>
+                                                        <label class="color-swatch-item @if(in_array($color->id, $selectedColorIds)) active @endif" data-color-id="{{ $color->id }}" data-color-name="{{ $color->name_en }}" data-color-code="{{ $color->color_code }}" title="{{ $color->name_en }} ({{ $color->color_code }})">
+                                                            <input type="checkbox" name="colors[]" value="{{ $color->id }}" class="color-checkbox d-none" @if(in_array($color->id, $selectedColorIds)) checked @endif>
                                                             <span class="color-swatch-circle" style="background-color: {{ $color->color_code }};"></span>
                                                             <span class="color-swatch-name">{{ $color->name_en }}</span>
                                                         </label>
@@ -341,27 +330,20 @@
                                                 </small>
                                             </div>
                                             <div id="sizes_container" class="d-flex flex-wrap gap-2 align-items-center">
-                                                @php
-                                                    $selectedSizeIds = old('size', $itemMaster->size ?? []);
-                                                    if (!is_array($selectedSizeIds)) {
-                                                        $selectedSizeIds = $selectedSizeIds ? [(int)$selectedSizeIds] : [];
-                                                    } else {
-                                                        $selectedSizeIds = array_values(array_filter(array_map('intval', $selectedSizeIds)));
-                                                    }
-                                                @endphp
-                                                @if(isset($availableSizes) && $availableSizes->count() > 0)
+                                                @if(!empty($availableSizes) && $availableSizes->count() > 0)
                                                     @foreach($availableSizes as $size)
-                                                        @php
-                                                            $isChecked = in_array((int)$size->id, $selectedSizeIds, true);
-                                                        @endphp
-                                                        <label class="size-pill-option {{ $isChecked ? 'active' : '' }}" data-size-id="{{ $size->id }}" data-size-code="{{ $size->code }}" data-size-name="{{ $size->name }}" title="{{ $size->name }} ({{ $size->code }})">
-                                                            <input type="checkbox" name="size[]" value="{{ $size->id }}" class="size-checkbox d-none" {{ $isChecked ? 'checked' : '' }}>
+                                                        <label class="size-pill-option @if(in_array($size->id, $selectedSizeIds)) active @endif" data-size-id="{{ $size->id }}" data-size-code="{{ $size->code }}" data-size-name="{{ $size->name }}" title="{{ $size->name }} ({{ $size->code }})">
+                                                            <input type="checkbox" name="size[]" value="{{ $size->id }}" class="size-checkbox d-none" @if(in_array($size->id, $selectedSizeIds)) checked @endif>
                                                             <span class="size-code-text">{{ $size->code }}</span>
                                                         </label>
                                                     @endforeach
                                                 @else
                                                     <div class="text-muted small no-sizes-msg">
-                                                        {{ isset($itemMaster) && $itemMaster->category_id ? 'No sizes found for this category.' : 'Select a category to view sizes' }}
+                                                        @if(isset($itemMaster) && $itemMaster->category_id)
+                                                            No sizes found for this category.
+                                                        @else
+                                                            Select a category to view sizes
+                                                        @endif
                                                     </div>
                                                 @endif
                                             </div>
@@ -446,15 +428,7 @@
                                                 </div>
                                                 <div class="card-body p-4">
                                                     <div class="row g-3" id="product_attributes_container">
-                                                        @php
-                                                            $existingValues = isset($itemMaster) && $itemMaster->attributeValues
-                                                                ? $itemMaster->attributeValues->pluck('attribute_value', 'attribute_id')->toArray()
-                                                                : [];
-                                                        @endphp
                                                         @foreach($attributes ?? [] as $attr)
-                                                            @php
-                                                                $val = $existingValues[$attr->id] ?? '';
-                                                            @endphp
                                                             <div class="col-md-6 attribute-field-wrap" data-category-type="{{ $attr->category_type }}">
                                                                 <label class="form-label labez" for="attr_{{ $attr->id }}">
                                                                     {{ $attr->name }}
@@ -464,13 +438,13 @@
                                                                     <select class="form-select tw-select" id="attr_{{ $attr->id }}" name="attributes[{{ $attr->id }}]">
                                                                         <option value="">Select {{ $attr->name }}</option>
                                                                         @foreach($attr->options as $opt)
-                                                                            <option value="{{ $opt }}" {{ (string)$val === (string)$opt ? 'selected' : '' }}>{{ $opt }}</option>
+                                                                            <option value="{{ $opt }}" @if(($attributeValues[$attr->id] ?? '') == $opt) selected @endif>{{ $opt }}</option>
                                                                         @endforeach
                                                                     </select>
                                                                 @elseif($attr->input_type === 'number')
-                                                                    <input type="number" step="any" class="form-control" id="attr_{{ $attr->id }}" name="attributes[{{ $attr->id }}]" value="{{ $val }}" placeholder="{{ $attr->name }}">
+                                                                    <input type="number" step="any" class="form-control" id="attr_{{ $attr->id }}" name="attributes[{{ $attr->id }}]" value="{{ $attributeValues[$attr->id] ?? '' }}" placeholder="{{ $attr->name }}">
                                                                 @else
-                                                                    <input type="text" class="form-control" id="attr_{{ $attr->id }}" name="attributes[{{ $attr->id }}]" value="{{ $val }}" placeholder="{{ $attr->name }}">
+                                                                    <input type="text" class="form-control" id="attr_{{ $attr->id }}" name="attributes[{{ $attr->id }}]" value="{{ $attributeValues[$attr->id] ?? '' }}" placeholder="{{ $attr->name }}">
                                                                 @endif
                                                             </div>
                                                         @endforeach

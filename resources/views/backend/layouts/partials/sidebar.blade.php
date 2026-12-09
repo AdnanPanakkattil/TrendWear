@@ -30,7 +30,7 @@
     </li>
 
     <!-- Dashboard -->
-    <li class="menu-item {{ request()->routeIs('backend.dashboard') ? 'active' : '' }}" id="menu_dashboard">
+    <li class="menu-item @if (request()->routeIs('backend.dashboard')) active @endif" id="menu_dashboard">
       <a href="{{ route('backend.dashboard') }}" class="menu-link">
         <i class="menu-icon ti ti-smart-home"></i>
         <div data-i18n="Dashboard">Dashboard</div>
@@ -43,14 +43,14 @@
       <span class="menu-header-text">Modules</span>
     </li>
 
-    <li class="menu-item {{ request()->routeIs('user.*', 'superadmin.*', 'admin.*', 'staff.*', 'inventorymanager.*', 'customer.*', 'backend.superadmin', 'backend.admin', 'backend.staff', 'backend.inventorymanager', 'backend.customer') ? 'active open' : '' }}" id="menu_user_management">
+    <li class="menu-item @if (request()->routeIs('user.*', 'superadmin.*', 'admin.*', 'staff.*', 'inventorymanager.*', 'customer.*', 'backend.superadmin', 'backend.admin', 'backend.staff', 'backend.inventorymanager', 'backend.customer')) active open @endif" id="menu_user_management">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon ti ti-users"></i>
         <div>User Management</div>
       </a>
       <div class="menu-floating-tooltip">User Management</div>
       <ul class="menu-sub">
-        <li class="menu-item {{ request()->routeIs('user.index') ? 'active' : '' }}" id="menu_user_sub">
+        <li class="menu-item @if (request()->routeIs('user.index')) active @endif" id="menu_user_sub">
           <a href="{{ route('user.index') }}" class="menu-link">
             <div data-i18n="Users">All Users</div>
           </a>
@@ -58,7 +58,7 @@
       </ul>
     </li>
 
-    <li class="menu-item {{ request()->routeIs('productmanagement.*', 'category.*', 'item_master*') ? 'active open' : '' }}" id="menu_product_management">
+    <li class="menu-item @if (request()->routeIs('productmanagement.*', 'category.*', 'item_master*')) active open @endif" id="menu_product_management">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon ti ti-box"></i>
         <div>Product Management</div>
@@ -67,37 +67,37 @@
 
       <ul class="menu-sub">
 
-        <li class="menu-item {{ request()->routeIs('productmanagement.item_master', 'item_master*') ? 'active' : '' }}" id="menu_item_master_sub">
+        <li class="menu-item @if (request()->routeIs('productmanagement.item_master', 'item_master*')) active @endif" id="menu_item_master_sub">
           <a href="{{ route('productmanagement.item_master') }}" class="menu-link">
             <div data-i18n="Item Master">Item Master</div>
           </a>
         </li>
 
-        <li class="menu-item {{ request()->routeIs('productmanagement.categories', 'categories*') ? 'active' : '' }}" id="menu_category_sub">
+        <li class="menu-item @if (request()->routeIs('productmanagement.categories', 'categories*')) active @endif" id="menu_category_sub">
           <a href="{{ route('productmanagement.categories') }}" class="menu-link">
             <div data-i18n="Categories">Categories</div>
           </a>
         </li>
 
-        <li class="menu-item {{ request()->routeIs('productmanagement.sub_categories', 'sub_categories*') ? 'active' : '' }}" id="menu_category_sub">
+        <li class="menu-item @if (request()->routeIs('productmanagement.sub_categories', 'sub_categories*')) active @endif" id="menu_category_sub">
           <a href="{{ route('productmanagement.sub_categories') }}" class="menu-link">
             <div data-i18n="Sub Categories">Sub Categories</div>
           </a>
         </li>
 
-        <li class="menu-item {{ request()->routeIs('productmanagement.brands', 'brands*') ? 'active' : '' }}" id="menu_brand_sub">
+        <li class="menu-item @if (request()->routeIs('productmanagement.brands', 'brands*')) active @endif" id="menu_brand_sub">
           <a href="{{ route('productmanagement.brands') }}" class="menu-link">
             <div data-i18n="Brand">Brand</div>
           </a>
         </li>
 
-        <li class="menu-item {{ request()->routeIs('productmanagement.sizes*', 'sizes*') ? 'active' : '' }}" id="menu_size_management_sub">
+        <li class="menu-item @if (request()->routeIs('productmanagement.sizes*', 'sizes*')) active @endif" id="menu_size_management_sub">
           <a href="{{ route('productmanagement.sizes') }}" class="menu-link">
             <div data-i18n="Size Management">Size Management</div>
           </a>
         </li>
 
-        <li class="menu-item {{ request()->routeIs('productmanagement.colors*', 'colors*') ? 'active' : '' }}" id="menu_color_management_sub">
+        <li class="menu-item @if (request()->routeIs('productmanagement.colors*', 'colors*')) active @endif" id="menu_color_management_sub">
           <a href="{{ route('productmanagement.colors') }}" class="menu-link">
             <div data-i18n="Color Management">Color Management</div>
           </a>
@@ -107,14 +107,14 @@
 
     </li>
 
-    <li class="menu-item {{ request()->routeIs('settings.*') ? 'active open' : '' }}" id="menu_settings">
+    <li class="menu-item @if (request()->routeIs('settings.*')) active open @endif" id="menu_settings">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon ti ti-settings"></i>
         <div>Settings</div>
       </a>
       <div class="menu-floating-tooltip">Settings</div>
       <ul class="menu-sub">
-        <li class="menu-item {{ request()->routeIs('settings.banner') ? 'active' : '' }}" id="menu_banner_sub">
+        <li class="menu-item @if (request()->routeIs('settings.banner')) active @endif" id="menu_banner_sub">
           <a href="{{ route('settings.banner') }}" class="menu-link">
             <div data-i18n="Banner">Banner</div>
           </a>

@@ -142,8 +142,11 @@ class ItemMasterController extends Controller
 
         $attributes = ProductAttribute::where('status', 1)->orderBy('sort_order')->get();
         $existingColorImages = [];
+        $selectedColorIds = [];
+        $selectedSizeIds = [];
+        $attributeValues = [];
 
-        return view('productmanagement::add_item_master', compact('categories', 'brands', 'nextItemCode', 'colors', 'attributes', 'existingColorImages'));
+        return view('productmanagement::add_item_master', compact('categories', 'brands', 'nextItemCode', 'colors', 'attributes', 'existingColorImages', 'selectedColorIds', 'selectedSizeIds', 'attributeValues'));
     }
 
     /**
@@ -251,7 +254,13 @@ class ItemMasterController extends Controller
             ];
         });
 
-        return view('productmanagement::add_item_master', compact('itemMaster', 'categories', 'brands', 'availableSizes', 'colors', 'attributes', 'existingColorImages'));
+        $selectedColorIds = array_map('intval', (array) ($itemMaster->colors ?? []));
+        $selectedSizeIds = array_map('intval', (array) ($itemMaster->size ?? []));
+
+        // attribute_id => saved value
+        $attributeValues = $itemMaster->attributeValues->pluck('attribute_value', 'attribute_id')->toArray();
+
+        return view('productmanagement::add_item_master', compact('itemMaster', 'categories', 'brands', 'availableSizes', 'colors', 'attributes', 'existingColorImages', 'selectedColorIds', 'selectedSizeIds', 'attributeValues'));
     }
 
     /**

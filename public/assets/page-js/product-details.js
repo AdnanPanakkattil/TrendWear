@@ -234,6 +234,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const colorBtns = Array.from(page.querySelectorAll('[data-pd-color]'));
     const sizeBtns = Array.from(page.querySelectorAll('[data-pd-size]'));
     const colorLabel = page.querySelector('[data-pd-color-label]');
+    const titleColorEl = page.querySelector('[data-pd-title-color]');
     const sizeLabel = page.querySelector('[data-pd-size-label]');
     const priceEl = page.querySelector('[data-pd-price]');
     const comparePriceEl = page.querySelector('[data-pd-compare-price]');
@@ -371,6 +372,9 @@ document.addEventListener('DOMContentLoaded', function () {
             const colorName = btn.getAttribute('data-color-name') || '';
             if (colorLabel) {
                 colorLabel.textContent = colorName;
+            }
+            if (titleColorEl) {
+                titleColorEl.textContent = colorName ? ' (' + colorName + ')' : '';
             }
             page.querySelectorAll('[data-pd-highlight-color]').forEach(function (el) {
                 el.textContent = colorName;

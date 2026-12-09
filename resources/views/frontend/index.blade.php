@@ -762,25 +762,15 @@
 
     <!-- 5. Promotional Banners Section (Dynamic from Settings Module) -->
     @if ($banners->isNotEmpty())
-        @php
-            $shouldAutoScrollBanners = $banners->count() > 3;
-            $bannerScrollDuration = max(18, $banners->count() * 6);
-        @endphp
         <section class="tw-promo-banners-section" aria-label="Featured Promotions">
             <div class="container-fluid px-2 px-md-3">
-                <div @class([
-                    'tw-promo-banners-viewport',
-                    'is-marquee' => $shouldAutoScrollBanners,
-                ]) style="--tw-promo-duration: {{ $bannerScrollDuration }}s;">
+                <div class="tw-promo-banners-viewport @if ($autoScrollBanners) is-marquee @endif" style="--tw-promo-duration: {{ $bannerScrollTime }}s;">
                     <div class="tw-promo-banners-marquee">
                         <div class="tw-promo-banners-group">
                             @foreach ($banners as $banner)
-                                <article @class([
-                                    'tw-promo-banner-card',
-                                    'tw-promo-banner-card--product' => $banner->is_wide_image,
-                                ])>
+                                <article class="tw-promo-banner-card @if ($banner->is_wide_image) tw-promo-banner-card--product @endif">
                                     <div class="tw-promo-banner-content">
-                                        <h3 class="tw-promo-banner-title">{{ app()->getLocale() === 'ar' ? ($banner->text_ar ?: $banner->text_en) : $banner->text_en }}</h3>
+                                        <h3 class="tw-promo-banner-title">{{ $banner->display_text }}</h3>
                                         <a href="#banner-{{ $banner->id }}" class="tw-promo-banner-btn">
                                             <span>Shop Now</span>
                                             <i class="bi bi-arrow-right" aria-hidden="true"></i>
@@ -799,15 +789,12 @@
                             @endforeach
                         </div>
 
-                        @if ($shouldAutoScrollBanners)
+                        @if ($autoScrollBanners)
                             <div class="tw-promo-banners-group" aria-hidden="true">
                                 @foreach ($banners as $banner)
-                                    <article @class([
-                                        'tw-promo-banner-card',
-                                        'tw-promo-banner-card--product' => $banner->is_wide_image,
-                                    ])>
+                                    <article class="tw-promo-banner-card @if ($banner->is_wide_image) tw-promo-banner-card--product @endif">
                                         <div class="tw-promo-banner-content">
-                                            <h3 class="tw-promo-banner-title">{{ app()->getLocale() === 'ar' ? ($banner->text_ar ?: $banner->text_en) : $banner->text_en }}</h3>
+                                            <h3 class="tw-promo-banner-title">{{ $banner->display_text }}</h3>
                                             <a href="#banner-{{ $banner->id }}" class="tw-promo-banner-btn" tabindex="-1">
                                                 <span>Shop Now</span>
                                                 <i class="bi bi-arrow-right" aria-hidden="true"></i>
@@ -876,35 +863,26 @@
                 <div class="tw-tp-track" data-tp-track>
                     <div class="tw-tp-grid" data-tp-grid>
                         @foreach ($trendingProducts as $product)
-                            @php
-                                $productName = app()->getLocale() === 'ar'
-                                    ? ($product->name_ar ?: $product->name_en)
-                                    : $product->name_en;
-                            @endphp
                             <article class="tw-tp-card" data-tp-card data-product-card>
                                 <div class="tw-tp-media">
                                     @if ($product->discount_percent)
                                         <span class="tw-tp-discount-badge">-{{ $product->discount_percent }}%</span>
                                     @endif
 
-                                    <button type="button"
-                                            class="tw-tp-wishlist-btn"
-                                            data-tp-wishlist
-                                            aria-label="Add {{ $productName }} to wishlist"
-                                            aria-pressed="false">
-                                        <i class="bi bi-heart" aria-hidden="true"></i>
+                                    <button type="button" class="tw-tp-wishlist-btn" data-tp-wishlist>
+                                        <i class="bi bi-heart"></i>
                                     </button>
 
-                                    <a href="{{ $product->details_url }}" class="tw-tp-img-link" data-card-link aria-label="{{ $productName }}">
+                                    <a href="{{ $product->details_url }}" class="tw-tp-img-link" data-card-link>
                                         @if ($product->display_image_url)
                                             <img src="{{ $product->display_image_url }}"
-                                                 alt="{{ $productName }}"
+                                                 alt="{{ $product->display_name }}"
                                                  class="tw-tp-img"
                                                  data-card-img
                                                  data-default-src="{{ $product->display_image_url }}"
                                                  loading="lazy">
                                         @else
-                                            <div class="tw-tp-img-placeholder" aria-hidden="true">
+                                            <div class="tw-tp-img-placeholder">
                                                 <i class="bi bi-bag"></i>
                                             </div>
                                         @endif
@@ -912,34 +890,9 @@
                                 </div>
 
                                 <div class="tw-tp-body">
-                                    <h3 class="tw-tp-name" title="{{ $productName }}">
-                                        <a href="{{ $product->details_url }}" data-card-link>{{ $productName }}</a>
+                                    <h3 class="tw-tp-name" title="{{ $product->card_title }}">
+                                        <a href="{{ $product->details_url }}" data-card-link>{{ $product->card_title }}</a>
                                     </h3>
-
-                                    @if (! empty($product->display_colors))
-                                        <div class="tw-tp-colors" data-card-colors>
-                                            <div class="tw-tp-color-dots" role="group" aria-label="Available colors for {{ $productName }}">
-                                                @foreach ($product->display_colors as $colorItem)
-                                                    @php
-                                                        $isActiveColor = ($product->primary_color['id'] ?? null) === $colorItem['id'];
-                                                    @endphp
-                                                    <button type="button"
-                                                            class="tw-tp-color-dot {{ $isActiveColor ? 'is-active' : '' }}"
-                                                            style="background-color: {{ $colorItem['code'] }};"
-                                                            title="{{ $colorItem['name'] }}"
-                                                            aria-label="{{ $colorItem['name'] }}"
-                                                            aria-pressed="{{ $isActiveColor ? 'true' : 'false' }}"
-                                                            data-card-color-swatch
-                                                            data-color-id="{{ $colorItem['id'] }}"
-                                                            data-color-name="{{ $colorItem['name'] }}"
-                                                            data-color-image="{{ $colorItem['cover_image_url'] ?? '' }}"
-                                                            data-color-url="{{ route('product.details', ['identifier' => $product->slug ?: $product->id, 'color' => $colorItem['id']]) }}">
-                                                    </button>
-                                                @endforeach
-                                            </div>
-                                            <span class="tw-tp-color-name" data-card-color-name>{{ $product->primary_color['name'] ?? $product->display_colors[0]['name'] }}</span>
-                                        </div>
-                                    @endif
 
                                     <div class="tw-tp-rating">
                                         <i class="fa-solid fa-star" aria-hidden="true"></i>

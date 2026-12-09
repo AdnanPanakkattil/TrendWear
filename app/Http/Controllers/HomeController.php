@@ -57,6 +57,12 @@ class HomeController extends Controller
                     }
                 }
 
+                $displayText = $banner->text_en;
+                if (app()->getLocale() === 'ar' && $banner->text_ar) {
+                    $displayText = $banner->text_ar;
+                }
+
+                $banner->setAttribute('display_text', $displayText);
                 $banner->setAttribute('display_image_url', $hasValidMedia ? $media->url : null);
                 $banner->setAttribute('is_wide_image', $isWideImage);
 
@@ -73,7 +79,17 @@ class HomeController extends Controller
                 ->get($this->productSelectColumns())
         );
 
-        return view('frontend.index', compact('categories', 'banners', 'trendingProducts'));
+        // Banners start auto scrolling only when there are more than 3 banners
+        $autoScrollBanners = $banners->count() > 3;
+        $bannerScrollTime = max(18, $banners->count() * 6);
+
+        return view('frontend.index', compact(
+            'categories',
+            'banners',
+            'trendingProducts',
+            'autoScrollBanners',
+            'bannerScrollTime'
+        ));
     }
 
     /**
@@ -104,6 +120,12 @@ class HomeController extends Controller
 
         $filterCategories = $allCategories
             ->map(function (Category $category) use ($categoryCounts): Category {
+                $displayName = $category->name_en;
+                if (app()->getLocale() === 'ar' && $category->name_ar) {
+                    $displayName = $category->name_ar;
+                }
+
+                $category->setAttribute('display_name', $displayName);
                 $category->setAttribute('products_count', (int) ($categoryCounts[$category->id] ?? 0));
 
                 return $category;
@@ -323,7 +345,22 @@ class HomeController extends Controller
             $detailsParams['color'] = $primaryColor['id'];
         }
 
+        // Add the page link and the active flag to every color, so the view stays simple
+        foreach ($displayColors as $key => $color) {
+            $displayColors[$key]['url'] = route('product.details', [
+                'identifier' => $item->slug ?: $item->id,
+                'color' => $color['id'],
+            ]);
+            $displayColors[$key]['is_active'] = $primaryColor !== null && $primaryColor['id'] === $color['id'];
+        }
+
+        $cardTitle = $displayName;
+        if ($primaryColor !== null && filled($primaryColor['name'])) {
+            $cardTitle .= ' ('.$primaryColor['name'].')';
+        }
+
         $item->setAttribute('display_name', $displayName);
+        $item->setAttribute('card_title', $cardTitle);
         $item->setAttribute('details_url', route('product.details', $detailsParams));
         $item->setAttribute('display_image_url', $imageUrl);
         $item->setAttribute('display_colors', $displayColors);
@@ -413,7 +450,31 @@ class HomeController extends Controller
 
         $productHighlights = $this->resolveProductHighlights($product, $selectedColor);
 
+        // Mark the selected color
+        foreach ($productColors as $key => $color) {
+            $productColors[$key]['is_active'] = $color['id'] === $selectedColorId;
+        }
+
+        // Mark the selected size and the sizes that are available for the selected color
+        foreach ($productSizes as $key => $size) {
+            $productSizes[$key]['is_active'] = $size['id'] === $selectedSizeId;
+            $productSizes[$key]['is_available'] = empty($availableSizeIdsForSelectedColor)
+                || in_array($size['id'], $availableSizeIdsForSelectedColor);
+        }
+
+        $brandName = $product->brand?->name_en ?: 'TrendWear';
+
         return [
+            'brandName' => $brandName,
+            'sellerName' => $product->brand?->name_en ?: 'TrendWear Official',
+            'mainImage' => $initialGalleryImages[0] ?? '',
+            'hasGalleryImages' => count($initialGalleryImages) > 0,
+            'hasMultipleGalleryImages' => count($initialGalleryImages) > 1,
+            'deliveryDate' => now()->addDays(4)->format('j M'),
+            'returnDays' => $product->return_period_days ?: 7,
+            'isFreeDelivery' => $product->is_free_shipping || $initialPricing['display_price'] >= 999,
+            'colorNames' => implode(', ', array_column($productColors, 'name')),
+            'sizeCodes' => implode(', ', array_column($productSizes, 'code')),
             'productColors' => $productColors,
             'productSizes' => $productSizes,
             'productVariants' => $productVariants,

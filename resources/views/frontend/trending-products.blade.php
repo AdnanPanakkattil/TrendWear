@@ -5,13 +5,8 @@
 
     <!-- Top Dark Hero Header -->
     <section class="tw-tpc-hero" aria-label="Trending Products Banner">
-        @if (file_exists(public_path('assets/img/banner-image/trending-hero-bg.png')))
-            <img src="{{ asset('assets/img/banner-image/trending-hero-bg.png') }}"
-                 alt=""
-                 class="tw-tpc-hero-bg"
-                 aria-hidden="true">
-        @endif
-        <div class="tw-tpc-hero-scrim" aria-hidden="true"></div>
+        <img src="{{ asset('assets/img/banner-image/trending-hero-bg.png') }}" alt="" class="tw-tpc-hero-bg">
+        <div class="tw-tpc-hero-scrim"></div>
 
         <div class="container-fluid px-2 px-md-3 tw-tpc-hero-inner">
             <nav class="tw-tpc-breadcrumb" aria-label="Breadcrumb">
@@ -62,24 +57,16 @@
                                 </button>
                                 <div class="tw-tpc-group-body">
                                     <div class="tw-tpc-check-list">
-                                        @foreach ($filterCategories as $catIndex => $category)
-                                            @php
-                                                $catName = app()->getLocale() === 'ar'
-                                                    ? ($category->name_ar ?: $category->name_en)
-                                                    : $category->name_en;
-                                            @endphp
-                                            <label @class([
-                                                'tw-tpc-check-item',
-                                                'tw-tpc-extra-cat d-none' => $catIndex >= 5,
-                                            ])>
+                                        @foreach ($filterCategories as $category)
+                                            <label class="tw-tpc-check-item @if ($loop->index >= 5) tw-tpc-extra-cat d-none @endif">
                                                 <span class="tw-tpc-check-left">
                                                     <input type="checkbox"
                                                            class="tw-tpc-checkbox"
                                                            value="{{ $category->id }}"
                                                            data-filter-category>
-                                                    <span class="tw-tpc-check-label">{{ $catName }}</span>
+                                                    <span class="tw-tpc-check-label">{{ $category->display_name }}</span>
                                                 </span>
-                                                <span class="tw-tpc-check-count">({{ number_format($category->products_count) }})</span>
+                                                <span class="tw-tpc-check-count">({{ $category->products_count }})</span>
                                             </label>
                                         @endforeach
                                     </div>
@@ -154,16 +141,16 @@
                             </button>
                             <div class="tw-tpc-group-body">
                                 <div class="tw-tpc-check-list">
-                                    @foreach ([10, 25, 50] as $discountStep)
+                                    @foreach ([10, 25, 50] as $discount)
                                         <label class="tw-tpc-check-item">
                                             <span class="tw-tpc-check-left">
                                                 <input type="checkbox"
                                                        class="tw-tpc-checkbox"
-                                                       value="{{ $discountStep }}"
+                                                       value="{{ $discount }}"
                                                        data-filter-discount>
-                                                <span class="tw-tpc-check-label">{{ $discountStep }}% Off &amp; Above</span>
+                                                <span class="tw-tpc-check-label">{{ $discount }}% Off &amp; Above</span>
                                             </span>
-                                            <span class="tw-tpc-check-count">({{ number_format($discountCounts[$discountStep] ?? 0) }})</span>
+                                            <span class="tw-tpc-check-count">({{ $discountCounts[$discount] }})</span>
                                         </label>
                                     @endforeach
                                 </div>
@@ -179,16 +166,16 @@
                                 </button>
                                 <div class="tw-tpc-group-body">
                                     <div class="tw-tpc-check-list">
-                                        @foreach ($brandCounts as $brandItem)
+                                        @foreach ($brandCounts as $brand)
                                             <label class="tw-tpc-check-item">
                                                 <span class="tw-tpc-check-left">
                                                     <input type="checkbox"
                                                            class="tw-tpc-checkbox"
-                                                           value="{{ $brandItem['id'] }}"
+                                                           value="{{ $brand['id'] }}"
                                                            data-filter-brand>
-                                                    <span class="tw-tpc-check-label">{{ $brandItem['name'] }}</span>
+                                                    <span class="tw-tpc-check-label">{{ $brand['name'] }}</span>
                                                 </span>
-                                                <span class="tw-tpc-check-count">({{ number_format($brandItem['count']) }})</span>
+                                                <span class="tw-tpc-check-count">({{ $brand['count'] }})</span>
                                             </label>
                                         @endforeach
                                     </div>
@@ -208,8 +195,11 @@
                                 <span class="tw-tpc-toolbar-dash" aria-hidden="true"></span>
                             </div>
                             <p class="tw-tpc-found-text" data-tpc-found-text>
-                                {{ number_format($trendingProducts->count()) }}
-                                {{ $trendingProducts->count() === 1 ? 'Product Found' : 'Products Found' }}
+                                @if ($trendingProducts->count() == 1)
+                                    1 Product Found
+                                @else
+                                    {{ $trendingProducts->count() }} Products Found
+                                @endif
                             </p>
                         </div>
 
@@ -287,45 +277,35 @@
                     <!-- Products Grid -->
                     @if ($trendingProducts->isNotEmpty())
                         <div class="tw-tpc-grid" data-tpc-grid>
-                            @foreach ($trendingProducts as $index => $product)
-                                @php
-                                    $productName = app()->getLocale() === 'ar'
-                                        ? ($product->name_ar ?: $product->name_en)
-                                        : $product->name_en;
-                                @endphp
+                            @foreach ($trendingProducts as $product)
                                 <article class="tw-tpc-card"
                                          data-tpc-card
                                          data-product-card
-                                         data-index="{{ $index }}"
+                                         data-index="{{ $loop->index }}"
                                          data-id="{{ $product->id }}"
-                                         data-category-id="{{ $product->category_id ?? '' }}"
-                                         data-brand-id="{{ $product->brand_id ?? '' }}"
-                                         data-price="{{ (float) $product->display_price }}"
-                                         data-discount="{{ (int) ($product->discount_percent ?? 0) }}"
-                                         data-featured="{{ $product->featured_product ? 1 : 0 }}">
+                                         data-category-id="{{ $product->category_id }}"
+                                         data-brand-id="{{ $product->brand_id }}"
+                                         data-price="{{ $product->display_price }}"
+                                         data-discount="{{ $product->discount_percent ?? 0 }}">
                                     <div class="tw-tpc-media">
                                         @if ($product->discount_percent)
                                             <span class="tw-tpc-discount-badge">-{{ $product->discount_percent }}%</span>
                                         @endif
 
-                                        <button type="button"
-                                                class="tw-tpc-wishlist-btn"
-                                                data-tpc-wishlist
-                                                aria-label="Add {{ $productName }} to wishlist"
-                                                aria-pressed="false">
-                                            <i class="bi bi-heart" aria-hidden="true"></i>
+                                        <button type="button" class="tw-tpc-wishlist-btn" data-tpc-wishlist>
+                                            <i class="bi bi-heart"></i>
                                         </button>
 
-                                        <a href="{{ $product->details_url }}" class="tw-tpc-img-link" data-card-link aria-label="{{ $productName }}">
+                                        <a href="{{ $product->details_url }}" class="tw-tpc-img-link" data-card-link>
                                             @if ($product->display_image_url)
                                                 <img src="{{ $product->display_image_url }}"
-                                                     alt="{{ $productName }}"
+                                                     alt="{{ $product->display_name }}"
                                                      class="tw-tpc-img"
                                                      data-card-img
                                                      data-default-src="{{ $product->display_image_url }}"
                                                      loading="lazy">
                                             @else
-                                                <div class="tw-tpc-img-placeholder" aria-hidden="true">
+                                                <div class="tw-tpc-img-placeholder">
                                                     <i class="bi bi-bag"></i>
                                                 </div>
                                             @endif
@@ -333,34 +313,9 @@
                                     </div>
 
                                     <div class="tw-tpc-card-body">
-                                        <h3 class="tw-tpc-name" title="{{ $productName }}">
-                                            <a href="{{ $product->details_url }}" data-card-link>{{ $productName }}</a>
+                                        <h3 class="tw-tpc-name" title="{{ $product->card_title }}">
+                                            <a href="{{ $product->details_url }}" data-card-link>{{ $product->card_title }}</a>
                                         </h3>
-
-                                        @if (! empty($product->display_colors))
-                                            <div class="tw-tp-colors tw-tpc-colors" data-card-colors>
-                                                <div class="tw-tp-color-dots" role="group" aria-label="Available colors for {{ $productName }}">
-                                                    @foreach ($product->display_colors as $colorItem)
-                                                        @php
-                                                            $isActiveColor = ($product->primary_color['id'] ?? null) === $colorItem['id'];
-                                                        @endphp
-                                                        <button type="button"
-                                                                class="tw-tp-color-dot {{ $isActiveColor ? 'is-active' : '' }}"
-                                                                style="background-color: {{ $colorItem['code'] }};"
-                                                                title="{{ $colorItem['name'] }}"
-                                                                aria-label="{{ $colorItem['name'] }}"
-                                                                aria-pressed="{{ $isActiveColor ? 'true' : 'false' }}"
-                                                                data-card-color-swatch
-                                                                data-color-id="{{ $colorItem['id'] }}"
-                                                                data-color-name="{{ $colorItem['name'] }}"
-                                                                data-color-image="{{ $colorItem['cover_image_url'] ?? '' }}"
-                                                                data-color-url="{{ route('product.details', ['identifier' => $product->slug ?: $product->id, 'color' => $colorItem['id']]) }}">
-                                                        </button>
-                                                    @endforeach
-                                                </div>
-                                                <span class="tw-tp-color-name" data-card-color-name>{{ $product->primary_color['name'] ?? $product->display_colors[0]['name'] }}</span>
-                                            </div>
-                                        @endif
 
                                         <div class="tw-tpc-rating">
                                             <i class="fa-solid fa-star" aria-hidden="true"></i>

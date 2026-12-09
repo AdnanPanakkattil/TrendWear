@@ -487,11 +487,6 @@
 @endpush
 
 @section('content')
-@php
-  $displayName = $user?->name ?? ($user?->username ?? 'John Doe');
-  $displayEmail = $user?->email ?? 'john@example.com';
-  $displayPhone = $user?->mobile_no ?? '+91 98765 43210';
-@endphp
 
 <!-- Page Header -->
 <div class="profile-page-header">
