@@ -37,7 +37,7 @@
             <div class="tw-mainbar-inner">
 
                 <!-- Mobile Hamburger + Brand Group -->
-                <div class="d-flex align-items-center gap-2">
+                <div class="tw-mainbar-left d-flex align-items-center gap-2">
                     <button class="tw-mobile-toggler d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar" aria-label="Toggle navigation">
                         <i class="bi bi-list"></i>
                     </button>
@@ -105,18 +105,18 @@
     <nav class="navbar navbar-expand-lg tw-catbar">
         <div class="container">
 
-            <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
-                <div class="offcanvas-header border-bottom">
+            <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
+                <div class="offcanvas-header tw-offcanvas-header">
                     <a class="tw-brand text-decoration-none" href="{{ url('/') }}">
                         <div class="tw-brand-bag">
                             <img src="{{ asset('assets/img/logo-img/logo.png') }}" alt="TrendWear" class="tw-brand-logo tw-brand-logo--sm">
                         </div>
                         <div class="tw-brand-text">
-                            <div class="tw-brand-name text-dark">Trend<span class="tw-brand-yellow-dark">Wear</span></div>
-                            <div class="tw-brand-tagline text-muted">STYLE FOR EVERY YOU</div>
+                            <div class="tw-brand-name">Trend<span class="tw-brand-yellow">Wear</span></div>
+                            <div class="tw-brand-tagline">STYLE FOR EVERY YOU</div>
                         </div>
                     </a>
-                    <button type="button" class="btn-close text-reset shadow-none" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+                    <button type="button" class="btn-close btn-close-white text-reset shadow-none" data-bs-dismiss="offcanvas" aria-label="Close"></button>
                 </div>
 
                 <div class="offcanvas-body">
