@@ -2,9 +2,24 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Settings\Http\Controllers\BannerController;
+use Modules\Settings\Http\Controllers\CarouselController;
 use Modules\Settings\Http\Controllers\SettingsController;
 
 Route::middleware('auth')->group(function () {
+    // =============== carousel ============================================================================
+    Route::get('/carousel', [CarouselController::class, 'index'])
+        ->name('settings.carousel');
+    Route::get('/carousel/data', [CarouselController::class, 'data'])
+        ->name('settings.carousel.data');
+    Route::get('/carousel/edit/{id}', [CarouselController::class, 'edit'])
+        ->name('settings.carousel.edit');
+    Route::post('/carousel/store', [CarouselController::class, 'store'])
+        ->name('settings.carousel.store');
+    Route::post('/carousel/update/{id}', [CarouselController::class, 'update'])
+        ->name('settings.carousel.update');
+    Route::post('/carousel/delete/{id}', [CarouselController::class, 'destroy'])
+        ->name('settings.carousel.destroy');
+
     // =============== banner ==============================================================================
     Route::get('/banner', [BannerController::class, 'index'])
         ->name('settings.banner');

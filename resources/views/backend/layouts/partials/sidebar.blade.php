@@ -114,6 +114,11 @@
       </a>
       <div class="menu-floating-tooltip">Settings</div>
       <ul class="menu-sub">
+        <li class="menu-item @if (request()->routeIs('settings.carousel*')) active @endif" id="menu_carousel_sub">
+          <a href="{{ route('settings.carousel') }}" class="menu-link">
+            <div data-i18n="Carousel">Carousel</div>
+          </a>
+        </li>
         <li class="menu-item @if (request()->routeIs('settings.banner')) active @endif" id="menu_banner_sub">
           <a href="{{ route('settings.banner') }}" class="menu-link">
             <div data-i18n="Banner">Banner</div>
