@@ -81,6 +81,16 @@ class HomeController extends Controller
                 ->get($this->productSelectColumns())
         );
 
+        $topSellingProducts = $this->decorateProducts(
+            $this
+                ->topSellingProductsQuery()
+                ->where('featured_product', 1)
+                ->orderByDesc('best_selling_status')
+                ->orderByDesc('new_arrival_product')
+                ->orderByDesc('id')
+                ->get($this->productSelectColumns())
+        );
+
         // Banners start auto scrolling only when there are more than 3 banners
         $autoScrollBanners = $banners->count() > 3;
         $bannerScrollTime = max(18, $banners->count() * 6);
@@ -118,6 +128,7 @@ class HomeController extends Controller
             'banners',
             'carousels',
             'trendingProducts',
+            'topSellingProducts',
             'autoScrollBanners',
             'bannerScrollTime'
         ));
@@ -138,6 +149,85 @@ class HomeController extends Controller
                 ->get($this->productSelectColumns())
         );
 
+        return view('frontend.trending-products', $this->buildCatalogViewData($trendingProducts));
+    }
+
+    /**
+     * Display all top selling products (where top_selling_product = 1) with sidebar filter facets.
+     */
+    public function topSellingProducts(): View
+    {
+        $topSellingProducts = $this->decorateProducts(
+            $this
+                ->topSellingProductsQuery()
+                ->orderByDesc('featured_product')
+                ->orderByDesc('best_selling_status')
+                ->orderByDesc('new_arrival_product')
+                ->orderByDesc('id')
+                ->get($this->productSelectColumns())
+        );
+
+        return view('frontend.trending-products', array_merge(
+            $this->buildCatalogViewData($topSellingProducts),
+            [
+                'pageTitle' => 'Top Selling Products',
+                'pageSubtitle' => 'Explore our highest-selling and customer-favorite products',
+                'toolbarTitle' => 'All Top Selling Products',
+                'emptyFilterMessage' => 'No top selling products match your selected filters.',
+                'emptyMessage' => 'No top selling products available right now.',
+            ]
+        ));
+    }
+
+    /**
+     * Display all products belonging to a specific category resolved by slug.
+     */
+    public function categoryProducts(string $slug): View
+    {
+        $category = Category::query()
+            ->get(['id', 'name_en', 'name_ar'])
+            ->first(fn (Category $cat): bool => Str::slug($cat->name_en) === $slug || (string) $cat->id === $slug);
+
+        if ($category === null) {
+            abort(404);
+        }
+
+        $categoryName = app()->getLocale() === 'ar' && $category->name_ar
+            ? $category->name_ar
+            : $category->name_en;
+
+        $categoryProducts = $this->decorateProducts(
+            ItemMaster::query()
+                ->where('category_id', $category->id)
+                ->with($this->productCardRelations())
+                ->orderByDesc('featured_product')
+                ->orderByDesc('best_selling_status')
+                ->orderByDesc('new_arrival_product')
+                ->orderByDesc('id')
+                ->get($this->productSelectColumns())
+        );
+
+        return view('frontend.trending-products', array_merge(
+            $this->buildCatalogViewData($categoryProducts),
+            [
+                'pageTitle' => $categoryName,
+                'pageSubtitle' => "Explore our latest {$categoryName} collection",
+                'toolbarTitle' => "All {$categoryName} Products",
+                'emptyFilterMessage' => "No {$categoryName} products match your selected filters.",
+                'emptyMessage' => "No {$categoryName} products available right now.",
+                'hideCategoryFilter' => true,
+            ]
+        ));
+    }
+
+    /**
+     * Build shared catalog listing and sidebar filter facet data.
+     *
+     * @param  Collection<int, ItemMaster>  $trendingProducts
+     * @return array<string, mixed>
+     */
+    private function buildCatalogViewData(Collection $trendingProducts): array
+    {
         $categoryCounts = $trendingProducts
             ->filter(fn (ItemMaster $item): bool => $item->category_id !== null)
             ->groupBy('category_id')
@@ -188,13 +278,13 @@ class HomeController extends Controller
         $highestPrice = (float) ($trendingProducts->max('display_price') ?? 0);
         $maxPriceFilter = max(10000, (int) (ceil($highestPrice / 1000) * 1000));
 
-        return view('frontend.trending-products', compact(
+        return compact(
             'trendingProducts',
             'filterCategories',
             'brandCounts',
             'discountCounts',
             'maxPriceFilter'
-        ));
+        );
     }
 
     /**
@@ -259,6 +349,18 @@ class HomeController extends Controller
     }
 
     /**
+     * Base query for active top selling products.
+     *
+     * @return Builder<ItemMaster>
+     */
+    private function topSellingProductsQuery(): Builder
+    {
+        return ItemMaster::query()
+            ->where('top_selling_product', 1)
+            ->with($this->productCardRelations());
+    }
+
+    /**
      * Eager-loaded relations for product listing cards.
      *
      * @return array<int, string>
@@ -301,6 +403,7 @@ class HomeController extends Controller
             'featured_product',
             'new_arrival_product',
             'trending_product',
+            'top_selling_product',
         ];
     }
 

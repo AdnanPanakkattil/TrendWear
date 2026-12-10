@@ -2937,14 +2937,14 @@
 .tw-tp-media {
     position: relative;
     width: 100%;
-    height: 128px;
+    height: 150px;
     display: flex;
     align-items: center;
     justify-content: center;
     margin-bottom: 8px;
     overflow: hidden;
     border-radius: 10px;
-    background: #f8fafc;
+    background: #ffffff;
 }
 
 .tw-tp-discount-badge {
@@ -3005,7 +3005,7 @@
 .tw-tp-img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     object-position: center;
     border-radius: 10px;
     display: block;
@@ -3017,7 +3017,7 @@
 }
 
 .tw-sfy-media {
-    background: #f8fafc;
+    background: #ffffff;
 }
 
 .tw-sfy-media .tw-tp-discount-badge {
@@ -3038,7 +3038,8 @@
 .tw-sfy-img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
     border-radius: 10px;
 }
 

@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('index');
 Route::get('/trending-products', [HomeController::class, 'trendingProducts'])->name('trending.products');
+Route::get('/top-selling-products', [HomeController::class, 'topSellingProducts'])->name('top.selling.products');
+Route::get('/category/{slug}', [HomeController::class, 'categoryProducts'])->name('category.products');
 Route::get('/product/{identifier}', [HomeController::class, 'productDetails'])->name('product.details');
 
 // Guest authentication routes

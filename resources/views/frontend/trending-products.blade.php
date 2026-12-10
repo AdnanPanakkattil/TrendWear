@@ -4,7 +4,7 @@
 <div class="tw-tpc-page" data-tpc-page data-max-price="{{ $maxPriceFilter }}">
 
     <!-- Top Dark Hero Header -->
-    <section class="tw-tpc-hero" aria-label="Trending Products Banner">
+    <section class="tw-tpc-hero" aria-label="{{ $pageTitle ?? 'Trending Products' }} Banner">
         <img src="{{ asset('assets/img/banner-image/trending-hero-bg.png') }}" alt="" class="tw-tpc-hero-bg">
         <div class="tw-tpc-hero-scrim"></div>
 
@@ -12,15 +12,15 @@
             <nav class="tw-tpc-breadcrumb" aria-label="Breadcrumb">
                 <a href="{{ route('index') }}">Home</a>
                 <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                <span>Trending Products</span>
+                <span>{{ $pageTitle ?? 'Trending Products' }}</span>
             </nav>
 
             <div class="tw-tpc-hero-title-row">
-                <h1 class="tw-tpc-hero-title">Trending Products</h1>
+                <h1 class="tw-tpc-hero-title">{{ $pageTitle ?? 'Trending Products' }}</h1>
                 <span class="tw-tpc-hero-dash" aria-hidden="true"></span>
             </div>
 
-            <p class="tw-tpc-hero-subtitle">Explore our most popular and in-demand products</p>
+            <p class="tw-tpc-hero-subtitle">{{ $pageSubtitle ?? 'Explore our most popular and in-demand products' }}</p>
         </div>
     </section>
 
@@ -49,7 +49,7 @@
                         </div>
 
                         <!-- Category Filter -->
-                        @if ($filterCategories->isNotEmpty())
+                        @if (! ($hideCategoryFilter ?? false) && $filterCategories->isNotEmpty())
                             <div class="tw-tpc-filter-group is-open" data-tpc-group>
                                 <button type="button" class="tw-tpc-group-toggle" data-tpc-group-toggle aria-expanded="true">
                                     <span>Category</span>
@@ -191,7 +191,7 @@
                     <div class="tw-tpc-toolbar">
                         <div class="tw-tpc-toolbar-left">
                             <div class="tw-tpc-toolbar-title-row">
-                                <h2 class="tw-tpc-toolbar-title">All Trending Products</h2>
+                                <h2 class="tw-tpc-toolbar-title">{{ $toolbarTitle ?? 'All Trending Products' }}</h2>
                                 <span class="tw-tpc-toolbar-dash" aria-hidden="true"></span>
                             </div>
                             <p class="tw-tpc-found-text" data-tpc-found-text>
@@ -343,7 +343,7 @@
 
                         <div class="tw-tp-empty tw-tp-empty-page d-none" data-tpc-empty>
                             <i class="bi bi-funnel" aria-hidden="true"></i>
-                            <span>No trending products match your selected filters.</span>
+                            <span>{{ $emptyFilterMessage ?? 'No trending products match your selected filters.' }}</span>
                             <button type="button" class="tw-tp-back-btn border-0" data-tpc-clear>
                                 <span>Clear All Filters</span>
                             </button>
@@ -351,7 +351,7 @@
                     @else
                         <div class="tw-tp-empty tw-tp-empty-page">
                             <i class="bi bi-box-seam" aria-hidden="true"></i>
-                            <span>No trending products available right now.</span>
+                            <span>{{ $emptyMessage ?? 'No trending products available right now.' }}</span>
                             <a href="{{ route('index') }}" class="tw-tp-back-btn">
                                 <i class="bi bi-arrow-left" aria-hidden="true"></i>
                                 <span>Back to Home</span>

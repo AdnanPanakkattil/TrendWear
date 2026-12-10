@@ -124,7 +124,7 @@
                 <div class="categories-grid">
                     @foreach ($categories as $category)
                         <div class="category-item">
-                            <a href="#category-{{ $category->id }}" class="category-link">
+                            <a href="{{ route('category.products', ['slug' => \Illuminate\Support\Str::slug($category->name_en) ?: $category->id]) }}" class="category-link">
                                 <div class="category-thumb-box">
                                     <img src="{{ $category->mediaFile->url }}"
                                          alt="{{ $category->name_en }}"
@@ -1129,409 +1129,106 @@
         </div>
     </section>
 
-    <!-- 8. Top Selling Products Section (Static HTML + Bootstrap + CSS, Single Row Carousel) -->
-    <section class="tw-tp-section tw-sfy-section" id="top-selling-products" aria-label="Top Selling Products" data-tp-section>
-        <div class="container-fluid px-2 px-md-3">
+    <!-- 8. Top Selling Products Section (Dynamic: top_selling_product = 1 & featured_product = 1) -->
+    @if ($topSellingProducts->isNotEmpty())
+        <section class="tw-tp-section tw-sfy-section" id="top-selling-products" aria-label="Top Selling Products" data-tp-section>
+            <div class="container-fluid px-2 px-md-3">
 
-            <!-- Header Row -->
-            <div class="tw-tp-header d-flex align-items-center justify-content-between flex-wrap gap-3">
-                <div class="tw-tp-title-wrap d-inline-flex align-items-center gap-2">
-                    <h2 class="tw-tp-title mb-0">Top Selling Products</h2>
-                    <span class="tw-tp-yellow-dash" aria-hidden="true"></span>
-                </div>
+                <!-- Header Row -->
+                <div class="tw-tp-header d-flex align-items-center justify-content-between flex-wrap gap-3">
+                    <div class="tw-tp-title-wrap d-inline-flex align-items-center gap-2">
+                        <h2 class="tw-tp-title mb-0">Top Selling Products</h2>
+                        <span class="tw-tp-yellow-dash" aria-hidden="true"></span>
+                    </div>
 
-                <div class="tw-tp-controls d-flex align-items-center gap-2">
-                    <a href="#top-selling-products" class="tw-tp-view-all text-decoration-none">
-                        <span>View All Products</span>
-                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                    </a>
+                    <div class="tw-tp-controls d-flex align-items-center gap-2">
+                        <a href="{{ route('top.selling.products') }}" class="tw-tp-view-all text-decoration-none">
+                            <span>View All Products</span>
+                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                        </a>
 
-                    <div class="tw-tp-nav-group d-none" data-tp-nav-group>
-                        <button type="button"
-                                class="tw-tp-nav-btn"
-                                data-tp-prev
-                                aria-label="Previous top selling products">
-                            <i class="bi bi-chevron-left" aria-hidden="true"></i>
-                        </button>
-                        <button type="button"
-                                class="tw-tp-nav-btn"
-                                data-tp-next
-                                aria-label="Next top selling products">
-                            <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                        </button>
+                        @if ($topSellingProducts->count() > 1)
+                            <div class="tw-tp-nav-group d-none" data-tp-nav-group>
+                                <button type="button"
+                                        class="tw-tp-nav-btn"
+                                        data-tp-prev
+                                        aria-label="Previous top selling products">
+                                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                                </button>
+                                <button type="button"
+                                        class="tw-tp-nav-btn"
+                                        data-tp-next
+                                        aria-label="Next top selling products">
+                                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        @endif
                     </div>
                 </div>
-            </div>
 
-            <!-- Single-Row Horizontal Track -->
-            <div class="tw-tp-track" data-tp-track>
-                <div class="tw-tp-grid" data-tp-grid>
+                <!-- Single-Row Horizontal Track -->
+                <div class="tw-tp-track" data-tp-track>
+                    <div class="tw-tp-grid" data-tp-grid>
+                        @foreach ($topSellingProducts as $product)
+                            <article class="tw-tp-card" data-tp-card data-product-card>
+                                <div class="tw-tp-media tw-sfy-media position-relative">
+                                    @if ($product->discount_percent)
+                                        <span class="tw-tp-discount-badge">-{{ $product->discount_percent }}%</span>
+                                    @endif
 
-                    <!-- Top Selling 1 -->
-                    <article class="tw-tp-card" data-tp-card>
-                        <div class="tw-tp-media tw-sfy-media position-relative">
-                            <span class="tw-tp-discount-badge">-42%</span>
-                            <button type="button" class="tw-tp-wishlist-btn" data-tp-wishlist aria-label="Add Men Slim Fit Denim Shirt to wishlist" aria-pressed="false">
-                                <i class="bi bi-heart" aria-hidden="true"></i>
-                            </button>
-                            <a href="#top-selling-1" class="tw-tp-img-link tw-sfy-img-link" aria-label="Men Slim Fit Denim Shirt">
-                                <img src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=400&auto=format&fit=crop&q=80" alt="Men Slim Fit Denim Shirt" class="tw-tp-img tw-sfy-img" loading="lazy">
-                            </a>
-                        </div>
-                        <div class="tw-tp-body d-flex flex-column">
-                            <h3 class="tw-tp-name" title="Men Slim Fit Denim Shirt">
-                                <a href="#top-selling-1">Men Slim Fit Denim Shirt</a>
-                            </h3>
-                            <div class="tw-tp-rating">
-                                <i class="fa-solid fa-star" aria-hidden="true"></i>
-                                <span class="tw-tp-rating-text">4.9 (530) &bull; Men</span>
-                            </div>
-                            <div class="tw-tp-price-row">
-                                <span class="tw-tp-price">₹1,149</span>
-                                <span class="tw-tp-old-price">₹1,999</span>
-                            </div>
-                            <button type="button" class="tw-tp-cart-btn" data-tp-add-cart>
-                                <i class="bi bi-cart3" aria-hidden="true"></i>
-                                <span>Add to Cart</span>
-                            </button>
-                        </div>
-                    </article>
+                                    <button type="button" class="tw-tp-wishlist-btn" data-tp-wishlist>
+                                        <i class="bi bi-heart"></i>
+                                    </button>
 
-                    <!-- Top Selling 2 -->
-                    <article class="tw-tp-card" data-tp-card>
-                        <div class="tw-tp-media tw-sfy-media position-relative">
-                            <span class="tw-tp-discount-badge">-35%</span>
-                            <button type="button" class="tw-tp-wishlist-btn" data-tp-wishlist aria-label="Add Air Flex Running Shoes to wishlist" aria-pressed="false">
-                                <i class="bi bi-heart" aria-hidden="true"></i>
-                            </button>
-                            <a href="#top-selling-2" class="tw-tp-img-link tw-sfy-img-link" aria-label="Air Flex Running Shoes">
-                                <img src="https://images.unsplash.com/photo-1514989940723-e8e51635b782?w=400&auto=format&fit=crop&q=80" alt="Air Flex Running Shoes" class="tw-tp-img tw-sfy-img" loading="lazy">
-                            </a>
-                        </div>
-                        <div class="tw-tp-body d-flex flex-column">
-                            <h3 class="tw-tp-name" title="Air Flex Running Shoes">
-                                <a href="#top-selling-2">Air Flex Running Shoes</a>
-                            </h3>
-                            <div class="tw-tp-rating">
-                                <i class="fa-solid fa-star" aria-hidden="true"></i>
-                                <span class="tw-tp-rating-text">4.8 (418) &bull; Footwear</span>
-                            </div>
-                            <div class="tw-tp-price-row">
-                                <span class="tw-tp-price">₹2,199</span>
-                                <span class="tw-tp-old-price">₹3,399</span>
-                            </div>
-                            <button type="button" class="tw-tp-cart-btn" data-tp-add-cart>
-                                <i class="bi bi-cart3" aria-hidden="true"></i>
-                                <span>Add to Cart</span>
-                            </button>
-                        </div>
-                    </article>
+                                    <a href="{{ $product->details_url }}" class="tw-tp-img-link tw-sfy-img-link" data-card-link>
+                                        @if ($product->display_image_url)
+                                            <img src="{{ $product->display_image_url }}"
+                                                 alt="{{ $product->display_name }}"
+                                                 class="tw-tp-img tw-sfy-img"
+                                                 data-card-img
+                                                 data-default-src="{{ $product->display_image_url }}"
+                                                 loading="lazy">
+                                        @else
+                                            <div class="tw-tp-img-placeholder">
+                                                <i class="bi bi-bag"></i>
+                                            </div>
+                                        @endif
+                                    </a>
+                                </div>
 
-                    <!-- Top Selling 3 -->
-                    <article class="tw-tp-card" data-tp-card>
-                        <div class="tw-tp-media tw-sfy-media position-relative">
-                            <span class="tw-tp-discount-badge">-40%</span>
-                            <button type="button" class="tw-tp-wishlist-btn" data-tp-wishlist aria-label="Add Women Tailored Blazer Set to wishlist" aria-pressed="false">
-                                <i class="bi bi-heart" aria-hidden="true"></i>
-                            </button>
-                            <a href="#top-selling-3" class="tw-tp-img-link tw-sfy-img-link" aria-label="Women Tailored Blazer Set">
-                                <img src="https://images.unsplash.com/photo-1584273143981-41c073dfe8f8?w=400&auto=format&fit=crop&q=80" alt="Women Tailored Blazer Set" class="tw-tp-img tw-sfy-img" loading="lazy">
-                            </a>
-                        </div>
-                        <div class="tw-tp-body d-flex flex-column">
-                            <h3 class="tw-tp-name" title="Women Tailored Blazer Set">
-                                <a href="#top-selling-3">Women Tailored Blazer Set</a>
-                            </h3>
-                            <div class="tw-tp-rating">
-                                <i class="fa-solid fa-star" aria-hidden="true"></i>
-                                <span class="tw-tp-rating-text">4.9 (392) &bull; Women</span>
-                            </div>
-                            <div class="tw-tp-price-row">
-                                <span class="tw-tp-price">₹2,699</span>
-                                <span class="tw-tp-old-price">₹4,499</span>
-                            </div>
-                            <button type="button" class="tw-tp-cart-btn" data-tp-add-cart>
-                                <i class="bi bi-cart3" aria-hidden="true"></i>
-                                <span>Add to Cart</span>
-                            </button>
-                        </div>
-                    </article>
+                                <div class="tw-tp-body d-flex flex-column">
+                                    <h3 class="tw-tp-name" title="{{ $product->card_title }}">
+                                        <a href="{{ $product->details_url }}" data-card-link>{{ $product->card_title }}</a>
+                                    </h3>
 
-                    <!-- Top Selling 4 -->
-                    <article class="tw-tp-card" data-tp-card>
-                        <div class="tw-tp-media tw-sfy-media position-relative">
-                            <span class="tw-tp-discount-badge">-38%</span>
-                            <button type="button" class="tw-tp-wishlist-btn" data-tp-wishlist aria-label="Add Chronograph Steel Watch to wishlist" aria-pressed="false">
-                                <i class="bi bi-heart" aria-hidden="true"></i>
-                            </button>
-                            <a href="#top-selling-4" class="tw-tp-img-link tw-sfy-img-link" aria-label="Chronograph Steel Watch">
-                                <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&auto=format&fit=crop&q=80" alt="Chronograph Steel Watch" class="tw-tp-img tw-sfy-img" loading="lazy">
-                            </a>
-                        </div>
-                        <div class="tw-tp-body d-flex flex-column">
-                            <h3 class="tw-tp-name" title="Chronograph Steel Watch">
-                                <a href="#top-selling-4">Chronograph Steel Watch</a>
-                            </h3>
-                            <div class="tw-tp-rating">
-                                <i class="fa-solid fa-star" aria-hidden="true"></i>
-                                <span class="tw-tp-rating-text">4.8 (475) &bull; Watches</span>
-                            </div>
-                            <div class="tw-tp-price-row">
-                                <span class="tw-tp-price">₹2,399</span>
-                                <span class="tw-tp-old-price">₹3,899</span>
-                            </div>
-                            <button type="button" class="tw-tp-cart-btn" data-tp-add-cart>
-                                <i class="bi bi-cart3" aria-hidden="true"></i>
-                                <span>Add to Cart</span>
-                            </button>
-                        </div>
-                    </article>
+                                    <div class="tw-tp-rating">
+                                        <i class="fa-solid fa-star" aria-hidden="true"></i>
+                                        <span class="tw-tp-rating-text">{{ $product->meta_label }}</span>
+                                    </div>
 
-                    <!-- Top Selling 5 -->
-                    <article class="tw-tp-card" data-tp-card>
-                        <div class="tw-tp-media tw-sfy-media position-relative">
-                            <span class="tw-tp-discount-badge">-45%</span>
-                            <button type="button" class="tw-tp-wishlist-btn" data-tp-wishlist aria-label="Add Men Fleece Pullover Hoodie to wishlist" aria-pressed="false">
-                                <i class="bi bi-heart" aria-hidden="true"></i>
-                            </button>
-                            <a href="#top-selling-5" class="tw-tp-img-link tw-sfy-img-link" aria-label="Men Fleece Pullover Hoodie">
-                                <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=400&auto=format&fit=crop&q=80" alt="Men Fleece Pullover Hoodie" class="tw-tp-img tw-sfy-img" loading="lazy">
-                            </a>
-                        </div>
-                        <div class="tw-tp-body d-flex flex-column">
-                            <h3 class="tw-tp-name" title="Men Fleece Pullover Hoodie">
-                                <a href="#top-selling-5">Men Fleece Pullover Hoodie</a>
-                            </h3>
-                            <div class="tw-tp-rating">
-                                <i class="fa-solid fa-star" aria-hidden="true"></i>
-                                <span class="tw-tp-rating-text">4.7 (348) &bull; Men</span>
-                            </div>
-                            <div class="tw-tp-price-row">
-                                <span class="tw-tp-price">₹1,349</span>
-                                <span class="tw-tp-old-price">₹2,499</span>
-                            </div>
-                            <button type="button" class="tw-tp-cart-btn" data-tp-add-cart>
-                                <i class="bi bi-cart3" aria-hidden="true"></i>
-                                <span>Add to Cart</span>
-                            </button>
-                        </div>
-                    </article>
+                                    <div class="tw-tp-price-row">
+                                        <span class="tw-tp-price">{{ $product->formatted_display_price }}</span>
+                                        @if ($product->formatted_compare_price)
+                                            <span class="tw-tp-old-price">{{ $product->formatted_compare_price }}</span>
+                                        @endif
+                                    </div>
 
-                    <!-- Top Selling 6 -->
-                    <article class="tw-tp-card" data-tp-card>
-                        <div class="tw-tp-media tw-sfy-media position-relative">
-                            <span class="tw-tp-discount-badge">-36%</span>
-                            <button type="button" class="tw-tp-wishlist-btn" data-tp-wishlist aria-label="Add Structured Leather Handbag to wishlist" aria-pressed="false">
-                                <i class="bi bi-heart" aria-hidden="true"></i>
-                            </button>
-                            <a href="#top-selling-6" class="tw-tp-img-link tw-sfy-img-link" aria-label="Structured Leather Handbag">
-                                <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=400&auto=format&fit=crop&q=80" alt="Structured Leather Handbag" class="tw-tp-img tw-sfy-img" loading="lazy">
-                            </a>
-                        </div>
-                        <div class="tw-tp-body d-flex flex-column">
-                            <h3 class="tw-tp-name" title="Structured Leather Handbag">
-                                <a href="#top-selling-6">Structured Leather Handbag</a>
-                            </h3>
-                            <div class="tw-tp-rating">
-                                <i class="fa-solid fa-star" aria-hidden="true"></i>
-                                <span class="tw-tp-rating-text">4.9 (289) &bull; Bags</span>
-                            </div>
-                            <div class="tw-tp-price-row">
-                                <span class="tw-tp-price">₹2,099</span>
-                                <span class="tw-tp-old-price">₹3,299</span>
-                            </div>
-                            <button type="button" class="tw-tp-cart-btn" data-tp-add-cart>
-                                <i class="bi bi-cart3" aria-hidden="true"></i>
-                                <span>Add to Cart</span>
-                            </button>
-                        </div>
-                    </article>
-
-                    <!-- Top Selling 7 -->
-                    <article class="tw-tp-card" data-tp-card>
-                        <div class="tw-tp-media tw-sfy-media position-relative">
-                            <span class="tw-tp-discount-badge">-33%</span>
-                            <button type="button" class="tw-tp-wishlist-btn" data-tp-wishlist aria-label="Add UV Retro Round Sunglasses to wishlist" aria-pressed="false">
-                                <i class="bi bi-heart" aria-hidden="true"></i>
-                            </button>
-                            <a href="#top-selling-7" class="tw-tp-img-link tw-sfy-img-link" aria-label="UV Retro Round Sunglasses">
-                                <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=400&auto=format&fit=crop&q=80" alt="UV Retro Round Sunglasses" class="tw-tp-img tw-sfy-img" loading="lazy">
-                            </a>
-                        </div>
-                        <div class="tw-tp-body d-flex flex-column">
-                            <h3 class="tw-tp-name" title="UV Retro Round Sunglasses">
-                                <a href="#top-selling-7">UV Retro Round Sunglasses</a>
-                            </h3>
-                            <div class="tw-tp-rating">
-                                <i class="fa-solid fa-star" aria-hidden="true"></i>
-                                <span class="tw-tp-rating-text">4.7 (312) &bull; Eyewear</span>
-                            </div>
-                            <div class="tw-tp-price-row">
-                                <span class="tw-tp-price">₹899</span>
-                                <span class="tw-tp-old-price">₹1,349</span>
-                            </div>
-                            <button type="button" class="tw-tp-cart-btn" data-tp-add-cart>
-                                <i class="bi bi-cart3" aria-hidden="true"></i>
-                                <span>Add to Cart</span>
-                            </button>
-                        </div>
-                    </article>
-
-                    <!-- Top Selling 8 -->
-                    <article class="tw-tp-card" data-tp-card>
-                        <div class="tw-tp-media tw-sfy-media position-relative">
-                            <span class="tw-tp-discount-badge">-40%</span>
-                            <button type="button" class="tw-tp-wishlist-btn" data-tp-wishlist aria-label="Add Men Graphic Cotton T-Shirt to wishlist" aria-pressed="false">
-                                <i class="bi bi-heart" aria-hidden="true"></i>
-                            </button>
-                            <a href="#top-selling-8" class="tw-tp-img-link tw-sfy-img-link" aria-label="Men Graphic Cotton T-Shirt">
-                                <img src="https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=400&auto=format&fit=crop&q=80" alt="Men Graphic Cotton T-Shirt" class="tw-tp-img tw-sfy-img" loading="lazy">
-                            </a>
-                        </div>
-                        <div class="tw-tp-body d-flex flex-column">
-                            <h3 class="tw-tp-name" title="Men Graphic Cotton T-Shirt">
-                                <a href="#top-selling-8">Men Graphic Cotton T-Shirt</a>
-                            </h3>
-                            <div class="tw-tp-rating">
-                                <i class="fa-solid fa-star" aria-hidden="true"></i>
-                                <span class="tw-tp-rating-text">4.8 (264) &bull; Men</span>
-                            </div>
-                            <div class="tw-tp-price-row">
-                                <span class="tw-tp-price">₹799</span>
-                                <span class="tw-tp-old-price">₹1,349</span>
-                            </div>
-                            <button type="button" class="tw-tp-cart-btn" data-tp-add-cart>
-                                <i class="bi bi-cart3" aria-hidden="true"></i>
-                                <span>Add to Cart</span>
-                            </button>
-                        </div>
-                    </article>
-
-                    <!-- Top Selling 9 -->
-                    <article class="tw-tp-card" data-tp-card>
-                        <div class="tw-tp-media tw-sfy-media position-relative">
-                            <span class="tw-tp-discount-badge">-39%</span>
-                            <button type="button" class="tw-tp-wishlist-btn" data-tp-wishlist aria-label="Add Relaxed Fit Indigo Jeans to wishlist" aria-pressed="false">
-                                <i class="bi bi-heart" aria-hidden="true"></i>
-                            </button>
-                            <a href="#top-selling-9" class="tw-tp-img-link tw-sfy-img-link" aria-label="Relaxed Fit Indigo Jeans">
-                                <img src="https://images.unsplash.com/photo-1542272604-787c3835535d?w=400&auto=format&fit=crop&q=80" alt="Relaxed Fit Indigo Jeans" class="tw-tp-img tw-sfy-img" loading="lazy">
-                            </a>
-                        </div>
-                        <div class="tw-tp-body d-flex flex-column">
-                            <h3 class="tw-tp-name" title="Relaxed Fit Indigo Jeans">
-                                <a href="#top-selling-9">Relaxed Fit Indigo Jeans</a>
-                            </h3>
-                            <div class="tw-tp-rating">
-                                <i class="fa-solid fa-star" aria-hidden="true"></i>
-                                <span class="tw-tp-rating-text">4.7 (318) &bull; Denim</span>
-                            </div>
-                            <div class="tw-tp-price-row">
-                                <span class="tw-tp-price">₹1,549</span>
-                                <span class="tw-tp-old-price">₹2,549</span>
-                            </div>
-                            <button type="button" class="tw-tp-cart-btn" data-tp-add-cart>
-                                <i class="bi bi-cart3" aria-hidden="true"></i>
-                                <span>Add to Cart</span>
-                            </button>
-                        </div>
-                    </article>
-
-                    <!-- Top Selling 10 -->
-                    <article class="tw-tp-card" data-tp-card>
-                        <div class="tw-tp-media tw-sfy-media position-relative">
-                            <span class="tw-tp-discount-badge">-44%</span>
-                            <button type="button" class="tw-tp-wishlist-btn" data-tp-wishlist aria-label="Add Sport Street Sneakers to wishlist" aria-pressed="false">
-                                <i class="bi bi-heart" aria-hidden="true"></i>
-                            </button>
-                            <a href="#top-selling-10" class="tw-tp-img-link tw-sfy-img-link" aria-label="Sport Street Sneakers">
-                                <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=400&auto=format&fit=crop&q=80" alt="Sport Street Sneakers" class="tw-tp-img tw-sfy-img" loading="lazy">
-                            </a>
-                        </div>
-                        <div class="tw-tp-body d-flex flex-column">
-                            <h3 class="tw-tp-name" title="Sport Street Sneakers">
-                                <a href="#top-selling-10">Sport Street Sneakers</a>
-                            </h3>
-                            <div class="tw-tp-rating">
-                                <i class="fa-solid fa-star" aria-hidden="true"></i>
-                                <span class="tw-tp-rating-text">4.8 (405) &bull; Footwear</span>
-                            </div>
-                            <div class="tw-tp-price-row">
-                                <span class="tw-tp-price">₹1,799</span>
-                                <span class="tw-tp-old-price">₹3,199</span>
-                            </div>
-                            <button type="button" class="tw-tp-cart-btn" data-tp-add-cart>
-                                <i class="bi bi-cart3" aria-hidden="true"></i>
-                                <span>Add to Cart</span>
-                            </button>
-                        </div>
-                    </article>
-
-                    <!-- Top Selling 11 -->
-                    <article class="tw-tp-card" data-tp-card>
-                        <div class="tw-tp-media tw-sfy-media position-relative">
-                            <span class="tw-tp-discount-badge">-41%</span>
-                            <button type="button" class="tw-tp-wishlist-btn" data-tp-wishlist aria-label="Add Men Classic Leather Jacket to wishlist" aria-pressed="false">
-                                <i class="bi bi-heart" aria-hidden="true"></i>
-                            </button>
-                            <a href="#top-selling-11" class="tw-tp-img-link tw-sfy-img-link" aria-label="Men Classic Leather Jacket">
-                                <img src="https://images.unsplash.com/photo-1551028719-00167b16eac5?w=400&auto=format&fit=crop&q=80" alt="Men Classic Leather Jacket" class="tw-tp-img tw-sfy-img" loading="lazy">
-                            </a>
-                        </div>
-                        <div class="tw-tp-body d-flex flex-column">
-                            <h3 class="tw-tp-name" title="Men Classic Leather Jacket">
-                                <a href="#top-selling-11">Men Classic Leather Jacket</a>
-                            </h3>
-                            <div class="tw-tp-rating">
-                                <i class="fa-solid fa-star" aria-hidden="true"></i>
-                                <span class="tw-tp-rating-text">4.9 (226) &bull; Men</span>
-                            </div>
-                            <div class="tw-tp-price-row">
-                                <span class="tw-tp-price">₹2,999</span>
-                                <span class="tw-tp-old-price">₹5,099</span>
-                            </div>
-                            <button type="button" class="tw-tp-cart-btn" data-tp-add-cart>
-                                <i class="bi bi-cart3" aria-hidden="true"></i>
-                                <span>Add to Cart</span>
-                            </button>
-                        </div>
-                    </article>
-
-                    <!-- Top Selling 12 -->
-                    <article class="tw-tp-card" data-tp-card>
-                        <div class="tw-tp-media tw-sfy-media position-relative">
-                            <span class="tw-tp-discount-badge">-40%</span>
-                            <button type="button" class="tw-tp-wishlist-btn" data-tp-wishlist aria-label="Add Kids Soft Cotton Outfit Set to wishlist" aria-pressed="false">
-                                <i class="bi bi-heart" aria-hidden="true"></i>
-                            </button>
-                            <a href="#top-selling-12" class="tw-tp-img-link tw-sfy-img-link" aria-label="Kids Soft Cotton Outfit Set">
-                                <img src="https://images.unsplash.com/photo-1519689680058-324335c77eba?w=400&auto=format&fit=crop&q=80" alt="Kids Soft Cotton Outfit Set" class="tw-tp-img tw-sfy-img" loading="lazy">
-                            </a>
-                        </div>
-                        <div class="tw-tp-body d-flex flex-column">
-                            <h3 class="tw-tp-name" title="Kids Soft Cotton Outfit Set">
-                                <a href="#top-selling-12">Kids Soft Cotton Outfit Set</a>
-                            </h3>
-                            <div class="tw-tp-rating">
-                                <i class="fa-solid fa-star" aria-hidden="true"></i>
-                                <span class="tw-tp-rating-text">4.8 (174) &bull; Kids</span>
-                            </div>
-                            <div class="tw-tp-price-row">
-                                <span class="tw-tp-price">₹849</span>
-                                <span class="tw-tp-old-price">₹1,399</span>
-                            </div>
-                            <button type="button" class="tw-tp-cart-btn" data-tp-add-cart>
-                                <i class="bi bi-cart3" aria-hidden="true"></i>
-                                <span>Add to Cart</span>
-                            </button>
-                        </div>
-                    </article>
-
+                                    <button type="button"
+                                            class="tw-tp-cart-btn"
+                                            data-tp-add-cart
+                                            data-product-id="{{ $product->id }}">
+                                        <i class="bi bi-cart3" aria-hidden="true"></i>
+                                        <span>Add to Cart</span>
+                                    </button>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
                 </div>
-            </div>
 
-        </div>
-    </section>
+            </div>
+        </section>
+    @endif
 
     <!-- 9. Best Selling Products Section (Static HTML + Bootstrap + CSS, Single Row Carousel) -->
     <section class="tw-bestseller-section" id="best-selling-products" aria-label="Best Selling Products" data-tp-section>

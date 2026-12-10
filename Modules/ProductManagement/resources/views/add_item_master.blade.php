@@ -156,6 +156,9 @@
                                                         <option value="{{ $brand->id }}" {{ (old('brand_id', $itemMaster->brand_id ?? '') == $brand->id) ? 'selected' : '' }}>{{ $brand->name_en }}</option>
                                                     @endforeach
                                                 </select>
+                                                <button type="button" class="btn btn-primary" id="btn_quick_add_brand" title="Add Brand" data-bs-toggle="modal" data-bs-target="#quickBrandModal">
+                                                    <i class="ti ti-plus"></i>
+                                                </button>
                                             </div>
                                             <span class="text-danger brand_id_error error-text"></span>
                                         </div>
@@ -931,6 +934,46 @@
     </div>
 </div>
 
+<div class="modal fade" id="quickBrandModal" tabindex="-1" aria-labelledby="quickBrandModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 id="quickBrandModalLabel" class="modal-title">Add Brand</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="quick_brand_form" class="pt-0" enctype="multipart/form-data">
+                    @csrf
+                    <div class="mb-3">
+                        <label class="form-label labe" for="quick_brand_name_en">Name English</label>
+                        <input type="text" id="quick_brand_name_en" name="name_en" class="form-control" placeholder="Name English" required>
+                        <span class="text-danger error-text quick_brand_name_en_error"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label labe" for="quick_brand_name_ar">Name Arabic</label>
+                        <input type="text" id="quick_brand_name_ar" name="name_ar" class="form-control" placeholder="Name Arabic" required>
+                        <span class="text-danger error-text quick_brand_name_ar_error"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label labez" for="quick_brand_image">Image</label>
+                        <input type="file" id="quick_brand_image" name="image" class="form-control" accept="image/*">
+                        <span class="text-danger error-text quick_brand_image_error"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" id="saveQuickBrandBtn" class="btn btn-primary">
+                            <i class="ti ti-check me-1"></i> Save Brand
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 @endsection
 
 @push('scripts')
@@ -949,6 +992,7 @@
         routes: {
             categoriesStore: @json(route('productmanagement.categories.store')),
             subCategoriesStore: @json(route('productmanagement.sub_categories.store')),
+            brandsStore: @json(route('productmanagement.brands.store')),
             sizesByCategory: "{{ url('/sizes/by-category') }}",
             attributesByCategory: "{{ url('/product_attributes/by-category') }}",
             itemMasterStore: @json(route('productmanagement.item_master.store')),

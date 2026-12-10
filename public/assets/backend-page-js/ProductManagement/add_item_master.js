@@ -1418,6 +1418,102 @@ $(document).ready(function () {
 
     /*
     |--------------------------------------------------------------------------
+    | Quick Add Brand Modal
+    |--------------------------------------------------------------------------
+    */
+    $('#quickBrandModal').on('show.bs.modal', function () {
+        $('#quick_brand_form')[0].reset();
+        $('#quick_brand_form .error-text').text('');
+        $('#quick_brand_form .form-control').removeClass('is-invalid');
+    });
+
+    $('#quick_brand_form').on('submit', function (e) {
+        e.preventDefault();
+        const formEl = this;
+        const $btn = $('#saveQuickBrandBtn');
+        const originalHtml = $btn.html();
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+        $('#quick_brand_form .error-text').text('');
+        $('#quick_brand_form .form-control').removeClass('is-invalid');
+
+        const brandNameEn = $('#quick_brand_name_en').val();
+        const url = routes.brandsStore || '/brands/store';
+        const fileInput = document.getElementById('quick_brand_image');
+        const rawFile = fileInput && fileInput.files && fileInput.files[0];
+
+        optimizeImageFile(rawFile, function (optimizedFile) {
+            const formData = new FormData(formEl);
+            if (optimizedFile) {
+                formData.set('image', optimizedFile);
+            }
+
+            $.ajax({
+                url: url,
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    $btn.prop('disabled', false).html(originalHtml);
+                    if (response.success) {
+                        const newBrandId = response.id || response.data?.id;
+                        const newBrandName = response.data?.name_en || brandNameEn;
+                        const $brandSelect = $('#brand_id');
+
+                        if ($brandSelect.find(`option[value="${newBrandId}"]`).length === 0) {
+                            $brandSelect.append($('<option>', {
+                                value: newBrandId,
+                                text: newBrandName
+                            }));
+                        }
+                        $brandSelect.val(newBrandId).trigger('change');
+
+                        const modalEl = document.getElementById('quickBrandModal');
+                        const modal = bootstrap.Modal.getInstance(modalEl);
+                        if (modal) {
+                            modal.hide();
+                        }
+
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success',
+                                text: response.message || 'Brand created successfully.',
+                                timer: 2000,
+                                showConfirmButton: false,
+                            });
+                        }
+                    }
+                },
+                error: function (xhr) {
+                    $btn.prop('disabled', false).html(originalHtml);
+                    if (xhr.status === 422) {
+                        const errors = xhr.responseJSON.errors || {};
+                        if (errors.name_en) {
+                            $('.quick_brand_name_en_error').text(errors.name_en[0]);
+                        }
+                        if (errors.name_ar) {
+                            $('.quick_brand_name_ar_error').text(errors.name_ar[0]);
+                        }
+                        if (errors.image) {
+                            $('.quick_brand_image_error').text(errors.image[0]);
+                        }
+                    } else {
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'Failed to create brand. Please try again.',
+                            });
+                        }
+                    }
+                }
+            });
+        });
+    });
+
+    /*
+    |--------------------------------------------------------------------------
     | Shipping & Return Logic
     |--------------------------------------------------------------------------
     */
