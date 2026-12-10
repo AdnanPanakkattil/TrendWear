@@ -75,6 +75,7 @@ class ItemMasterRequest extends FormRequest
             'featured_product' => 'nullable',
             'new_arrival_product' => 'nullable',
             'trending_product' => 'nullable',
+            'top_selling_product' => 'nullable',
             'value_from_start_date' => 'nullable|date',
             'offer_start_date' => 'nullable|date',
             'value_from_end_date' => 'nullable|date',

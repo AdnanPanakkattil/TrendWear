@@ -1655,6 +1655,7 @@ $(document).ready(function () {
                         'featured_product': '#featured_product',
                         'new_arrival_product': '#new_arrival_product',
                         'trending_product': '#trending_product',
+                        'top_selling_product': '#top_selling_product',
                         'value_from_start_date': '#value_from_start_date',
                         'offer_start_date': '#value_from_start_date',
                         'value_from_end_date': '#value_from_end_date',

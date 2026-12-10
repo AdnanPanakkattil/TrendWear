@@ -14,6 +14,7 @@ use Modules\ProductManagement\Models\ColorManagement;
 use Modules\ProductManagement\Models\ItemMaster;
 use Modules\ProductManagement\Models\ProductAttribute;
 use Modules\ProductManagement\Models\Size;
+use Modules\ProductManagement\Models\SubCategory;
 use Yajra\DataTables\Facades\DataTables;
 
 class ItemMasterController extends Controller
@@ -23,13 +24,33 @@ class ItemMasterController extends Controller
      */
     public function index()
     {
-        return view('productmanagement::item_master');
+        $categories = Category::query()
+            ->orderBy('name_en')
+            ->get(['id', 'name_en']);
+
+        $subCategories = SubCategory::query()
+            ->orderBy('name_en')
+            ->get(['id', 'category_id', 'name_en']);
+
+        $brands = Brand::query()
+            ->where('is_delete', 0)
+            ->orderBy('name_en')
+            ->get(['id', 'name_en']);
+
+        $stats = $this->getItemMasterStats();
+
+        return view('productmanagement::item_master', compact(
+            'categories',
+            'subCategories',
+            'brands',
+            'stats'
+        ));
     }
 
     /**
      * DataTable data source for item masters.
      */
-    public function data()
+    public function data(Request $request)
     {
         $query = ItemMaster::query()
             ->with([
@@ -58,22 +79,68 @@ class ItemMasterController extends Controller
                 'featured_product',
                 'new_arrival_product',
                 'trending_product',
+                'top_selling_product',
                 'created_at',
             ]);
 
+        if ($request->filled('category_id')) {
+            $query->where('category_id', (int) $request->input('category_id'));
+        }
+
+        if ($request->filled('sub_category_id')) {
+            $query->where('sub_category_id', (int) $request->input('sub_category_id'));
+        }
+
+        if ($request->filled('brand_id')) {
+            $query->where('brand_id', (int) $request->input('brand_id'));
+        }
+
+        $statusFilter = $request->input('status');
+        if ($statusFilter === 'active') {
+            $query->where(function ($q): void {
+                $q->whereNotNull('selling_price')
+                    ->orWhereNotNull('offer_price')
+                    ->orWhere('featured_product', true);
+            });
+        } elseif ($statusFilter === 'inactive') {
+            $query->whereNull('selling_price')
+                ->whereNull('offer_price')
+                ->where('featured_product', false);
+        } elseif ($statusFilter === 'featured') {
+            $query->where('featured_product', true);
+        }
+
+        if ($request->filled('search_text')) {
+            $search = trim((string) $request->input('search_text'));
+            $query->where(function ($q) use ($search): void {
+                $q->where('name_en', 'like', "%{$search}%")
+                    ->orWhere('sku', 'like', "%{$search}%")
+                    ->orWhere('item_code', 'like', "%{$search}%");
+            });
+        }
+
+        $stats = $this->getItemMasterStats();
+
         return DataTables::eloquent($query)
             ->addColumn('image_preview', function (ItemMaster $item): string {
-                $coverUrl = $item->masterImage?->url
-                    ?? $item->colorImages->firstWhere('is_primary', true)?->url
-                    ?? $item->colorImages->first()?->url;
+                $coverUrl = $this->resolveCoverUrl($item);
 
                 return $this->imagePreview($coverUrl, $item->name_en);
+            })
+            ->addColumn('cover_url', function (ItemMaster $item): ?string {
+                return $this->resolveCoverUrl($item);
             })
             ->addColumn('category_name', function (ItemMaster $item): string {
                 return e($item->category?->name_en ?? '-');
             })
             ->addColumn('sub_category_name', function (ItemMaster $item): string {
                 return e($item->subCategory?->name_en ?? '-');
+            })
+            ->addColumn('brand_name', function (ItemMaster $item): string {
+                return e($item->brand?->name_en ?? '-');
+            })
+            ->addColumn('sku_text', function (ItemMaster $item): string {
+                return $item->sku ?: ($item->item_code ?: '-');
             })
             ->addColumn('sku_code', function (ItemMaster $item): string {
                 $code = $item->sku ?: ($item->item_code ?: '-');
@@ -92,6 +159,20 @@ class ItemMasterController extends Controller
                 }
 
                 return '<span class="badge bg-label-warning font-monospace">'.number_format((float) $item->offer_price, 2).'</span>';
+            })
+            ->addColumn('offer_price_plain', function (ItemMaster $item): string {
+                return $item->offer_price !== null ? number_format((float) $item->offer_price, 2) : '-';
+            })
+            ->addColumn('is_active', function (ItemMaster $item): bool {
+                return $item->selling_price !== null
+                    || $item->offer_price !== null
+                    || (bool) $item->featured_product;
+            })
+            ->addColumn('is_featured', function (ItemMaster $item): bool {
+                return (bool) $item->featured_product;
+            })
+            ->addColumn('edit_url', function (ItemMaster $item): string {
+                return route('productmanagement.item_master.edit', $item->id);
             })
             ->addColumn('featured_switch', function (ItemMaster $item): string {
                 $checked = $item->featured_product ? 'checked' : '';
@@ -117,8 +198,43 @@ class ItemMasterController extends Controller
             ->addColumn('actions', function (ItemMaster $item): string {
                 return $this->actionButtons($item->id, $item->name_en);
             })
+            ->with(['stats' => $stats])
             ->rawColumns(['image_preview', 'sku_code', 'offer_price_formatted', 'featured_switch', 'actions'])
             ->toJson();
+    }
+
+    /**
+     * Compute summary statistics for Item Master KPI cards.
+     *
+     * @return array<string, int>
+     */
+    private function getItemMasterStats(): array
+    {
+        $total = ItemMaster::query()->count();
+        $active = ItemMaster::query()
+            ->where(function ($q): void {
+                $q->whereNotNull('selling_price')
+                    ->orWhereNotNull('offer_price')
+                    ->orWhere('featured_product', true);
+            })
+            ->count();
+
+        return [
+            'total' => $total,
+            'active' => $active,
+            'inactive' => max(0, $total - $active),
+            'featured' => ItemMaster::query()->where('featured_product', true)->count(),
+        ];
+    }
+
+    /**
+     * Resolve the primary image URL for an item master.
+     */
+    private function resolveCoverUrl(ItemMaster $item): ?string
+    {
+        return $item->masterImage?->url
+            ?? $item->colorImages->firstWhere('is_primary', true)?->url
+            ?? $item->colorImages->first()?->url;
     }
 
     /**
@@ -413,6 +529,7 @@ class ItemMasterController extends Controller
             'featured_product' => $request->boolean('featured_product'),
             'new_arrival_product' => $request->boolean('new_arrival_product') ? 1 : 0,
             'trending_product' => $request->boolean('trending_product') ? 1 : 0,
+            'top_selling_product' => $request->boolean('top_selling_product') ? 1 : 0,
             'offer_start_date' => $offerEnabled && $request->filled('value_from_start_date') ? $request->input('value_from_start_date') : ($offerEnabled && $request->filled('offer_start_date') ? $request->input('offer_start_date') : null),
             'offer_end_date' => $offerEnabled && $request->filled('value_from_end_date') ? $request->input('value_from_end_date') : ($offerEnabled && $request->filled('offer_end_date') ? $request->input('offer_end_date') : null),
             'weight' => $request->filled('weight') ? $request->input('weight') : null,

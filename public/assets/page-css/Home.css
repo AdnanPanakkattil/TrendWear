@@ -81,13 +81,11 @@
 .tw-hero-scrim {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-        90deg,
-        rgba(8, 16, 30, 0.55) 0%,
-        rgba(8, 16, 30, 0.18) 36%,
-        rgba(8, 16, 30, 0) 62%,
-        rgba(8, 16, 30, 0.22) 100%
-    );
+    background: linear-gradient(90deg,
+            rgba(8, 16, 30, 0.55) 0%,
+            rgba(8, 16, 30, 0.18) 36%,
+            rgba(8, 16, 30, 0) 62%,
+            rgba(8, 16, 30, 0.22) 100%);
     pointer-events: none;
     z-index: 1;
 }
@@ -141,6 +139,7 @@
 .tw-hero-title-accent-row {
     display: inline-flex;
     align-items: flex-end;
+    flex-wrap: wrap;
     gap: 8px;
     margin-top: 2px;
 }
@@ -339,6 +338,7 @@
         opacity: 0;
         transform: translateY(14px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -350,6 +350,7 @@
         opacity: 0;
         transform: scale(0.95);
     }
+
     to {
         opacity: 1;
         transform: scale(1);
@@ -457,12 +458,10 @@
     }
 
     .tw-hero-scrim {
-        background: linear-gradient(
-            90deg,
-            rgba(8, 16, 30, 0.78) 0%,
-            rgba(8, 16, 30, 0.45) 45%,
-            rgba(8, 16, 30, 0.15) 100%
-        );
+        background: linear-gradient(90deg,
+                rgba(8, 16, 30, 0.78) 0%,
+                rgba(8, 16, 30, 0.45) 45%,
+                rgba(8, 16, 30, 0.15) 100%);
     }
 
     .tw-hero-offer-card {
@@ -473,6 +472,7 @@
 
 /* Mobile Adjustments */
 @media (max-width: 767.98px) {
+
     .tw-hero-carousel .carousel-inner,
     .tw-hero-carousel .carousel-item {
         height: 265px;
@@ -487,7 +487,7 @@
     }
 
     .tw-hero-content {
-        max-width: 280px;
+        max-width: 100%;
     }
 
     .tw-hero-subtitle {
@@ -514,12 +514,10 @@
     }
 
     .tw-hero-scrim {
-        background: linear-gradient(
-            90deg,
-            rgba(8, 16, 30, 0.88) 0%,
-            rgba(8, 16, 30, 0.58) 54%,
-            rgba(8, 16, 30, 0.16) 100%
-        );
+        background: linear-gradient(90deg,
+                rgba(8, 16, 30, 0.88) 0%,
+                rgba(8, 16, 30, 0.58) 54%,
+                rgba(8, 16, 30, 0.16) 100%);
     }
 
     .tw-hero-overlay {
@@ -2361,6 +2359,7 @@
     0% {
         transform: translate3d(0, 0, 0);
     }
+
     100% {
         transform: translate3d(-50%, 0, 0);
     }
@@ -2792,7 +2791,7 @@
 
 .tw-tp-page-grid {
     display: grid;
-    grid-template-columns: repeat(10, minmax(0, 1fr));
+    grid-template-columns: repeat(8, minmax(0, 1fr));
     gap: 12px;
 }
 
@@ -2916,7 +2915,7 @@
 }
 
 .tw-tp-card {
-    flex: 0 0 calc((100% - 108px) / 10);
+    flex: 0 0 calc((100% - 84px) / 8);
     min-width: 0;
     scroll-snap-align: start;
     background: #ffffff;
@@ -3400,13 +3399,11 @@
 .tw-tpc-hero-scrim {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-        90deg,
-        rgba(11, 19, 43, 0.96) 0%,
-        rgba(11, 19, 43, 0.85) 48%,
-        rgba(11, 19, 43, 0.25) 72%,
-        rgba(11, 19, 43, 0.08) 100%
-    );
+    background: linear-gradient(90deg,
+            rgba(11, 19, 43, 0.96) 0%,
+            rgba(11, 19, 43, 0.85) 48%,
+            rgba(11, 19, 43, 0.25) 72%,
+            rgba(11, 19, 43, 0.08) 100%);
     z-index: 1;
     pointer-events: none;
 }
@@ -4663,8 +4660,8 @@
 }
 
 .tw-dow-card {
-    flex: 0 0 calc((100% - 70px) / 8);
-    max-width: calc((100% - 70px) / 8);
+    flex: 0 0 calc((100% - 50px) / 6);
+    max-width: calc((100% - 50px) / 6);
     min-width: 0;
     scroll-snap-align: start;
     background: #ffffff;

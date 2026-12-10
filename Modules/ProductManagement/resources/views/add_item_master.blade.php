@@ -671,7 +671,7 @@
                                             </div>
                                         </div>
 
-                                        <div class="d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center justify-content-between border-bottom pb-3">
                                             <div>
                                                 <label class="form-check-label labez mb-0" for="trending_product">Trending Products</label>
                                                 <div class="text-muted small" style="font-size: 11px;">Active / Inactive</div>
@@ -683,6 +683,21 @@
                                                     name="trending_product"
                                                     value="1"
                                                     {{ old('trending_product', $itemMaster->trending_product ?? false) ? 'checked' : '' }}>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <div>
+                                                <label class="form-check-label labez mb-0" for="top_selling_product">Top Selling</label>
+                                                <div class="text-muted small" style="font-size: 11px;">Active / Inactive</div>
+                                            </div>
+                                            <div class="form-check form-switch m-0">
+                                                <input class="form-check-input"
+                                                    type="checkbox"
+                                                    id="top_selling_product"
+                                                    name="top_selling_product"
+                                                    value="1"
+                                                    {{ (int) old('top_selling_product', $itemMaster->top_selling_product ?? 0) === 1 ? 'checked' : '' }}>
                                             </div>
                                         </div>
                                     </div>

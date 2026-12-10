@@ -677,4 +677,98 @@ class ItemMasterTest extends TestCase
             'trending_product' => 0,
         ]);
     }
+
+    public function test_item_master_index_renders_stats_and_filters(): void
+    {
+        ItemMaster::create([
+            'sku' => 'TW1002',
+            'name_en' => 'FUAARK Men Slim Fit Solid Casual Shirt',
+            'cost_price' => 2760,
+            'selling_price' => 2800,
+            'featured_product' => true,
+        ]);
+
+        $response = $this->get(route('productmanagement.item_master'));
+
+        $response->assertOk()
+            ->assertViewIs('productmanagement::item_master')
+            ->assertSee('Total Products')
+            ->assertSee('Active Products')
+            ->assertSee('Inactive Products')
+            ->assertSee('Featured Products')
+            ->assertSee('Add New Product');
+
+        $dataResponse = $this->getJson('/item_master/data?status=featured&search_text=TW1002');
+        $dataResponse->assertOk()
+            ->assertJsonPath('stats.total', 1)
+            ->assertJsonPath('stats.active', 1)
+            ->assertJsonPath('stats.featured', 1)
+            ->assertJsonFragment(['sku_text' => 'TW1002']);
+    }
+
+    public function test_item_master_saves_and_renders_top_selling_product_toggle(): void
+    {
+        $category = Category::create(['name_en' => 'Men', 'name_ar' => 'رجال']);
+        $subCategory = SubCategory::create([
+            'category_id' => $category->id,
+            'name_en' => 'Shirts',
+            'name_ar' => 'قمصان',
+        ]);
+
+        $createResponse = $this->postJson('/item_master/store', [
+            'itemName_en' => 'Top Selling Shirt',
+            'itemName_ar' => 'قميص الأكثر مبيعاً',
+            'category_id' => $category->id,
+            'sub_category_id' => $subCategory->id,
+            'itemDescription' => 'Top selling shirt description',
+            'itemDescriptionAr' => 'وصف قميص الأكثر مبيعاً',
+            'top_selling_product' => 1,
+        ]);
+
+        $createResponse->assertCreated()
+            ->assertJson(['success' => true]);
+
+        $item = ItemMaster::where('name_en', 'Top Selling Shirt')->firstOrFail();
+
+        $this->assertDatabaseHas('item_masters', [
+            'id' => $item->id,
+            'top_selling_product' => 1,
+        ]);
+
+        $editWhenOne = $this->get(route('productmanagement.item_master.edit', $item->id));
+        $editWhenOne->assertOk()
+            ->assertSee('Top Selling')
+            ->assertSee('id="top_selling_product"', false)
+            ->assertSee('name="top_selling_product"', false);
+
+        $this->assertMatchesRegularExpression(
+            '/<input[^>]*id="top_selling_product"[^>]*checked/s',
+            $editWhenOne->getContent()
+        );
+
+        $updateResponse = $this->postJson('/item_master/update/'.$item->id, [
+            'itemName_en' => 'Top Selling Shirt',
+            'itemName_ar' => 'قميص الأكثر مبيعاً',
+            'category_id' => $category->id,
+            'sub_category_id' => $subCategory->id,
+            'itemDescription' => 'Top selling shirt description',
+            'itemDescriptionAr' => 'وصف قميص الأكثر مبيعاً',
+        ]);
+
+        $updateResponse->assertOk()
+            ->assertJson(['success' => true]);
+
+        $this->assertDatabaseHas('item_masters', [
+            'id' => $item->id,
+            'top_selling_product' => 0,
+        ]);
+
+        $editWhenZero = $this->get(route('productmanagement.item_master.edit', $item->id));
+        $editWhenZero->assertOk();
+
+        $this->assertDoesNotMatchRegularExpression(
+            '/<input[^>]*id="top_selling_product"[^>]*checked/s',
+            $editWhenZero->getContent()
+        );
+    }
 }

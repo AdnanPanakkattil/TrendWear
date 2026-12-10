@@ -186,7 +186,6 @@
                                         title="{{ $color['name'] }}">
                                     @if ($color['cover_image_url'])
                                         <img src="{{ $color['cover_image_url'] }}" alt="{{ $color['name'] }}" class="tw-pd-color-img">
-                                        <span class="tw-pd-color-badge-dot" style="background-color: {{ $color['code'] }};"></span>
                                     @else
                                         <span class="tw-pd-color-dot" style="background-color: {{ $color['code'] }};"></span>
                                     @endif
