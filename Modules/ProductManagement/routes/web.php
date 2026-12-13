@@ -54,6 +54,8 @@ Route::middleware('auth')->group(function () {
         ->name('productmanagement.categories.update');
     Route::post('/categories/move-order/{id}', [CategoriesController::class, 'moveOrder'])
         ->name('productmanagement.categories.move_order');
+    Route::post('/categories/toggle-featured/{id}', [CategoriesController::class, 'toggleFeatured'])
+        ->name('productmanagement.categories.toggle_featured');
     Route::post('/categories/delete/{id}', [CategoriesController::class, 'destroy'])
         ->name('productmanagement.categories.destroy');
 

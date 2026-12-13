@@ -36,7 +36,7 @@ class CategoriesController extends Controller
 
         $query = Category::query()
             ->with('mediaFile:id,mediable_type,mediable_id,disk,path')
-            ->select(['id', 'name_en', 'name_ar', 'sort_order', 'created_at']);
+            ->select(['id', 'name_en', 'name_ar', 'sort_order', 'featured_product', 'created_at']);
 
         return DataTables::eloquent($query)
             ->editColumn('sort_order', function (Category $category) use ($firstId, $lastId): string {
@@ -50,10 +50,24 @@ class CategoriesController extends Controller
             ->addColumn('image_preview', function (Category $category): string {
                 return $this->imagePreview($category->mediaFile?->url, $category->name_en);
             })
+            ->addColumn('featured_switch', function (Category $category): string {
+                $checked = $category->featured_product ? 'checked' : '';
+
+                return '
+                    <div class="d-flex justify-content-center align-items-center">
+                        <div class="form-check form-switch m-0 p-0">
+                            <input class="form-check-input featured-toggle-btn"
+                                   type="checkbox"
+                                   role="switch"
+                                   data-id="'.$category->id.'"
+                                   '.$checked.'>
+                        </div>
+                    </div>';
+            })
             ->addColumn('actions', function (Category $category): string {
                 return $this->actionButtons($category->id, $category->name_en);
             })
-            ->rawColumns(['sort_order', 'image_preview', 'actions'])
+            ->rawColumns(['sort_order', 'image_preview', 'featured_switch', 'actions'])
             ->toJson();
     }
 
@@ -187,6 +201,22 @@ class CategoriesController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Category order updated successfully.',
+        ]);
+    }
+
+    /**
+     * Toggle the featured product status of a category.
+     */
+    public function toggleFeatured(Request $request, int $id): JsonResponse
+    {
+        $category = Category::findOrFail($id);
+        $category->featured_product = $request->boolean('featured_product');
+        $category->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Featured product status updated successfully.',
+            'featured_product' => (bool) $category->featured_product,
         ]);
     }
 

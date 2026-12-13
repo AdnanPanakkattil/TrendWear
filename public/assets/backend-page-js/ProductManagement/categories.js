@@ -19,6 +19,7 @@ $(document).ready(function () {
             { data: 'name_ar', name: 'name_ar' },
             { data: 'image_preview', name: 'image_preview', orderable: false, searchable: false, defaultContent: '-' },
             { data: 'sort_order', name: 'sort_order', className: 'text-center', searchable: false },
+            { data: 'featured_switch', name: 'featured_product', className: 'text-center', searchable: false },
             { data: 'actions', name: 'actions', orderable: false, searchable: false },
         ],
     });
@@ -58,6 +59,43 @@ $(document).ready(function () {
             },
             complete: function () {
                 isMovingOrder = false;
+            },
+        });
+    });
+
+    $(document).on('change', '.featured-toggle-btn', function () {
+        const $checkbox = $(this);
+        const categoryId = $checkbox.data('id');
+        const isFeatured = $checkbox.is(':checked') ? 1 : 0;
+
+        $.ajax({
+            url: '/categories/toggle-featured/' + categoryId,
+            type: 'POST',
+            data: {
+                featured_product: isFeatured,
+            },
+            dataType: 'json',
+            success: function (response) {
+                if (response.success) {
+                    categoriesTable.ajax.reload(null, false);
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: isFeatured ? 'Featured Category Active' : 'Featured Category Inactive',
+                            text: response.message || 'Featured product status updated successfully.',
+                            timer: 1500,
+                            showConfirmButton: false,
+                            customClass: {
+                                confirmButton: 'btn btn-primary',
+                            },
+                            buttonsStyling: false,
+                        });
+                    }
+                }
+            },
+            error: function (xhr) {
+                $checkbox.prop('checked', !isFeatured);
+                showError(xhr.responseJSON?.message || 'Failed to update featured status. Please try again.');
             },
         });
     });

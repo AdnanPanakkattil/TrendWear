@@ -20,6 +20,7 @@ class Category extends Model
         'name_en',
         'name_ar',
         'sort_order',
+        'featured_product',
     ];
 
     /**
@@ -31,6 +32,7 @@ class Category extends Model
     {
         return [
             'sort_order' => 'integer',
+            'featured_product' => 'boolean',
         ];
     }
 

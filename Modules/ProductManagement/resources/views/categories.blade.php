@@ -39,6 +39,7 @@
                             <th>Category Name AR</th>
                             <th>Image</th>
                             <th class="text-center">Order</th>
+                            <th class="text-center">Featured Product</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -49,6 +50,7 @@
                             <th>Category Name AR</th>
                             <th>Image</th>
                             <th class="text-center">Order</th>
+                            <th class="text-center">Featured Product</th>
                             <th>Actions</th>
                         </tr>
                     </tfoot>

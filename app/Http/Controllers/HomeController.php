@@ -21,6 +21,7 @@ class HomeController extends Controller
     public function index(): View
     {
         $categories = Category::query()
+            ->where('featured_product', true)
             ->whereHas('mediaFile')
             ->with('mediaFile:id,mediable_type,mediable_id,disk,path')
             ->orderBy('sort_order')

@@ -210,4 +210,37 @@ class ProductCategoryCrudTest extends TestCase
         $this->assertDatabaseHas('categories', ['id' => $first->id, 'sort_order' => 1]);
         $this->assertDatabaseHas('categories', ['id' => $second->id, 'sort_order' => 2]);
     }
+
+    public function test_category_featured_product_can_be_toggled(): void
+    {
+        $category = Category::create([
+            'name_en' => 'Men',
+            'name_ar' => 'رجال',
+            'featured_product' => false,
+        ]);
+
+        $this->postJson('/categories/toggle-featured/'.$category->id, ['featured_product' => 1])
+            ->assertOk()
+            ->assertJson([
+                'success' => true,
+                'featured_product' => true,
+            ]);
+
+        $this->assertDatabaseHas('categories', [
+            'id' => $category->id,
+            'featured_product' => 1,
+        ]);
+
+        $this->postJson('/categories/toggle-featured/'.$category->id, ['featured_product' => 0])
+            ->assertOk()
+            ->assertJson([
+                'success' => true,
+                'featured_product' => false,
+            ]);
+
+        $this->assertDatabaseHas('categories', [
+            'id' => $category->id,
+            'featured_product' => 0,
+        ]);
+    }
 }
