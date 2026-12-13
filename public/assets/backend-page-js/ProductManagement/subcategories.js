@@ -33,6 +33,7 @@ $(document).ready(function () {
     function resetForm() {
         $('#sub_category_form')[0].reset();
         $('#sub_category_id').val('');
+        $('#category_id').val('').trigger('change.select2');
         $('#sub_category_image_preview').empty();
         $('#subCategoryModalLabel').text('Add Sub Category');
         clearErrors();
@@ -68,7 +69,7 @@ $(document).ready(function () {
 
                 const subCategory = response.data;
                 $('#sub_category_id').val(subCategory.id);
-                $('#category_id').val(subCategory.category_id);
+                $('#category_id').val(subCategory.category_id).trigger('change.select2');
                 $('#name_en').val(subCategory.name_en || '');
                 $('#name_ar').val(subCategory.name_ar || '');
                 $('#subCategoryModalLabel').text('Edit Sub Category');
