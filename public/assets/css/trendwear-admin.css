@@ -1732,6 +1732,11 @@ div.dataTables_wrapper div.dataTables_length .select2-container {
   margin: 0 0.15rem !important;
 }
 
+div.dataTables_wrapper div.dataTables_length select.select2-hidden-accessible {
+  display: none !important;
+  pointer-events: none !important;
+}
+
 div.dataTables_wrapper div.dataTables_length .select2-container .select2-selection--single {
   height: 34px !important;
   min-height: 34px !important;

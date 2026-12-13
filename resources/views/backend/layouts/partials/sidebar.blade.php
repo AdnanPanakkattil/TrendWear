@@ -85,6 +85,12 @@
           </a>
         </li>
 
+        <li class="menu-item @if (request()->routeIs('productmanagement.child_categories*', 'child_categories*')) active @endif" id="menu_child_category_sub">
+          <a href="{{ route('productmanagement.child_categories') }}" class="menu-link">
+            <div data-i18n="Child Category">Child Category</div>
+          </a>
+        </li>
+
         <li class="menu-item @if (request()->routeIs('productmanagement.brands', 'brands*')) active @endif" id="menu_brand_sub">
           <a href="{{ route('productmanagement.brands') }}" class="menu-link">
             <div data-i18n="Brand">Brand</div>

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\ProductManagement\Http\Controllers\BrandController;
 use Modules\ProductManagement\Http\Controllers\CategoriesController;
+use Modules\ProductManagement\Http\Controllers\ChildCategoriesController;
 use Modules\ProductManagement\Http\Controllers\ColorManagementController;
 use Modules\ProductManagement\Http\Controllers\ItemMasterController;
 use Modules\ProductManagement\Http\Controllers\ProductManagementController;
@@ -73,6 +74,24 @@ Route::middleware('auth')->group(function () {
         ->name('productmanagement.sub_categories.update');
     Route::post('/sub_categories/delete/{id}', [SubCategoriesController::class, 'destroy'])
         ->name('productmanagement.sub_categories.destroy');
+
+    // =====================================================================================================
+
+    // =============== Child categories =========================================================================
+    Route::get('/child_categories', [ChildCategoriesController::class, 'index'])
+        ->name('productmanagement.child_categories');
+    Route::get('/child_categories/by-sub-category/{subCategoryId}', [ChildCategoriesController::class, 'getBySubCategory'])
+        ->name('productmanagement.child_categories.by_sub_category');
+    Route::get('/child_categories/data', [ChildCategoriesController::class, 'data'])
+        ->name('productmanagement.child_categories.data');
+    Route::get('/child_categories/edit/{id}', [ChildCategoriesController::class, 'edit'])
+        ->name('productmanagement.child_categories.edit');
+    Route::post('/child_categories/store', [ChildCategoriesController::class, 'store'])
+        ->name('productmanagement.child_categories.store');
+    Route::post('/child_categories/update/{id}', [ChildCategoriesController::class, 'update'])
+        ->name('productmanagement.child_categories.update');
+    Route::post('/child_categories/delete/{id}', [ChildCategoriesController::class, 'destroy'])
+        ->name('productmanagement.child_categories.destroy');
 
     // =====================================================================================================
 

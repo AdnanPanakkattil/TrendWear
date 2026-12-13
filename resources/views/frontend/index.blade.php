@@ -1190,7 +1190,7 @@
                                                  loading="lazy">
                                         @else
                                             <div class="tw-tp-img-placeholder">
-                                                <i class="bi bi-bag"></i>
+                                                  <i class="bi bi-bag"></i>
                                             </div>
                                         @endif
                                     </a>
