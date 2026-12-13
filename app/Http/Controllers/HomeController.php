@@ -9,10 +9,12 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\ProductManagement\Models\Category;
+use Modules\ProductManagement\Models\ChildCategory;
 use Modules\ProductManagement\Models\ColorManagement;
 use Modules\ProductManagement\Models\ItemMaster;
 use Modules\ProductManagement\Models\ItemVariant;
 use Modules\ProductManagement\Models\Size;
+use Modules\ProductManagement\Models\SubCategory;
 use Modules\Settings\Models\Banner;
 use Modules\Settings\Models\Carousel;
 
@@ -183,8 +185,14 @@ class HomeController extends Controller
     /**
      * Display all products belonging to a specific category resolved by slug.
      */
-    public function categoryProducts(string $slug): View
-    {
+    public function categoryProducts(
+        Request $request,
+        string $slug,
+        ?string $subCategorySlug = null,
+        ?string $childCategorySlug = null
+    ): View {
+        $isArabic = app()->getLocale() === 'ar';
+
         $category = Category::query()
             ->get(['id', 'name_en', 'name_ar'])
             ->first(fn (Category $cat): bool => Str::slug($cat->name_en) === $slug || (string) $cat->id === $slug);
@@ -193,13 +201,58 @@ class HomeController extends Controller
             abort(404);
         }
 
-        $categoryName = app()->getLocale() === 'ar' && $category->name_ar
+        $categoryName = $isArabic && $category->name_ar
             ? $category->name_ar
             : $category->name_en;
 
-        $categoryProducts = $this->decorateProducts(
-            ItemMaster::query()
+        $productsQuery = ItemMaster::query()
+            ->where('category_id', $category->id);
+
+        $subCategory = null;
+        if ($subCategorySlug !== null) {
+            $subCategory = SubCategory::query()
                 ->where('category_id', $category->id)
+                ->get(['id', 'category_id', 'name_en', 'name_ar'])
+                ->first(fn (SubCategory $sub): bool => Str::slug($sub->name_en) === $subCategorySlug || (string) $sub->id === $subCategorySlug);
+
+            if ($subCategory === null) {
+                abort(404);
+            }
+
+            $productsQuery->where('sub_category_id', $subCategory->id);
+        } elseif ($request->integer('sub_category') > 0) {
+            $productsQuery->where('sub_category_id', $request->integer('sub_category'));
+        }
+
+        $childCategory = null;
+        if ($childCategorySlug !== null) {
+            $childQuery = ChildCategory::query()->where('category_id', $category->id);
+            if ($subCategory !== null) {
+                $childQuery->where('sub_category_id', $subCategory->id);
+            }
+
+            $childCategory = $childQuery
+                ->get(['id', 'category_id', 'sub_category_id', 'name_en', 'name_ar'])
+                ->first(fn (ChildCategory $child): bool => Str::slug($child->name_en) === $childCategorySlug || (string) $child->id === $childCategorySlug);
+
+            if ($childCategory === null) {
+                abort(404);
+            }
+
+            $productsQuery->where('child_category_id', $childCategory->id);
+        } elseif ($request->integer('child_category') > 0) {
+            $productsQuery->where('child_category_id', $request->integer('child_category'));
+        }
+
+        $activeTitle = $categoryName;
+        if ($childCategory !== null) {
+            $activeTitle = $isArabic && $childCategory->name_ar ? $childCategory->name_ar : $childCategory->name_en;
+        } elseif ($subCategory !== null) {
+            $activeTitle = $isArabic && $subCategory->name_ar ? $subCategory->name_ar : $subCategory->name_en;
+        }
+
+        $categoryProducts = $this->decorateProducts(
+            $productsQuery
                 ->with($this->productCardRelations())
                 ->orderByDesc('featured_product')
                 ->orderByDesc('best_selling_status')
@@ -211,11 +264,11 @@ class HomeController extends Controller
         return view('frontend.trending-products', array_merge(
             $this->buildCatalogViewData($categoryProducts),
             [
-                'pageTitle' => $categoryName,
-                'pageSubtitle' => "Explore our latest {$categoryName} collection",
-                'toolbarTitle' => "All {$categoryName} Products",
-                'emptyFilterMessage' => "No {$categoryName} products match your selected filters.",
-                'emptyMessage' => "No {$categoryName} products available right now.",
+                'pageTitle' => $activeTitle,
+                'pageSubtitle' => "Explore our latest {$activeTitle} collection",
+                'toolbarTitle' => "All {$activeTitle} Products",
+                'emptyFilterMessage' => "No {$activeTitle} products match your selected filters.",
+                'emptyMessage' => "No {$activeTitle} products available right now.",
                 'hideCategoryFilter' => true,
             ]
         ));

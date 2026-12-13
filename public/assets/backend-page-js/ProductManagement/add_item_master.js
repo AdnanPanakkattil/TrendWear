@@ -11,6 +11,8 @@ $(document).ready(function () {
     let categoriesData = Array.isArray(config.categories) ? config.categories : [];
     const initialCatId = config.initialCategoryId ? String(config.initialCategoryId) : '';
     const initialSubCatId = config.initialSubCategoryId ? String(config.initialSubCategoryId) : '';
+    const initialChildCatId = config.initialChildCategoryId ? String(config.initialChildCategoryId) : '';
+    let pendingChildCatId = '';
     const routes = config.routes || {};
 
     // Initialize TrendWear Selectbox styling (.tw-select)
@@ -59,9 +61,10 @@ $(document).ready(function () {
         $('#quick_subcat_category_id').html(modalOptions).trigger('change');
     }
 
-    function updateSubCategories(categoryId, selectedSubId) {
+    function updateSubCategories(categoryId, selectedSubId, selectedChildId = '') {
         const $subSelect = $('#sub_category_id');
         $subSelect.html('<option value="">Select Sub Category</option>');
+        pendingChildCatId = selectedChildId ? String(selectedChildId) : '';
 
         if (!categoryId) {
             $subSelect.trigger('change');
@@ -94,6 +97,58 @@ $(document).ready(function () {
                 },
                 error: function () {
                     $subSelect.trigger('change');
+                }
+            });
+        }
+    }
+
+    function updateChildCategories(subCategoryId, selectedChildId = '') {
+        const $childSelect = $('#child_category_id');
+        $childSelect.html('<option value="">Select Child Category</option>');
+
+        if (!subCategoryId) {
+            $childSelect.trigger('change');
+            return;
+        }
+
+        let matchedSub = null;
+        categoriesData.some(function (cat) {
+            if (!Array.isArray(cat.sub_categories)) {
+                return false;
+            }
+            const found = cat.sub_categories.find(s => String(s.id) === String(subCategoryId));
+            if (found) {
+                matchedSub = found;
+                return true;
+            }
+            return false;
+        });
+
+        if (matchedSub && Array.isArray(matchedSub.child_categories) && matchedSub.child_categories.length > 0) {
+            matchedSub.child_categories.forEach(function (child) {
+                const isChildSelected = selectedChildId && String(child.id) === String(selectedChildId);
+                $childSelect.append(`<option value="${child.id}"${isChildSelected ? ' selected' : ''}>${child.name_en}</option>`);
+            });
+            $childSelect.trigger('change');
+        } else {
+            $.ajax({
+                url: '/child_categories/by-sub-category/' + subCategoryId,
+                type: 'GET',
+                dataType: 'json',
+                success: function (res) {
+                    if (res.success && Array.isArray(res.data)) {
+                        if (matchedSub) {
+                            matchedSub.child_categories = res.data;
+                        }
+                        res.data.forEach(function (child) {
+                            const isChildSelected = selectedChildId && String(child.id) === String(selectedChildId);
+                            $childSelect.append(`<option value="${child.id}"${isChildSelected ? ' selected' : ''}>${child.name_en}</option>`);
+                        });
+                    }
+                    $childSelect.trigger('change');
+                },
+                error: function () {
+                    $childSelect.trigger('change');
                 }
             });
         }
@@ -1135,7 +1190,7 @@ $(document).ready(function () {
     }
 
     if (initialCatId) {
-        updateSubCategories(initialCatId, initialSubCatId);
+        updateSubCategories(initialCatId, initialSubCatId, initialChildCatId);
         updateDynamicAttributes(initialCatId);
         if ($('#sizes_container .size-pill-option').length === 0) {
             updateCategorySizes(initialCatId, initialSizeIds);
@@ -1154,6 +1209,13 @@ $(document).ready(function () {
         updateDynamicAttributes(catId);
         const preSelect = (String(catId) === String(initialCatId)) ? initialSizeIds : [];
         updateCategorySizes(catId, preSelect);
+    });
+
+    $('#sub_category_id').on('change', function () {
+        const subId = $(this).val();
+        const childToSelect = pendingChildCatId;
+        pendingChildCatId = '';
+        updateChildCategories(subId, childToSelect);
     });
 
     /*
@@ -1716,6 +1778,7 @@ $(document).ready(function () {
                         'name_ar': '#itemName_ar',
                         'category_id': '#category_id',
                         'sub_category_id': '#sub_category_id',
+                        'child_category_id': '#child_category_id',
                         'brand_id': '#brand_id',
                         'brand': '#brand_id',
                         'size': '#sizes_container',

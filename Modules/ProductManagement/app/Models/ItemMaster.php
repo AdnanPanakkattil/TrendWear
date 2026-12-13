@@ -37,6 +37,7 @@ class ItemMaster extends Model
         'name_ar',
         'category_id',
         'sub_category_id',
+        'child_category_id',
         'brand_id',
         'size',
         'colors',
@@ -120,6 +121,14 @@ class ItemMaster extends Model
     public function subCategory(): BelongsTo
     {
         return $this->belongsTo(SubCategory::class);
+    }
+
+    /**
+     * Get the child category that owns the item.
+     */
+    public function childCategory(): BelongsTo
+    {
+        return $this->belongsTo(ChildCategory::class);
     }
 
     /**

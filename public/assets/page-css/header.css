@@ -1205,8 +1205,8 @@ header.tw-header {
 
 .men-mega-layout {
     display: grid;
-    grid-template-columns: 256px 1fr 256px;
-    gap: 24px;
+    grid-template-columns: 1fr;
+    gap: 0;
     align-items: stretch;
 }
 
@@ -1309,11 +1309,11 @@ header.tw-header {
     transform: translateX(3px);
 }
 
-/* 2. Center 5 Category Columns */
+/* 2. Center Category Columns */
 .men-mega-columns {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0;
+    grid-template-columns: repeat(var(--mega-cols, 5), minmax(0, 1fr));
+    gap: 16px 0;
     padding: 8px 0;
 }
 
@@ -1343,14 +1343,21 @@ header.tw-header {
     flex-shrink: 0;
 }
 
+.men-cat-icon-img {
+    width: 21px;
+    height: 21px;
+    object-fit: cover;
+    border-radius: 4px;
+    display: block;
+}
+
 .men-col-heading {
     font-family: 'Outfit', 'Poppins', sans-serif;
     font-size: 15px;
     font-weight: 800;
     color: #0b132b;
     margin: 0;
-    line-height: 1.2;
-    white-space: nowrap;
+    line-height: 1.25;
 }
 
 .men-col-list {
@@ -1547,22 +1554,12 @@ header.tw-header {
 }
 
 @media (min-width: 1300px) and (max-width: 1599.98px) {
-    .men-mega-layout {
-        grid-template-columns: 228px 1fr 228px;
-        gap: 18px;
-    }
-
     .men-cat-col {
         padding: 4px 16px;
     }
 }
 
 @media (min-width: 992px) and (max-width: 1299.98px) {
-    .men-mega-layout {
-        grid-template-columns: 196px 1fr 196px;
-        gap: 14px;
-    }
-
     .men-cat-col {
         padding: 4px 10px;
     }

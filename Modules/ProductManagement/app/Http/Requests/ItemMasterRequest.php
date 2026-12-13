@@ -25,6 +25,7 @@ class ItemMasterRequest extends FormRequest
             'name_ar' => 'required_without:itemName_ar|nullable|string|max:255',
             'category_id' => 'nullable|exists:categories,id',
             'sub_category_id' => 'nullable|exists:sub_categories,id',
+            'child_category_id' => 'nullable|exists:child_categories,id',
             'brand_id' => 'nullable|exists:brands,id',
             'brand' => 'nullable',
             'size' => 'nullable',
@@ -127,6 +128,7 @@ class ItemMasterRequest extends FormRequest
             'description_ar.required_without' => 'Description (Arabic) is required.',
             'category_id.exists' => 'Selected Category is invalid.',
             'sub_category_id.exists' => 'Selected Sub Category is invalid.',
+            'child_category_id.exists' => 'Selected Child Category is invalid.',
             'master_image.image' => 'The master image must be an image file.',
             'master_image.max' => 'The master image may not be greater than 2MB.',
         ];

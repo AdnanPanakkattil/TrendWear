@@ -243,7 +243,9 @@ class ItemMasterController extends Controller
     public function create()
     {
         $categories = Category::with(['subCategories' => function ($query) {
-            $query->orderBy('name_en');
+            $query->orderBy('name_en')->with(['childCategories' => function ($childQuery) {
+                $childQuery->orderBy('name_en');
+            }]);
         }])->orderBy('name_en')->get();
 
         $brands = Brand::where('is_delete', 0)->orderBy('name_en')->get();
@@ -321,6 +323,7 @@ class ItemMasterController extends Controller
         $itemMaster = ItemMaster::with([
             'category',
             'subCategory',
+            'childCategory',
             'brand',
             'masterImage',
             'subImages',
@@ -331,7 +334,9 @@ class ItemMasterController extends Controller
         ])->findOrFail($id);
 
         $categories = Category::with(['subCategories' => function ($query) {
-            $query->orderBy('name_en');
+            $query->orderBy('name_en')->with(['childCategories' => function ($childQuery) {
+                $childQuery->orderBy('name_en');
+            }]);
         }])->orderBy('name_en')->get();
 
         $brands = Brand::where('is_delete', 0)->orderBy('name_en')->get();
@@ -507,6 +512,7 @@ class ItemMasterController extends Controller
             'name_ar' => $request->input('itemName_ar', $request->input('name_ar')),
             'category_id' => $request->filled('category_id') ? $request->input('category_id') : null,
             'sub_category_id' => $request->filled('sub_category_id') ? $request->input('sub_category_id') : null,
+            'child_category_id' => $request->filled('child_category_id') ? $request->input('child_category_id') : null,
             'brand_id' => $request->filled('brand_id') ? $request->input('brand_id') : ($request->filled('brand') ? $request->input('brand') : null),
             'size' => $sizeIds,
             'colors' => $colorIds,

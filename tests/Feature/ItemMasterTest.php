@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Modules\ProductManagement\Models\Category;
+use Modules\ProductManagement\Models\ChildCategory;
 use Modules\ProductManagement\Models\ColorManagement;
 use Modules\ProductManagement\Models\ItemMaster;
 use Modules\ProductManagement\Models\ItemVariant;
@@ -770,5 +771,86 @@ class ItemMasterTest extends TestCase
             '/<input[^>]*id="top_selling_product"[^>]*checked/s',
             $editWhenZero->getContent()
         );
+    }
+
+    public function test_item_master_stores_edits_and_updates_child_category_id(): void
+    {
+        $category = Category::create([
+            'name_en' => 'Men',
+            'name_ar' => 'رجال',
+        ]);
+
+        $subCategory = SubCategory::create([
+            'category_id' => $category->id,
+            'name_en' => 'Topwear',
+            'name_ar' => 'ملابس علوية',
+        ]);
+
+        $childOne = ChildCategory::create([
+            'category_id' => $category->id,
+            'sub_category_id' => $subCategory->id,
+            'name_en' => 'T-Shirts',
+            'name_ar' => 'تيشيرتات',
+        ]);
+
+        $childTwo = ChildCategory::create([
+            'category_id' => $category->id,
+            'sub_category_id' => $subCategory->id,
+            'name_en' => 'Polos',
+            'name_ar' => 'بولو',
+        ]);
+
+        $bySubResponse = $this->getJson(route('productmanagement.child_categories.by_sub_category', $subCategory->id));
+        $bySubResponse->assertOk()
+            ->assertJson(['success' => true])
+            ->assertJsonFragment(['id' => $childOne->id, 'name_en' => 'T-Shirts'])
+            ->assertJsonFragment(['id' => $childTwo->id, 'name_en' => 'Polos']);
+
+        $storeResponse = $this->postJson('/item_master/store', [
+            'sku' => 'SKU-CHILD-001',
+            'itemName_en' => 'Graphic Tee',
+            'itemName_ar' => 'تيشيرت',
+            'category_id' => $category->id,
+            'sub_category_id' => $subCategory->id,
+            'child_category_id' => $childOne->id,
+            'itemDescription' => 'Graphic tee description',
+            'itemDescriptionAr' => 'وصف التيشيرت',
+        ]);
+
+        $storeResponse->assertCreated()
+            ->assertJson(['success' => true]);
+
+        $itemId = $storeResponse->json('id');
+
+        $this->assertDatabaseHas('item_masters', [
+            'id' => $itemId,
+            'category_id' => $category->id,
+            'sub_category_id' => $subCategory->id,
+            'child_category_id' => $childOne->id,
+        ]);
+
+        $editResponse = $this->get(route('productmanagement.item_master.edit', $itemId));
+        $editResponse->assertOk()
+            ->assertSee('id="child_category_id"', false)
+            ->assertSee('initialChildCategoryId: '.json_encode($childOne->id), false);
+
+        $updateResponse = $this->postJson('/item_master/update/'.$itemId, [
+            'sku' => 'SKU-CHILD-001',
+            'itemName_en' => 'Polo Tee',
+            'itemName_ar' => 'تيشيرت بولو',
+            'category_id' => $category->id,
+            'sub_category_id' => $subCategory->id,
+            'child_category_id' => $childTwo->id,
+            'itemDescription' => 'Updated polo description',
+            'itemDescriptionAr' => 'وصف بولو',
+        ]);
+
+        $updateResponse->assertOk()
+            ->assertJson(['success' => true]);
+
+        $this->assertDatabaseHas('item_masters', [
+            'id' => $itemId,
+            'child_category_id' => $childTwo->id,
+        ]);
     }
 }

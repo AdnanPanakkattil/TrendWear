@@ -118,7 +118,7 @@
                                         </div>
                                     </div>
                                     <div class="row mb-6">
-                                        <div class="col-md-4 mb-3 mb-md-0">
+                                        <div class="col-md-3 mb-3 mb-md-0">
                                             <label class="form-label labe" for="category_id">Category</label>
                                             <div class="input-group">
                                                 <select class="form-select tw-select" id="category_id" name="category_id" data-search="true" data-placeholder="Select Category">
@@ -134,7 +134,7 @@
                                             <span class="text-danger category_id_error error-text"></span>
                                         </div>
 
-                                        <div class="col-md-4 mb-3 mb-md-0">
+                                        <div class="col-md-3 mb-3 mb-md-0">
                                             <label class="form-label labe" for="sub_category_id">Sub Category</label>
                                             <div class="input-group">
                                                 <select class="form-select tw-select" id="sub_category_id" name="sub_category_id" data-search="true" data-placeholder="Select Sub Category">
@@ -147,7 +147,15 @@
                                             <span class="text-danger sub_category_id_error error-text"></span>
                                         </div>
 
-                                        <div class="col-md-4">
+                                        <div class="col-md-3 mb-3 mb-md-0">
+                                            <label class="form-label labe" for="child_category_id">Child Category</label>
+                                            <select class="form-select tw-select" id="child_category_id" name="child_category_id" data-search="true" data-placeholder="Select Child Category">
+                                                <option value="">Select Child Category</option>
+                                            </select>
+                                            <span class="text-danger child_category_id_error error-text"></span>
+                                        </div>
+
+                                        <div class="col-md-3">
                                             <label class="form-label labez" for="brand_id">Brand</label>
                                             <div class="input-group">
                                                 <select class="form-select tw-select" id="brand_id" name="brand_id" data-search="true" data-placeholder="Select Brand">
@@ -983,6 +991,7 @@
         categories: @json($categories ?? []),
         initialCategoryId: @json(old('category_id', $itemMaster->category_id ?? '')),
         initialSubCategoryId: @json(old('sub_category_id', $itemMaster->sub_category_id ?? '')),
+        initialChildCategoryId: @json(old('child_category_id', $itemMaster->child_category_id ?? '')),
         initialSizeIds: @json($selectedSizeIds ?? []),
         initialColorIds: @json($selectedColorIds ?? []),
         colors: @json($colors ?? []),
