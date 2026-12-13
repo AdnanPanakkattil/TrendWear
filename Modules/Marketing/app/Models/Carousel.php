@@ -1,15 +1,13 @@
 <?php
 
-namespace Modules\Settings\Models;
+namespace Modules\Marketing\Models;
 
 use App\Traits\HasMedia;
 use Illuminate\Database\Eloquent\Model;
 
-class Banner extends Model
+class Carousel extends Model
 {
     use HasMedia;
-
-    public const MAX_BANNERS = 6;
 
     /**
      * The attributes that are mass assignable.
@@ -17,8 +15,10 @@ class Banner extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'text_en',
-        'text_ar',
+        'title',
+        'heading',
+        'subheading',
+        'shop_now_url',
         'is_delete',
     ];
 }

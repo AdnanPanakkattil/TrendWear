@@ -6,16 +6,16 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Modules\Settings\Models\Banner;
+use Modules\Marketing\Models\Banner;
 use Tests\TestCase;
 
-class SettingsBannerTest extends TestCase
+class MarketingBannerTest extends TestCase
 {
     use RefreshDatabase;
 
     public function test_guest_is_redirected_from_banner_settings_page(): void
     {
-        $response = $this->get(route('settings.banner'));
+        $response = $this->get(route('marketing.banner'));
 
         $response->assertRedirect(route('login'));
     }
@@ -24,10 +24,10 @@ class SettingsBannerTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $response = $this->actingAs($user)->get(route('settings.banner'));
+        $response = $this->actingAs($user)->get(route('marketing.banner'));
 
         $response->assertOk()
-            ->assertViewIs('settings::banner')
+            ->assertViewIs('marketing::banner')
             ->assertSee('Banner Lists')
             ->assertSee('Add Banner')
             ->assertSee('Text English')
@@ -42,7 +42,7 @@ class SettingsBannerTest extends TestCase
 
         $file = UploadedFile::fake()->image('hero-banner.jpg', 1200, 400);
 
-        $response = $this->postJson(route('settings.banner.store'), [
+        $response = $this->postJson(route('marketing.banner.store'), [
             'text_en' => 'New Season Arrivals',
             'text_ar' => 'وصول الموسم الجديد',
             'image' => $file,
@@ -64,7 +64,7 @@ class SettingsBannerTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
 
-        $response = $this->postJson(route('settings.banner.store'), []);
+        $response = $this->postJson(route('marketing.banner.store'), []);
 
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['text_en', 'text_ar']);
@@ -79,16 +79,16 @@ class SettingsBannerTest extends TestCase
             'text_ar' => 'تخفيضات الصيف',
         ]);
 
-        $dataResponse = $this->getJson(route('settings.banner.data'));
+        $dataResponse = $this->getJson(route('marketing.banner.data'));
         $dataResponse->assertOk()
             ->assertJsonFragment(['text_en' => 'Summer Sale']);
 
-        $editResponse = $this->getJson(route('settings.banner.edit', $banner->id));
+        $editResponse = $this->getJson(route('marketing.banner.edit', $banner->id));
         $editResponse->assertOk()
             ->assertJsonPath('data.text_en', 'Summer Sale')
             ->assertJsonPath('data.text_ar', 'تخفيضات الصيف');
 
-        $updateResponse = $this->postJson(route('settings.banner.update', $banner->id), [
+        $updateResponse = $this->postJson(route('marketing.banner.update', $banner->id), [
             'text_en' => 'Winter Sale',
             'text_ar' => 'تخفيضات الشتاء',
         ]);
@@ -101,7 +101,7 @@ class SettingsBannerTest extends TestCase
             'text_ar' => 'تخفيضات الشتاء',
         ]);
 
-        $deleteResponse = $this->postJson(route('settings.banner.destroy', $banner->id));
+        $deleteResponse = $this->postJson(route('marketing.banner.destroy', $banner->id));
         $deleteResponse->assertOk()
             ->assertJson(['success' => true]);
 
@@ -157,7 +157,7 @@ class SettingsBannerTest extends TestCase
             ]);
         }
 
-        $response = $this->postJson(route('settings.banner.store'), [
+        $response = $this->postJson(route('marketing.banner.store'), [
             'text_en' => 'Banner 7',
             'text_ar' => 'بانر 7',
         ]);
@@ -183,7 +183,7 @@ class SettingsBannerTest extends TestCase
             ]);
         }
 
-        $updateResponse = $this->postJson(route('settings.banner.update', $banners[0]->id), [
+        $updateResponse = $this->postJson(route('marketing.banner.update', $banners[0]->id), [
             'text_en' => 'Updated Banner 1',
             'text_ar' => 'تحديث بانر 1',
         ]);
@@ -191,10 +191,10 @@ class SettingsBannerTest extends TestCase
         $updateResponse->assertOk()
             ->assertJson(['success' => true]);
 
-        $this->postJson(route('settings.banner.destroy', $banners[0]->id))
+        $this->postJson(route('marketing.banner.destroy', $banners[0]->id))
             ->assertOk();
 
-        $createResponse = $this->postJson(route('settings.banner.store'), [
+        $createResponse = $this->postJson(route('marketing.banner.store'), [
             'text_en' => 'Replacement Banner',
             'text_ar' => 'بانر بديل',
         ]);

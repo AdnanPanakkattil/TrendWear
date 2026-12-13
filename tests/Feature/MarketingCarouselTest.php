@@ -6,16 +6,16 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Modules\Settings\Models\Carousel;
+use Modules\Marketing\Models\Carousel;
 use Tests\TestCase;
 
-class SettingsCarouselTest extends TestCase
+class MarketingCarouselTest extends TestCase
 {
     use RefreshDatabase;
 
     public function test_guest_is_redirected_from_carousel_settings_page(): void
     {
-        $response = $this->get(route('settings.carousel'));
+        $response = $this->get(route('marketing.carousel'));
 
         $response->assertRedirect(route('login'));
     }
@@ -24,10 +24,10 @@ class SettingsCarouselTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $response = $this->actingAs($user)->get(route('settings.carousel'));
+        $response = $this->actingAs($user)->get(route('marketing.carousel'));
 
         $response->assertOk()
-            ->assertViewIs('settings::carousel')
+            ->assertViewIs('marketing::carousel')
             ->assertSee('Carousel Lists')
             ->assertSee('Add Carousel')
             ->assertSee('Title')
@@ -44,7 +44,7 @@ class SettingsCarouselTest extends TestCase
 
         $file = UploadedFile::fake()->image('hero-slide.jpg', 1600, 600);
 
-        $response = $this->postJson(route('settings.carousel.store'), [
+        $response = $this->postJson(route('marketing.carousel.store'), [
             'title' => 'NEW SEASON ARRIVALS',
             'heading' => 'Upgrade Your Style',
             'subheading' => "Discover the latest trends in Men's Fashion",
@@ -70,7 +70,7 @@ class SettingsCarouselTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
 
-        $response = $this->postJson(route('settings.carousel.store'), []);
+        $response = $this->postJson(route('marketing.carousel.store'), []);
 
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['title', 'heading']);
@@ -87,18 +87,18 @@ class SettingsCarouselTest extends TestCase
             'shop_now_url' => '#women-collection',
         ]);
 
-        $dataResponse = $this->getJson(route('settings.carousel.data'));
+        $dataResponse = $this->getJson(route('marketing.carousel.data'));
         $dataResponse->assertOk()
             ->assertJsonFragment(['heading' => 'Elevate Your Look']);
 
-        $editResponse = $this->getJson(route('settings.carousel.edit', $carousel->id));
+        $editResponse = $this->getJson(route('marketing.carousel.edit', $carousel->id));
         $editResponse->assertOk()
             ->assertJsonPath('data.title', "WOMEN'S COLLECTION")
             ->assertJsonPath('data.heading', 'Elevate Your Look')
             ->assertJsonPath('data.subheading', "Discover the latest trends in Women's Fashion")
             ->assertJsonPath('data.shop_now_url', '#women-collection');
 
-        $updateResponse = $this->postJson(route('settings.carousel.update', $carousel->id), [
+        $updateResponse = $this->postJson(route('marketing.carousel.update', $carousel->id), [
             'title' => "KIDS' EDITION",
             'heading' => 'Little Stars Big Style',
             'subheading' => 'Playful & Trendy Styles',
@@ -115,7 +115,7 @@ class SettingsCarouselTest extends TestCase
             'shop_now_url' => '#kids-collection',
         ]);
 
-        $deleteResponse = $this->postJson(route('settings.carousel.destroy', $carousel->id));
+        $deleteResponse = $this->postJson(route('marketing.carousel.destroy', $carousel->id));
         $deleteResponse->assertOk()
             ->assertJson(['success' => true]);
 

@@ -113,20 +113,20 @@
 
     </li>
 
-    <li class="menu-item @if (request()->routeIs('settings.*')) active open @endif" id="menu_settings">
+    <li class="menu-item @if (request()->routeIs('marketing.*')) active open @endif" id="menu_marketing">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
-        <i class="menu-icon ti ti-settings"></i>
-        <div>Settings</div>
+        <i class="menu-icon ti ti-speakerphone"></i>
+        <div>Marketing</div>
       </a>
-      <div class="menu-floating-tooltip">Settings</div>
+      <div class="menu-floating-tooltip">Marketing</div>
       <ul class="menu-sub">
-        <li class="menu-item @if (request()->routeIs('settings.carousel*')) active @endif" id="menu_carousel_sub">
-          <a href="{{ route('settings.carousel') }}" class="menu-link">
+        <li class="menu-item @if (request()->routeIs('marketing.carousel*')) active @endif" id="menu_carousel_sub">
+          <a href="{{ route('marketing.carousel') }}" class="menu-link">
             <div data-i18n="Carousel">Carousel</div>
           </a>
         </li>
-        <li class="menu-item @if (request()->routeIs('settings.banner')) active @endif" id="menu_banner_sub">
-          <a href="{{ route('settings.banner') }}" class="menu-link">
+        <li class="menu-item @if (request()->routeIs('marketing.banner*')) active @endif" id="menu_banner_sub">
+          <a href="{{ route('marketing.banner') }}" class="menu-link">
             <div data-i18n="Banner">Banner</div>
           </a>
         </li>

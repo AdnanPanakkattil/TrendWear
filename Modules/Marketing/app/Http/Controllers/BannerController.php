@@ -1,14 +1,14 @@
 <?php
 
-namespace Modules\Settings\Http\Controllers;
+namespace Modules\Marketing\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
-use Modules\Settings\Http\Requests\BannerRequest;
-use Modules\Settings\Models\Banner;
+use Modules\Marketing\Http\Requests\BannerRequest;
+use Modules\Marketing\Models\Banner;
 use Yajra\DataTables\Facades\DataTables;
 
 class BannerController extends Controller
@@ -22,7 +22,7 @@ class BannerController extends Controller
             ->where('is_delete', 0)
             ->count();
 
-        return view('settings::banner', [
+        return view('marketing::banner', [
             'activeBannerCount' => $activeBannerCount,
             'maxBanners' => Banner::MAX_BANNERS,
         ]);

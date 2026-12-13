@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Modules\Marketing\Models\Banner;
+use Modules\Marketing\Models\Carousel;
 use Modules\ProductManagement\Models\Category;
 use Modules\ProductManagement\Models\ChildCategory;
 use Modules\ProductManagement\Models\ColorManagement;
@@ -15,8 +17,6 @@ use Modules\ProductManagement\Models\ItemMaster;
 use Modules\ProductManagement\Models\ItemVariant;
 use Modules\ProductManagement\Models\Size;
 use Modules\ProductManagement\Models\SubCategory;
-use Modules\Settings\Models\Banner;
-use Modules\Settings\Models\Carousel;
 
 class HomeController extends Controller
 {

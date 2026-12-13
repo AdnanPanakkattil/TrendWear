@@ -99,5 +99,5 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('assets/backend-page-js/Settings/banner.js') }}?v={{ filemtime(public_path('assets/backend-page-js/Settings/banner.js')) }}"></script>
+<script src="{{ asset('assets/backend-page-js/Marketing/banner.js') }}?v={{ filemtime(public_path('assets/backend-page-js/Marketing/banner.js')) }}"></script>
 @endpush

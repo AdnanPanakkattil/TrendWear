@@ -281,5 +281,5 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('assets/backend-page-js/Settings/carousel.js') }}?v={{ filemtime(public_path('assets/backend-page-js/Settings/carousel.js')) }}"></script>
+<script src="{{ asset('assets/backend-page-js/Marketing/carousel.js') }}?v={{ filemtime(public_path('assets/backend-page-js/Marketing/carousel.js')) }}"></script>
 @endpush

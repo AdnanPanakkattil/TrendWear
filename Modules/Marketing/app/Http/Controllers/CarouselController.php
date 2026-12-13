@@ -1,13 +1,13 @@
 <?php
 
-namespace Modules\Settings\Http\Controllers;
+namespace Modules\Marketing\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Arr;
-use Modules\Settings\Http\Requests\CarouselRequest;
-use Modules\Settings\Models\Carousel;
+use Modules\Marketing\Http\Requests\CarouselRequest;
+use Modules\Marketing\Models\Carousel;
 use Yajra\DataTables\Facades\DataTables;
 
 class CarouselController extends Controller
@@ -17,7 +17,7 @@ class CarouselController extends Controller
      */
     public function index(): View
     {
-        return view('settings::carousel');
+        return view('marketing::carousel');
     }
 
     /**
