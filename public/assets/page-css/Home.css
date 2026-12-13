@@ -2937,11 +2937,11 @@
 .tw-tp-media {
     position: relative;
     width: 100%;
-    height: 150px;
+    height: 240px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     overflow: hidden;
     border-radius: 10px;
     background: #ffffff;
@@ -3005,15 +3005,15 @@
 .tw-tp-img {
     width: 100%;
     height: 100%;
-    object-fit: contain;
-    object-position: center;
+    object-fit: cover;
+    object-position: top center;
     border-radius: 10px;
     display: block;
     transition: transform 0.3s ease;
 }
 
 .tw-tp-card:hover .tw-tp-img {
-    transform: scale(1.04);
+    transform: scale(1.05);
 }
 
 .tw-sfy-media {
@@ -3038,8 +3038,8 @@
 .tw-sfy-img {
     width: 100%;
     height: 100%;
-    object-fit: contain;
-    object-position: center;
+    object-fit: cover;
+    object-position: top center;
     border-radius: 10px;
 }
 
@@ -3336,7 +3336,7 @@
     }
 
     .tw-tp-media {
-        height: 112px;
+        height: 190px;
         margin-bottom: 8px;
     }
 
@@ -4017,8 +4017,8 @@
 .tw-tpc-media {
     position: relative;
     width: 100%;
-    height: 152px;
-    background: #f5f6f8;
+    height: 240px;
+    background: #ffffff;
     border-radius: 10px;
     overflow: hidden;
     display: flex;
@@ -4074,17 +4074,16 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 8px;
+    padding: 0;
     text-decoration: none;
 }
 
 .tw-tpc-img {
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    border-radius: 6px;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 10px;
     display: block;
     transition: transform 0.3s ease;
 }
@@ -4317,7 +4316,7 @@
     }
 
     .tw-tpc-media {
-        height: 132px;
+        height: 190px;
     }
 
     .tw-tpc-grid.is-list-view .tw-tpc-media {
