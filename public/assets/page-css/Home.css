@@ -3365,6 +3365,149 @@
 }
 
 /* =========================================
+   HOME PRODUCT CARDS (COMPACT FLIPKART-STYLE)
+   ========================================= */
+
+.tw-tp-section {
+    padding: 6px 0 24px;
+}
+
+.tw-tp-header {
+    margin-bottom: 12px;
+    gap: 10px;
+}
+
+.tw-tp-grid {
+    gap: 10px;
+}
+
+.tw-tp-card {
+    flex: 0 0 calc((100% - 70px) / 8);
+    padding: 8px 8px 9px;
+    border-radius: 12px;
+}
+
+.tw-tp-media {
+    height: 165px;
+    margin-bottom: 7px;
+    border-radius: 8px;
+}
+
+.tw-tp-img,
+.tw-sfy-img {
+    border-radius: 8px;
+    object-fit: cover;
+    object-position: top center;
+}
+
+.tw-tp-name {
+    font-size: 12px;
+    margin-bottom: 2px;
+}
+
+.tw-tp-rating {
+    font-size: 10.5px;
+    margin-bottom: 4px;
+    min-height: 14px;
+}
+
+.tw-tp-price-row {
+    margin-bottom: 7px;
+}
+
+.tw-tp-price {
+    font-size: 13.5px;
+}
+
+.tw-tp-old-price {
+    font-size: 10.5px;
+}
+
+.tw-tp-cart-btn {
+    padding: 6px 8px;
+    font-size: 11px;
+}
+
+@media (max-width: 1599.98px) {
+    .tw-tp-card {
+        flex: 0 0 calc((100% - 60px) / 7);
+    }
+}
+
+@media (max-width: 1199.98px) {
+    .tw-tp-card {
+        flex: 0 0 calc((100% - 40px) / 5);
+    }
+
+    .tw-tp-media {
+        height: 155px;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .tw-tp-card {
+        flex: 0 0 calc((100% - 30px) / 4);
+    }
+
+    .tw-tp-media {
+        height: 145px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .tw-tp-card {
+        flex: 0 0 calc((100% - 20px) / 3);
+    }
+
+    .tw-tp-media {
+        height: 140px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .tw-tp-section {
+        padding: 4px 0 20px;
+    }
+
+    .tw-tp-header {
+        margin-bottom: 10px;
+    }
+
+    .tw-tp-grid {
+        gap: 8px;
+    }
+
+    .tw-tp-card {
+        flex: 0 0 calc((100% - 16px) / 2.25);
+        padding: 7px 7px 8px;
+    }
+
+    .tw-tp-media {
+        height: 135px;
+        margin-bottom: 6px;
+    }
+
+    .tw-tp-name {
+        font-size: 11.5px;
+    }
+
+    .tw-tp-price {
+        font-size: 13px;
+    }
+
+    .tw-tp-cart-btn {
+        padding: 5px 8px;
+        font-size: 10.5px;
+    }
+}
+
+@media (max-width: 379.98px) {
+    .tw-tp-card {
+        flex: 0 0 calc((100% - 8px) / 2);
+    }
+}
+
+/* =========================================
    TRENDING PRODUCTS CATALOG PAGE (/trending-products)
 ========================================= */
 
@@ -4000,8 +4143,8 @@
 .tw-tpc-card {
     background: #ffffff;
     border: 1px solid #e8ecf2;
-    border-radius: 14px;
-    padding: 10px 11px 12px;
+    border-radius: 12px;
+    padding: 8px 8px 9px;
     display: flex;
     flex-direction: column;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
@@ -4017,14 +4160,14 @@
 .tw-tpc-media {
     position: relative;
     width: 100%;
-    height: 240px;
+    height: 165px;
     background: #ffffff;
-    border-radius: 10px;
+    border-radius: 8px;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 10px;
+    margin-bottom: 7px;
 }
 
 .tw-tpc-discount-badge {
@@ -4110,16 +4253,14 @@
 
 .tw-tpc-name {
     font-family: 'Outfit', 'Poppins', sans-serif;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     color: #0b132b;
-    line-height: 1.32;
-    margin: 0 0 5px;
-    min-height: 34px;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
+    line-height: 1.3;
+    margin: 0 0 2px;
+    white-space: nowrap;
     overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .tw-tpc-name a {
@@ -4134,16 +4275,17 @@
 .tw-tpc-rating {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    margin-bottom: 6px;
+    gap: 4px;
+    margin-bottom: 4px;
+    min-height: 14px;
     font-family: 'Poppins', sans-serif;
-    font-size: 11.5px;
+    font-size: 10.5px;
     color: #64748b;
 }
 
 .tw-tpc-rating i {
     color: #facc15;
-    font-size: 11.5px;
+    font-size: 11px;
 }
 
 .tw-tpc-rating-text {
@@ -4156,13 +4298,13 @@
 .tw-tpc-price-row {
     display: flex;
     align-items: baseline;
-    gap: 7px;
-    margin-bottom: 10px;
+    gap: 6px;
+    margin-bottom: 7px;
 }
 
 .tw-tpc-price {
     font-family: 'Outfit', 'Poppins', sans-serif;
-    font-size: 15.5px;
+    font-size: 13.5px;
     font-weight: 800;
     color: #0b132b;
     line-height: 1.1;
@@ -4170,7 +4312,7 @@
 
 .tw-tpc-old-price {
     font-family: 'Poppins', sans-serif;
-    font-size: 11.5px;
+    font-size: 10.5px;
     font-weight: 500;
     color: #94a3b8;
     text-decoration: line-through;
@@ -4184,14 +4326,14 @@
     background: #ffd41d;
     color: #0b132b;
     font-family: 'Outfit', 'Poppins', sans-serif;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
-    padding: 8px 12px;
+    padding: 6px 8px;
     border-radius: 999px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 5px;
     white-space: nowrap;
     cursor: pointer;
     transition: background 0.2s ease, box-shadow 0.2s ease;
@@ -4299,6 +4441,16 @@
     .tw-tpc-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+
+    .tw-tpc-media {
+        height: 145px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .tw-tpc-media {
+        height: 140px;
+    }
 }
 
 @media (max-width: 575.98px) {
@@ -4312,11 +4464,29 @@
 
     .tw-tpc-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
+        gap: 8px;
+    }
+
+    .tw-tpc-card {
+        padding: 7px 7px 8px;
     }
 
     .tw-tpc-media {
-        height: 190px;
+        height: 135px;
+        margin-bottom: 6px;
+    }
+
+    .tw-tpc-name {
+        font-size: 11.5px;
+    }
+
+    .tw-tpc-price {
+        font-size: 13px;
+    }
+
+    .tw-tpc-cart-btn {
+        padding: 5px 8px;
+        font-size: 10.5px;
     }
 
     .tw-tpc-grid.is-list-view .tw-tpc-media {
@@ -5439,6 +5609,186 @@
     .tw-bestseller-card {
         flex: 0 0 calc((100% - 10px) / 2);
         max-width: calc((100% - 10px) / 2);
+    }
+}
+
+/* =========================================
+   UNIFIED CARD UI FOR DEALS OF THE WEEK & BEST SELLING PRODUCTS
+   ========================================= */
+
+.tw-dow-section {
+    padding: 6px 0 24px;
+}
+
+.tw-bestseller-section {
+    padding: 6px 0 24px;
+}
+
+.tw-bestseller-header {
+    margin-bottom: 12px;
+}
+
+.tw-bestseller-grid {
+    gap: 10px;
+}
+
+.tw-dow-card,
+.tw-bestseller-card {
+    padding: 8px 8px 9px;
+    border-radius: 12px;
+}
+
+.tw-bestseller-card {
+    flex: 0 0 calc((100% - 70px) / 8);
+    max-width: calc((100% - 70px) / 8);
+}
+
+.tw-dow-media,
+.tw-bestseller-media {
+    height: 165px;
+    margin-bottom: 7px;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.tw-dow-img,
+.tw-bestseller-img {
+    border-radius: 8px;
+    object-fit: cover;
+    object-position: top center;
+}
+
+.tw-dow-name,
+.tw-bestseller-name {
+    font-size: 12px;
+    margin-bottom: 2px;
+}
+
+.tw-dow-rating,
+.tw-bestseller-meta {
+    font-size: 10.5px;
+    margin-bottom: 4px;
+    min-height: 14px;
+}
+
+.tw-dow-price-row,
+.tw-bestseller-price-row {
+    margin-bottom: 7px;
+}
+
+.tw-dow-price,
+.tw-bestseller-price {
+    font-size: 13.5px;
+}
+
+.tw-dow-old-price,
+.tw-bestseller-old-price {
+    font-size: 10.5px;
+}
+
+.tw-dow-cart-btn,
+.tw-bestseller-cart-btn {
+    padding: 6px 8px;
+    font-size: 11px;
+}
+
+@media (max-width: 1599.98px) {
+    .tw-bestseller-card {
+        flex: 0 0 calc((100% - 60px) / 7);
+        max-width: calc((100% - 60px) / 7);
+    }
+}
+
+@media (max-width: 1199.98px) {
+    .tw-bestseller-grid {
+        gap: 10px;
+    }
+
+    .tw-bestseller-card {
+        flex: 0 0 calc((100% - 40px) / 5);
+        max-width: calc((100% - 40px) / 5);
+    }
+
+    .tw-dow-media,
+    .tw-bestseller-media {
+        height: 155px;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .tw-bestseller-card {
+        flex: 0 0 calc((100% - 30px) / 4);
+        max-width: calc((100% - 30px) / 4);
+    }
+
+    .tw-dow-media,
+    .tw-bestseller-media {
+        height: 145px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .tw-bestseller-card {
+        flex: 0 0 calc((100% - 20px) / 3);
+        max-width: calc((100% - 20px) / 3);
+    }
+
+    .tw-dow-media,
+    .tw-bestseller-media {
+        height: 140px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .tw-dow-section,
+    .tw-bestseller-section {
+        padding: 4px 0 20px;
+    }
+
+    .tw-bestseller-header {
+        margin-bottom: 10px;
+    }
+
+    .tw-dow-grid,
+    .tw-bestseller-grid {
+        gap: 8px;
+    }
+
+    .tw-dow-card,
+    .tw-bestseller-card {
+        flex: 0 0 calc((100% - 16px) / 2.25);
+        max-width: calc((100% - 16px) / 2.25);
+        padding: 7px 7px 8px;
+    }
+
+    .tw-dow-media,
+    .tw-bestseller-media {
+        height: 135px;
+        margin-bottom: 6px;
+    }
+
+    .tw-dow-name,
+    .tw-bestseller-name {
+        font-size: 11.5px;
+    }
+
+    .tw-dow-price,
+    .tw-bestseller-price {
+        font-size: 13px;
+    }
+
+    .tw-dow-cart-btn,
+    .tw-bestseller-cart-btn {
+        padding: 5px 8px;
+        font-size: 10.5px;
+    }
+}
+
+@media (max-width: 379.98px) {
+    .tw-dow-card,
+    .tw-bestseller-card {
+        flex: 0 0 calc((100% - 8px) / 2);
+        max-width: calc((100% - 8px) / 2);
     }
 }
 
